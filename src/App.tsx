@@ -1,0 +1,115 @@
+import { useEffect, useState } from "react";
+import { WifiOff, Lock } from "lucide-react";
+import { StoreProvider, useStore } from "./store/store";
+import { GeoProvider } from "./store/geo";
+import { navigate, useRoute, useScrollTopOnPath } from "./lib/router";
+import { Button, ErrorNotice, ToastProvider } from "./components/ui";
+import { ClientShell } from "./components/ClientShell";
+import { DishSheet } from "./components/DishSheet";
+import { useOnline } from "./lib/pwa";
+import Home from "./pages/client/Home";
+import VendorPage from "./pages/client/VendorPage";
+import Favorites from "./pages/client/Favorites";
+import Account from "./pages/client/Account";
+import Help from "./pages/client/Help";
+import { Login, Signup, CommerceSetup } from "./pages/auth/Auth";
+import { VendorShell } from "./pages/vendor/VendorShell";
+import Dashboard from "./pages/vendor/Dashboard";
+import Dishes from "./pages/vendor/Dishes";
+import Storefront from "./pages/vendor/Storefront";
+import Subscription from "./pages/vendor/Subscription";
+
+/**
+ * Règle persistante : un vendeur qui rouvre la PWA retrouve son espace vendeur.
+ * `clientMode` (sessionStorage) mémorise uniquement un passage volontaire côté client pendant la session en cours.
+ */
+function useLaunchRedirect() {
+  useState(() => {
+    try {
+      const h = window.location.hash;
+      if (h && h !== "#" && h !== "#/") return;
+      const db = JSON.parse(localStorage.getItem("123go:db:v1") ?? "null");
+      const acc = db?.accounts?.find((a: { id: string }) => a.id === db.sessionAccountId);
+      if (acc?.role === "vendor" && !sessionStorage.getItem("123go:clientMode")) {
+        window.history.replaceState(null, "", acc.vendorId ? "#/pro" : "#/inscription/commerce");
+      }
+    } catch { /* ignore */ }
+  });
+}
+
+function NetworkBanner() {
+  const online = useOnline();
+  if (online) return null;
+  return (
+    <div role="status" className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-brick px-3 py-1.5 text-center text-[13px] font-semibold text-white">
+      <WifiOff size={14} />Hors connexion : les dernières données enregistrées restent consultables.
+    </div>
+  );
+}
+
+function Forbidden() {
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center px-6 text-center">
+      <div className="mb-4 flex size-12 items-center justify-center rounded-[8px] border border-line bg-sand"><Lock size={22} /></div>
+      <h1 className="font-display text-2xl font-bold">Espace réservé aux vendeurs</h1>
+      <p className="mt-1.5 text-muted">Votre compte client n'a pas accès à cette page.</p>
+      <Button className="mt-5" variant="dark" onClick={() => navigate("/", { replace: true })}>Retour aux plats</Button>
+    </div>
+  );
+}
+
+function VendorRoutes({ path }: { path: string }) {
+  const { account, myVendor } = useStore();
+
+  useEffect(() => {
+    if (!account) navigate(`/connexion?next=${encodeURIComponent(path)}`, { replace: true });
+    else if (account.role === "vendor" && !myVendor) navigate("/inscription/commerce", { replace: true });
+  }, [account, myVendor, path]);
+
+  if (!account) return null;
+  if (account.role !== "vendor") return <Forbidden />;
+  if (!myVendor) return null;
+
+  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : <Dashboard />;
+  return <VendorShell>{page}</VendorShell>;
+}
+
+function Routes() {
+  const { path } = useRoute();
+  const { recovered } = useStore();
+  useScrollTopOnPath(path);
+
+  if (path === "/connexion") return <Login />;
+  if (path === "/inscription") return <Signup />;
+  if (path === "/inscription/commerce") return <CommerceSetup />;
+  if (path.startsWith("/pro")) return <VendorRoutes path={path} />;
+
+  let page;
+  if (path === "/favoris") page = <Favorites />;
+  else if (path === "/compte") page = <Account />;
+  else if (path === "/aide") page = <Help />;
+  else if (path.startsWith("/vendeur/")) page = <VendorPage key={path} id={path.split("/")[2]} />;
+  else page = <Home />;
+
+  return (
+    <ClientShell>
+      {recovered && <div className="mx-auto max-w-6xl px-4 pt-4"><ErrorNotice title="Données locales réinitialisées" text="Les données enregistrées sur cet appareil étaient illisibles. La version de démonstration a été restaurée." /></div>}
+      {page}
+      <DishSheet />
+    </ClientShell>
+  );
+}
+
+export default function App() {
+  useLaunchRedirect();
+  return (
+    <ToastProvider>
+      <StoreProvider>
+        <GeoProvider>
+          <NetworkBanner />
+          <Routes />
+        </GeoProvider>
+      </StoreProvider>
+    </ToastProvider>
+  );
+}

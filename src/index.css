@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  /* Thème unique — Braise & Safran (contrastes corrigés) */
+  --color-forest: #c23b06;
+  --color-forest-deep: #932601;
+  --color-ivory: #fff6ec;
+  --color-charcoal: #0c0907;
+  --color-sage: #f0b45c;
+  --color-muted-grey: #a99b8f;
+  --color-terracotta: #ff7a33;
+
+  /* Tokens sémantiques — Palette verrouillée Dark Mode */
+  --color-bg: #110E0C;
+  --color-surface: #1B1613;
+  --color-ink: #F7F2EA;
+  --color-muted: #A39A90;
+  --color-line: #332B25;
+  --color-piment: #E85D04;
+  --color-piment-deep: #C94A02;
+  --color-sahel: #f0b45c;
+  --color-gombo: #3FA774;
+  --color-gombo-bg: #12261D;
+  --color-closed-bg: #2A1214;
+  --color-closed-ink: #E5484D;
+
+  /* Échelle d'espacement (base 4px) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+
+  /* Shape System v3 */
+  --shape-card: 18px;
+  --shape-card-inner: 14px;
+  --shape-btn-primary: 16px 16px 16px 4px;
+  --shape-btn-secondary: 12px;
+  --shape-icon: 14px 14px 14px 4px;
+  --shape-badge: 10px;
+  --shape-sheet: 24px 24px 0 0;
+  --shape-pill: 999px;
+  --color-charbon: #12100d;
+
+  /* Alias de compatibilité */
+  --color-orange: #ff7a33;
+  --color-orange-deep: #c23b06;
+  --color-orange-soft: rgba(255, 122, 51, 0.14);
+  --color-cream: #0c0907;
+  --color-sand: #221b15;
+  --color-leaf: #48d49a;
+  --color-brick: #ff9989;
+
+  /* Typographie unique cohérente */
+  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-logo: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    background: var(--color-bg);
+    color-scheme: dark;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  button, a, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid #ff7a33; outline-offset: 3px; border-radius: 6px; }
+  input, select, textarea { font-size: 16px; }
+}
+
+@layer utilities {
+  .font-display { font-family: var(--font-display); }
+  .font-logo { font-family: var(--font-logo); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .glass-bar {
+    background: rgba(12, 9, 7, 0.94);
+  }
+}
+
+/* Fond décoratif — motif géométrique doré + halos braise */
+.bg-sahel {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='86' height='86' viewBox='0 0 86 86'%3E%3Cg fill='none' stroke='%23FFB26B' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M43 0L86 43L43 86L0 43Z'/%3E%3Cpath d='M43 13L73 43L43 73L13 43Z'/%3E%3Cpath d='M0 0L86 86M86 0L0 86'/%3E%3Ccircle cx='43' cy='43' r='2.2' fill='%23FFB26B' fill-opacity='0.12' stroke='none'/%3E%3C/g%3E%3C/svg%3E") center / 86px 86px repeat,
+    #0c0907;
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes sheet-up { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes pop { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+.anim-rise { animation: rise 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-sheet { animation: sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-fade { animation: fade 0.16s ease-out both; }
+.anim-pop { animation: pop 0.22s ease-out; }
+.skeleton {
+  background: linear-gradient(90deg, #191411 30%, #2c231c 50%, #191411 70%);
+  background-size: 300% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}

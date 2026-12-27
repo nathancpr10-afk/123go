@@ -1,0 +1,275 @@
+import {
+  createContext, useCallback, useContext, useEffect, useId, useRef, useState,
+  type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+} from "react";
+import { AlertTriangle, Check, ImageOff, Star, X } from "lucide-react";
+import clsx from "clsx";
+
+/* ---------- Logo ---------- */
+export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
+  const s = size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-xl";
+  return (
+    <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="123go.">
+      123go<span className="text-piment">.</span>
+    </span>
+  );
+}
+
+/* ---------- Boutons ---------- */
+type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "dark" | "outline" | "ghost" | "danger";
+  size?: "sm" | "md";
+  full?: boolean;
+  loading?: boolean;
+};
+export function Button({ variant = "primary", size = "md", full, loading, className, children, disabled, ...rest }: BtnProps) {
+  const v = {
+    primary: "bg-piment text-white hover:bg-piment-deep",
+    dark: "bg-charbon text-white hover:bg-ink",
+    outline: "border-[1.5px] border-ink text-ink hover:bg-sand/60 bg-surface",
+    ghost: "text-ink hover:bg-sand/70",
+    danger: "bg-brick text-white hover:bg-[#6e2114]",
+  }[variant];
+  return (
+    <button
+      {...rest}
+      disabled={disabled || loading}
+      className={clsx(
+        "inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none",
+        // Les deux tailles restent ≥ 44 px de haut : cible tactile minimale (loi de Fitts).
+        // Règle 94 : CTA principal 48 px, boutons secondaires 44 px.
+        size === "sm" ? "h-11 px-3 text-[13px]" : variant === "primary" ? "h-12 px-4 text-[14px]" : "h-11 px-4 text-[14px]",
+        full && "w-full", v, className
+      )}
+    >
+      {loading && <span className="size-4 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden />}
+      {children}
+    </button>
+  );
+}
+
+export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  return (
+    <button aria-label={label} title={label} {...rest}
+      className={clsx("inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-sand/70 active:scale-95", className)}>
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Chips ---------- */
+export function Chip({ active, children, className, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean }) {
+  return (
+    <button
+      aria-pressed={active}
+      {...rest}
+      className={clsx(
+        "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+        active ? "border-piment bg-piment/15 text-ink" : "border-line bg-surface text-ink hover:border-piment/50",
+        className
+      )}
+    >
+      {children}
+    </button>
+  );
+}
+
+/* ---------- Switch ---------- */
+export function Switch({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
+  return (
+    <button
+      role="switch" aria-checked={checked} aria-label={label} type="button"
+      onClick={() => onChange(!checked)}
+      className={clsx("relative h-7 w-12 shrink-0 rounded-full border transition-colors", checked ? "border-gombo bg-gombo" : "border-line bg-sand")}
+    >
+      <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5")} />
+    </button>
+  );
+}
+
+/* ---------- Champs ---------- */
+const inputCls = "w-full rounded-[8px] border border-line bg-surface px-3 text-ink placeholder:text-muted/70 focus:border-ink focus:outline-none focus:ring-1 focus:ring-ink";
+
+export function Field({ label, hint, error, children, htmlFor }: { label: string; hint?: string; error?: string; children: ReactNode; htmlFor?: string }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-sm font-semibold">{label}</label>
+      {children}
+      {hint && !error && <p className="text-xs text-muted">{hint}</p>}
+      {error && <p className="text-xs font-medium text-brick" role="alert">{error}</p>}
+    </div>
+  );
+}
+export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
+  return <input {...props} className={clsx(inputCls, "h-11", props.className)} />;
+}
+export function TextArea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea {...props} className={clsx(inputCls, "py-2.5 min-h-24 resize-none", props.className)} />;
+}
+export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  return <select {...props} className={clsx(inputCls, "h-11 appearance-none bg-[length:12px] pr-8", props.className)} />;
+}
+
+/* ---------- Étoiles ---------- */
+export function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  return (
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${value.toFixed(1)} sur 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <Star key={i} size={size} className={i <= Math.round(value) ? "fill-orange text-orange" : "text-ink/20"} />
+      ))}
+    </span>
+  );
+}
+
+export function StarInput({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Note" className="flex gap-1">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={`${i} sur 5`} onClick={() => onChange(i)}
+          className="p-1 active:scale-90 transition-transform">
+          <Star size={30} className={i <= value ? "fill-orange text-orange" : "text-ink/25"} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Image avec squelette et repli ---------- */
+export function Img({ src, alt, className, fallbackLabel }: { src?: string; alt: string; className?: string; fallbackLabel?: string }) {
+  const [state, setState] = useState<"loading" | "ok" | "error">(src ? "loading" : "error");
+  useEffect(() => setState(src ? "loading" : "error"), [src]);
+  return (
+    <div className={clsx("relative overflow-hidden bg-sand", className)}>
+      {src && state !== "error" && (
+        <img
+          src={src} alt={alt} loading="lazy" decoding="async"
+          onLoad={() => setState("ok")} onError={() => setState("error")}
+          className={clsx("absolute inset-0 size-full object-cover transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")}
+        />
+      )}
+      {state === "loading" && <div className="skeleton absolute inset-0" />}
+      {state === "error" && (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-sand text-muted">
+          <ImageOff size={22} strokeWidth={1.6} />
+          <span className="px-3 text-center text-xs font-medium">{fallbackLabel ?? "Photo à venir"}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------- États vides / erreurs ---------- */
+export function EmptyState({ icon, title, text, action }: { icon: ReactNode; title: string; text?: string; action?: ReactNode }) {
+  return (
+    <div className="flex items-start gap-3 rounded-[8px] border border-line bg-surface p-4">
+      <div className="flex size-10 shrink-0 items-center justify-center rounded-[6px] border border-line bg-bg text-ink">{icon}</div>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-display text-[17px] font-bold leading-snug">{title}</h3>
+        {text && <p className="mt-0.5 text-[13.5px] text-muted">{text}</p>}
+        {action && <div className="mt-3">{action}</div>}
+      </div>
+    </div>
+  );
+}
+
+export function ErrorNotice({ title, text, onRetry }: { title: string; text: string; onRetry?: () => void }) {
+  return (
+    <div role="alert" className="flex items-start gap-3 rounded-[8px] border border-brick/40 bg-closed-bg p-3.5">
+      <AlertTriangle className="mt-0.5 shrink-0 text-closed-ink" size={18} />
+      <div className="flex-1 text-sm">
+        <p className="font-semibold text-closed-ink">{title}</p>
+        <p className="mt-0.5 text-ink/85">{text}</p>
+        {onRetry && <button onClick={onRetry} className="mt-2 font-semibold underline underline-offset-2">Réessayer</button>}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Feuille modale ---------- */
+export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean }) {
+  const titleId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    window.addEventListener("keydown", onKey);
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
+      <div className="anim-fade absolute inset-0 bg-[rgba(10,8,7,0.78)]" onClick={onClose} aria-hidden />
+      <div
+        ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}
+        className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-piment md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg")}
+      >
+        {title && (
+          <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
+            <h2 id={titleId} className="font-display text-lg font-bold">{title}</h2>
+            <IconButton label="Fermer" onClick={onClose}><X size={18} /></IconButton>
+          </div>
+        )}
+        <div className="overflow-y-auto overscroll-contain">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Toasts ---------- */
+interface ToastItem { id: number; text: string; tone: "ok" | "error" }
+const ToastCtx = createContext<(text: string, tone?: "ok" | "error") => void>(() => {});
+export const useToast = () => useContext(ToastCtx);
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [items, setItems] = useState<ToastItem[]>([]);
+  const push = useCallback((text: string, tone: "ok" | "error" = "ok") => {
+    const id = Date.now() + Math.random();
+    setItems((l) => [...l.slice(-2), { id, text, tone }]);
+    setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), 3200);
+  }, []);
+  return (
+    <ToastCtx.Provider value={push}>
+      {children}
+      <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
+        {items.map((t) => (
+          <div key={t.id} className={clsx("anim-rise pointer-events-auto flex max-w-sm items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[13px] font-semibold", t.tone === "ok" ? "border-ink bg-ink text-white" : "border-closed-ink bg-piment text-white")}>
+            {t.tone === "ok" ? <Check size={15} /> : <AlertTriangle size={15} />}
+            {t.text}
+          </div>
+        ))}
+      </div>
+    </ToastCtx.Provider>
+  );
+}
+
+/* ---------- Divers ---------- */
+export function SectionTitle({ kicker, children, right }: { kicker?: string; children: ReactNode; right?: ReactNode }) {
+  return (
+    <div className="mb-3 flex items-end justify-between gap-3">
+      <div>
+        {kicker && <p className="mb-0.5 text-[12px] font-semibold text-piment">{kicker}</p>}
+        <h2 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">{children}</h2>
+      </div>
+      {right}
+    </div>
+  );
+}
+
+export function Tag({ children, tone = "neutral", className }: { children: ReactNode; tone?: "neutral" | "leaf" | "brick" | "orange" | "ink"; className?: string }) {
+  const t = {
+    neutral: "bg-sand text-ink",
+    leaf: "bg-gombo-bg text-gombo",
+    brick: "bg-closed-bg text-closed-ink",
+    orange: "bg-[#f8ead0] text-[#7c5308]",
+    ink: "bg-ink text-white",
+  }[tone];
+  return <span className={clsx("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold", t, className)}>{children}</span>;
+}

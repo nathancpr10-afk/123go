@@ -1,0 +1,291 @@
+/**
+ * Store de l'application — couche d'accès aux données.
+ *
+ * Aujourd'hui : persistance locale (localStorage) avec données de démonstration.
+ * Demain : chaque action ci-dessous correspond à un appel Supabase (Auth, tables `vendors`, `dishes`,
+ * `reviews`, `events`, `favorites`). Les contrôles d'autorisation présents ici (rôle, propriété des données)
+ * doivent être doublés par des politiques RLS côté serveur — voir `supabase/schema.sql`.
+ */
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import type { Account, AnalyticsEvent, CategoryId, DB, Dish, EventType, Favorites, Hours, Result, Review, Role, Vendor } from "../lib/types";
+import { seedDB } from "../data/seed";
+import { hashPassword } from "../lib/crypto";
+import { normalizeIdentifier, uid } from "../lib/format";
+import { QUARTIERS } from "../lib/geo";
+
+const KEY = "123go:db:v1";
+const COLORS = ["#173D32", "#102C26", "#202522", "#B96B45", "#5C635C", "#7D3F25"];
+const GUEST = "guest";
+const EMPTY_FAV: Favorites = { dishes: [], vendors: [] };
+
+type LoadState = "ready" | "recovered";
+
+function load(): { db: DB; state: LoadState } {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const db = JSON.parse(raw) as DB;
+      if (Array.isArray(db.vendors) && Array.isArray(db.dishes) && Array.isArray(db.accounts)) return { db, state: "ready" };
+    }
+    return { db: seedDB(), state: "ready" };
+  } catch {
+    return { db: seedDB(), state: "recovered" };
+  }
+}
+
+export interface VendorProfileInput {
+  name: string; category: CategoryId; description: string; quartier: string; landmark: string; phone: string;
+  hours: Hours; lat?: number; lng?: number; preciseLocation?: boolean; avatar?: string;
+}
+export interface DishInput { name: string; description: string; price: number; category: CategoryId; photo?: string; photos?: string[]; available: boolean }
+export interface ReviewInput { vendorId: string; rating: number; comment: string; quartier: string; photo?: string }
+
+interface Store {
+  db: DB;
+  account: Account | null;
+  role: Role | null;
+  myVendor: Vendor | null;
+  recovered: boolean;
+  favorites: Favorites;
+  storageError: boolean;
+  signUp: (i: { role: Role; name: string; identifier: string; password: string }) => Promise<Result<Account>>;
+  signIn: (identifier: string, password: string) => Promise<Result<Account>>;
+  signOut: () => void;
+  createVendor: (i: VendorProfileInput) => Result<Vendor>;
+  updateVendor: (patch: Partial<VendorProfileInput> & { forceClosed?: boolean; forceOpen?: boolean }) => Result;
+  saveDish: (id: string | null, i: DishInput) => Result<Dish>;
+  toggleDish: (id: string) => Result;
+  deleteDish: (id: string) => Result;
+  toggleFavDish: (id: string) => boolean;
+  toggleFavVendor: (id: string) => boolean;
+  addReview: (i: ReviewInput) => Result<Review>;
+  track: (vendorId: string, type: EventType, dishId?: string) => void;
+  renewSubscription: (days: number) => Result;
+  resetDemo: () => void;
+}
+
+const Ctx = createContext<Store | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const initial = useRef(load());
+  const [db, setDb] = useState<DB>(initial.current.db);
+  const [storageError, setStorageError] = useState(false);
+  const dbRef = useRef(db);
+  dbRef.current = db;
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+      setStorageError(false);
+    } catch {
+      setStorageError(true);
+    }
+  }, [db]);
+
+  // synchronisation entre onglets / fenêtres PWA
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === KEY && e.newValue) {
+        try { setDb(JSON.parse(e.newValue) as DB); } catch { /* ignore */ }
+      }
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  const account = useMemo(() => db.accounts.find((a) => a.id === db.sessionAccountId) ?? null, [db]);
+  const myVendor = useMemo(() => (account?.vendorId ? db.vendors.find((v) => v.id === account.vendorId && v.ownerId === account.id) ?? null : null), [db, account]);
+  const favKey = account?.id ?? GUEST;
+  const favorites = db.favorites[favKey] ?? EMPTY_FAV;
+
+  const update = useCallback((fn: (d: DB) => DB) => setDb((d) => fn(d)), []);
+
+  const signUp: Store["signUp"] = useCallback(async ({ role, name, identifier, password }) => {
+    const id = normalizeIdentifier(identifier);
+    if (!id) return { ok: false, error: "Entrez un numéro à 8 chiffres ou une adresse e-mail valide." };
+    if (name.trim().length < 2) return { ok: false, error: "Indiquez votre nom." };
+    if (password.length < 6) return { ok: false, error: "Le mot de passe doit contenir au moins 6 caractères." };
+    if (dbRef.current.accounts.some((a) => a.identifier === id.value)) return { ok: false, error: "Un compte existe déjà avec cet identifiant. Connectez-vous." };
+    let passHash: string;
+    try { passHash = await hashPassword(id.value, password); }
+    catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Erreur de sécurité." }; }
+    const acc: Account = { id: uid("acc"), name: name.trim(), identifier: id.value, passHash, role };
+    update((d) => {
+      const guest = d.favorites[GUEST];
+      const favorites = { ...d.favorites };
+      if (guest) { favorites[acc.id] = guest; delete favorites[GUEST]; }
+      return { ...d, accounts: [...d.accounts, acc], sessionAccountId: acc.id, favorites };
+    });
+    return { ok: true, data: acc };
+  }, [update]);
+
+  const signIn: Store["signIn"] = useCallback(async (identifier, password) => {
+    const id = normalizeIdentifier(identifier);
+    if (!id) return { ok: false, error: "Identifiant invalide : numéro à 8 chiffres ou e-mail." };
+    const acc = dbRef.current.accounts.find((a) => a.identifier === id.value);
+    let hash: string;
+    try { hash = await hashPassword(id.value, password); }
+    catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Erreur de sécurité." }; }
+    if (!acc || acc.passHash !== hash) return { ok: false, error: "Identifiant ou mot de passe incorrect." };
+    update((d) => {
+      const guest = d.favorites[GUEST];
+      const favorites = { ...d.favorites };
+      if (guest) {
+        const cur = favorites[acc.id] ?? EMPTY_FAV;
+        favorites[acc.id] = { dishes: [...new Set([...cur.dishes, ...guest.dishes])], vendors: [...new Set([...cur.vendors, ...guest.vendors])] };
+        delete favorites[GUEST];
+      }
+      return { ...d, sessionAccountId: acc.id, favorites };
+    });
+    return { ok: true, data: acc };
+  }, [update]);
+
+  const signOut = useCallback(() => update((d) => ({ ...d, sessionAccountId: null })), [update]);
+
+  const createVendor: Store["createVendor"] = useCallback((i) => {
+    const d = dbRef.current;
+    const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
+    if (!acc || acc.role !== "vendor") return { ok: false, error: "Réservé aux comptes vendeur." };
+    if (acc.vendorId) return { ok: false, error: "Votre vitrine existe déjà." };
+    if (i.name.trim().length < 2) return { ok: false, error: "Indiquez le nom de votre commerce." };
+    const base = QUARTIERS[i.quartier] ?? QUARTIERS["Centre-ville"];
+    const v: Vendor = {
+      id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), category: i.category,
+      quartier: i.quartier.trim(), city: "Ouagadougou", landmark: i.landmark.trim(),
+      lat: i.lat ?? base.lat, lng: i.lng ?? base.lng, preciseLocation: !!i.preciseLocation,
+      phone: i.phone.replace(/\D/g, "").replace(/^226/, ""), hours: i.hours, forceClosed: false, verified: false,
+      avatar: i.avatar, color: COLORS[d.vendors.length % COLORS.length], createdAt: new Date().toISOString(),
+      subscription: { plan: "Formule de démonstration", expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), isDemo: true },
+    };
+    update((s) => ({
+      ...s, vendors: [...s.vendors, v],
+      accounts: s.accounts.map((a) => (a.id === acc.id ? { ...a, vendorId: v.id } : a)),
+    }));
+    return { ok: true, data: v };
+  }, [update]);
+
+  const ownVendorId = () => {
+    const d = dbRef.current;
+    const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
+    return acc?.role === "vendor" && acc.vendorId ? { vendorId: acc.vendorId, accId: acc.id } : null;
+  };
+
+  const updateVendor: Store["updateVendor"] = useCallback((patch) => {
+    const own = ownVendorId();
+    if (!own) return { ok: false, error: "Accès refusé." };
+    update((s) => ({
+      ...s,
+      vendors: s.vendors.map((v) => {
+        if (v.id !== own.vendorId || v.ownerId !== own.accId) return v; // un vendeur ne modifie que sa vitrine
+        const next = { ...v, ...patch } as Vendor;
+        if (patch.quartier && patch.quartier !== v.quartier && patch.lat === undefined && !v.preciseLocation) {
+          const q = QUARTIERS[patch.quartier];
+          if (q) { next.lat = q.lat; next.lng = q.lng; }
+        }
+        if (patch.phone) next.phone = patch.phone.replace(/\D/g, "").replace(/^226/, "");
+        return next;
+      }),
+    }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
+  const saveDish: Store["saveDish"] = useCallback((id, i) => {
+    const own = ownVendorId();
+    if (!own) return { ok: false, error: "Accès refusé." };
+    if (i.name.trim().length < 2) return { ok: false, error: "Donnez un nom au plat." };
+    if (!Number.isFinite(i.price) || i.price < 50) return { ok: false, error: "Indique un prix (minimum 50 F)." };
+    const existing = id ? dbRef.current.dishes.find((d) => d.id === id) : null;
+    if (id && (!existing || existing.vendorId !== own.vendorId)) return { ok: false, error: "Ce plat ne vous appartient pas." };
+    const dish: Dish = existing
+      ? { ...existing, ...i, name: i.name.trim(), description: i.description.trim(), price: Math.round(i.price) }
+      : { id: uid("d"), vendorId: own.vendorId, createdAt: new Date().toISOString(), ...i, name: i.name.trim(), description: i.description.trim(), price: Math.round(i.price) };
+    update((s) => ({ ...s, dishes: existing ? s.dishes.map((d) => (d.id === dish.id ? dish : d)) : [dish, ...s.dishes] }));
+    return { ok: true, data: dish };
+  }, [update]);
+
+  const toggleDish: Store["toggleDish"] = useCallback((id) => {
+    const own = ownVendorId();
+    const dish = dbRef.current.dishes.find((d) => d.id === id);
+    if (!own || !dish || dish.vendorId !== own.vendorId) return { ok: false, error: "Accès refusé." };
+    update((s) => ({ ...s, dishes: s.dishes.map((d) => (d.id === id ? { ...d, available: !d.available } : d)) }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
+  const deleteDish: Store["deleteDish"] = useCallback((id) => {
+    const own = ownVendorId();
+    const dish = dbRef.current.dishes.find((d) => d.id === id);
+    if (!own || !dish || dish.vendorId !== own.vendorId) return { ok: false, error: "Accès refusé." };
+    update((s) => ({ ...s, dishes: s.dishes.filter((d) => d.id !== id) }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
+  const track: Store["track"] = useCallback((vendorId, type, dishId) => {
+    const d = dbRef.current;
+    const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
+    if (acc?.vendorId === vendorId) return; // on ne compte pas les actions du vendeur sur sa propre vitrine
+    const e: AnalyticsEvent = { vendorId, type, dishId, ts: Date.now() };
+    update((s) => ({ ...s, events: [...s.events, e].slice(-4000) }));
+  }, [update]);
+
+  const toggleFav = useCallback((kind: "dishes" | "vendors", id: string, vendorId: string): boolean => {
+    const d = dbRef.current;
+    const key = d.sessionAccountId ?? GUEST;
+    const cur = d.favorites[key] ?? EMPTY_FAV;
+    const has = cur[kind].includes(id);
+    const next: Favorites = { ...cur, [kind]: has ? cur[kind].filter((x) => x !== id) : [...cur[kind], id] };
+    update((s) => ({ ...s, favorites: { ...s.favorites, [key]: next } }));
+    if (!has) track(vendorId, "favorite", kind === "dishes" ? id : undefined);
+    return !has;
+  }, [update, track]);
+
+  const toggleFavDish = useCallback((id: string) => {
+    const dish = dbRef.current.dishes.find((d) => d.id === id);
+    return toggleFav("dishes", id, dish?.vendorId ?? "");
+  }, [toggleFav]);
+  const toggleFavVendor = useCallback((id: string) => toggleFav("vendors", id, id), [toggleFav]);
+
+  const addReview: Store["addReview"] = useCallback((i) => {
+    const d = dbRef.current;
+    const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
+    if (!acc) return { ok: false, error: "Connectez-vous pour donner votre avis." };
+    const vendor = d.vendors.find((v) => v.id === i.vendorId);
+    if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
+    if (i.rating < 1 || i.rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
+    if (i.comment.trim().length < 3) return { ok: false, error: "Écrivez un petit commentaire." };
+    const r: Review = {
+      id: uid("r"), vendorId: i.vendorId, accountId: acc.id, author: acc.name.split(" ").map((p, k) => (k ? `${p[0]}.` : p)).join(" "),
+      rating: i.rating, comment: i.comment.trim(), quartier: i.quartier.trim(), photo: i.photo, createdAt: new Date().toISOString(),
+    };
+    update((s) => ({ ...s, reviews: [r, ...s.reviews.filter((x) => !(x.vendorId === r.vendorId && x.accountId === acc.id))] }));
+    return { ok: true, data: r };
+  }, [update]);
+
+  const renewSubscription: Store["renewSubscription"] = useCallback((days) => {
+    const own = ownVendorId();
+    if (!own) return { ok: false, error: "Accès refusé." };
+    update((s) => ({
+      ...s,
+      vendors: s.vendors.map((v) => {
+        if (v.id !== own.vendorId) return v;
+        const base = Math.max(Date.now(), new Date(v.subscription.expiresAt).getTime());
+        return { ...v, subscription: { ...v.subscription, expiresAt: new Date(base + days * 86_400_000).toISOString() } };
+      }),
+    }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
+  const resetDemo = useCallback(() => setDb(seedDB()), []);
+
+  const value: Store = {
+    db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
+    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, deleteDish, toggleFavDish, toggleFavVendor,
+    addReview, track, renewSubscription, resetDemo,
+  };
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useStore() {
+  const s = useContext(Ctx);
+  if (!s) throw new Error("StoreProvider manquant");
+  return s;
+}

@@ -1,0 +1,126 @@
+# CONTINUATION.md — Reprise du projet 123go (27 déc. 2026)
+
+Document à lire en premier par toute IA ou personne qui reprend le projet.
+
+## 1. Le projet en une phrase
+PWA en français de découverte et de mise en relation entre clients et vendeurs de cuisine locale à Ouagadougou (Click & Collect, sans panier ni livraison). Stack : React + Vite + Tailwind, données locales (`localStorage`) en démo, Supabase prévu (schéma dans `supabase/`).
+
+## 2. Règles absolues (voir `LAWS.md`)
+- Click & Collect uniquement : pas de panier, pas de commande, pas de livraison.
+- Aucun `tel:` : contact client ↔ vendeur uniquement par WhatsApp.
+- Aucun numéro personnel codé en dur (variables `VITE_*` et table `app_settings`).
+- Cibles tactiles ≥ 44 px.
+
+## 3. Direction visuelle décidée
+**« Braise et safran »** (choix de l'utilisateur, 27 déc. 2026).
+- Caractère : chaleureux, direct, de quartier.
+- Univers : maquis, charbon de braise, épices.
+- Couleur réservée aux photos des plats et aux couvertures des vendeurs ; les surfaces restent neutres.
+- Signature proposée : un point de couleur qui indique si la boutique est ouverte.
+- **Pas encore appliquée** dans le code. Les documents se contredisent encore (`LAWS.md` = Braise & Safran ; `IMPLEMENTATION_PLAN.md` / `QUALITY_CHECKLIST.md` = Botanical Prestige ; `PROGRESS.md` = thème `#110E0C` / `#E85D04`). À trancher dans `src/index.css` avant toute retouche.
+
+## 4. Méthode validée par l'utilisateur
+- Skill **unslop** (`.agents/skills/unslop/SKILL.md`) : audit, direction, puis neuf passes dans l'ordre (espacement, couleur, icônes, copy, type, mise en page, détails, visuels, animation). **Attendre l'accord de l'utilisateur après la direction avant de modifier.**
+- Les fichiers `references/` et `scripts/` du skill ne sont pas dans l'archive : seul `SKILL.md` est disponible.
+- Vérification visuelle : pas d'outil de capture disponible dans le chat. Options : captures d'écran fournies par l'utilisateur, ou Claude Code en local avec Playwright.
+
+## 5. Modifications faites pendant cette session
+Fichiers modifiés (à relire) :
+- `src/pages/vendor/Subscription.tsx` : le bouton « Créer la demande » **ne prolonge plus l'abonnement** (avant, il l'accordait sans paiement). Retrait de `renewSubscription` de ce composant.
+- `src/lib/crypto.ts` : suppression du repli base64 ; sans `crypto.subtle` (HTTP hors localhost), une erreur explicite est levée.
+- `src/store/store.tsx` : `signIn` et `signUp` attrapent cette erreur et la renvoient proprement (sinon le bouton reste bloqué).
+- `src/pages/auth/Auth.tsx` : `CommerceSetup` redirige dans un `useEffect` (et non plus pendant le rendu) ; import `useEffect` ajouté.
+- `supabase/payments_and_subscriptions.sql` : numéro `57866641` retiré du schéma et de la règle RLS ; nouvelle table `app_settings` (clé `payment_recipient_phone`, à renseigner côté serveur) ; `telecel_money` ajouté à `payment_transactions`.
+- `src/components/ui.tsx` : boutons `sm` passent de 36 px à 44 px de haut.
+- `src/pages/client/VendorPage.tsx` : suppression du bouton « Noter » en double dans le titre de section (le bloc d'étoiles reste) ; import `MessageSquarePlus` retiré.
+
+**Non recompilé.** Il manque `node_modules`, et le `tsconfig.json` n'est pas compatible avec le `tsc` disponible. `preview.html` est donc **obsolète** : relancer `npm install` puis `./audit.sh` (qui régénère `preview.html`).
+
+## 6. Problèmes connus et non traités
+- **Politique RLS `events`** : `with check (true)` ; n'importe qui peut insérer des événements de visite pour n'importe quel vendeur. Solution : fonction serveur ou limitation de débit.
+- **Mots de passe en démo** : SHA-256 côté client avec l'identifiant comme sel, stocké dans `localStorage`. Acceptable en démo uniquement ; la production passera par Supabase Auth.
+- **Contrôles de rôle côté interface uniquement** (`VendorRoutes`, `Forbidden`) : le vrai contrôle doit venir des politiques RLS.
+- **Pages non entièrement relues** : `VendorPage.tsx` (fin du fichier), `Dishes.tsx`, `Storefront.tsx`, `Favorites.tsx`, `Help.tsx`, `Account.tsx`, `DishSheet.tsx`, `CommerceForm.tsx`.
+- **Documents d'audit périmés** : `QUALITY_CHECKLIST.md` affirme que certaines règles sont « appliquées » sans preuve de rendu. À corriger après le premier vrai passage visuel.
+- **Images** : 9 JPEG de `src/assets/` (3,8 Mo), à convertir en WebP.
+- **Dossiers manquants dans l'archive** : `admin-app/` et `payment-monitor-app/` (mentionnés dans `HANDOFF.md`) ne sont pas dans cette archive.
+
+## 7. Tâches restantes (dans l'ordre suggéré)
+1. Trancher la direction de marque et l'appliquer dans `src/index.css` (couleurs, typographie).
+2. Recompiler : `npm install`, `./audit.sh`. Corriger toute erreur TypeScript.
+3. Obtenir un rendu réel (captures ou Claude Code + Playwright) et faire les passes `unslop` validées.
+4. Brancher Supabase : Auth, tables, RLS (`supabase/schema.sql` et `payments_and_subscriptions.sql`), stockage des photos.
+5. Sécuriser `events` et la vérification des paiements (validation manuelle depuis l'admin).
+6. Convertir les images en WebP.
+
+## 8. Commandes utiles
+```bash
+npm install
+npm run dev          # développement
+./audit.sh           # tsc + build + preview.html + impeccable
+```
+Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
+
+## 9. Ajouts (boutons, liste des 150 règles fournie par l'utilisateur)
+- `src/pages/vendor/Dishes.tsx` : suppression d'un plat en contour rouge (règle 98), plus de bouton plein.
+- `src/components/ui.tsx` : CTA principal 48 px, secondaires 44 px (règle 94) ; `IconButton` 44 px (règle 99).
+- Conflits à trancher, non appliqués : règle 84 (`backdrop-filter` dans `src/index.css` ligne 94 et plusieurs `backdrop-blur` dans la navigation) ; règle 55 (graisses 700–800 interdites par `unslop`, mais les titres en `font-bold` restent) ; règle 117 (masonry) contre la grille retenue dans `DESIGN.md`.
+- Non vérifié : règle 150 (`audit.sh` = 0 erreur). Relancer `./audit.sh` chez vous.
+
+## 10. Ajouts (suite des 150 règles)
+- Règle 84 appliquée : `backdrop-blur-*` retiré de 11 emplacements (`ClientShell`, `DishSheet`, `shared`, `Home`, `Dishes`, `VendorShell`) et `backdrop-filter` retiré de `.glass-bar` dans `src/index.css`. Le fond reste opaque à 94 %.
+- Règle 79 appliquée : rayons de 20 et 22 px remplacés par 16 px (`DishSheet`, `Home`, `Dashboard`).
+- Règle 86 appliquée : ombres `shadow-sm` retirées des boutons icône de `VendorPage`.
+- Règle 100 appliquée : pression `scale(0.97)` dans `Button`. Durée à 80 ms non appliquée (ajuster si besoin).
+- Règles 85 et 30 appliquées : les deux halos radiaux braise de `.bg-sahel` (`src/index.css`) sont retirés. Le motif géométrique discret est conservé ; à retirer si la direction l'exige.
+- À vérifier au rendu : ces changements modifient l'apparence (fonds et coins). Ils n'ont pas été vus à l'écran.
+
+## 11. Ajouts (règles 27, 91, 92 : un seul CTA plein par écran)
+- `src/pages/vendor/Storefront.tsx` : le bouton « Copier le lien » passe en contour (il y avait deux boutons pleins avec « Gérer mes plats »).
+- Vérifiés et conformes : `Dashboard` (bannière de bienvenue et carte « Ajouter » sont exclusives), `Favorites` (boutons vides uniquement), `Dishes` (boutons pleins dans les fenêtres modales), `Auth` et `Account` (un seul plein par écran).
+- Non vérifié au rendu : espacements des formulaires (règle 39).
+
+## 12. Refonte « Braise et safran » (passe du 27 déc. 2026, soir)
+- Palette : déjà alignée dans `src/index.css` (fond `#0C0907`, accent `#FF7A33`, braise `#C23B06`, safran `#F0B45C`, vert réservé aux statuts). Aucun changement de couleur nécessaire.
+- Cibles tactiles : tous les boutons icône interactifs passent à 44 px (`size-11`) : `DishSheet`, `Auth`, `VendorPage`, `Dishes`, `shared` (FavButton), `ClientShell`. Règles 99 et 146.
+- Non fait : refonte complète des 9 écrans du texte « SAF » (dispositions, masonry, halos, animations). Décision reportée : sans capture d'écran, les changements de mise en page ne sont pas vérifiables. La règle 117 (masonry) reste en conflit avec `DESIGN.md`.
+- Non fait : `npm run build` et `./audit.sh` (dépendances absentes). À relancer.
+- Skill proposé : `ui-rules-refonte` (non enregistré depuis ce chat ; à télécharger si vous voulez le réutiliser).
+
+## 13. Corrections de la première page (capture du 27 déc., 22 h 10)
+- `src/components/DishCard.tsx` : prix déplacé sous le titre, aligné à gauche, en accent (règle 109).
+- `src/pages/client/Home.tsx` : bouton « Espace vendeur » en style discret (fond sombre, contour léger, coins 12 px, sans dégradé ni ombre). Il ne concurrence plus la photo (règles 91, 90, 67).
+- `src/components/ClientShell.tsx` : onglet « Activité » renommé « Favoris » (même icône cœur, même page).
+- Non fait : déplacer le bouton filtre dans la barre de recherche (changement de mise en page). Les trois commandes restent en haut à droite de la photo.
+- À vérifier au rendu après `./audit.sh`.
+
+## 14. Fiche plat (capture du 27 déc., 22 h 16)
+- `src/components/DishSheet.tsx` : espace réduit entre le haut de la fiche et la photo (en-tête `pt-2 pb-1`, zone photo `pt-1`) ; marge basse de la barre d'actions augmentée (`pb-4`).
+- Badges et pills : la pastille « Disponible / Ouvert » devient un bloc à coins 12 px (règle 90, pills réservées aux filtres) ; le badge « Voir boutique » et la note sur la photo passent à 10 px (règle 89).
+- Non fait : rendre la galerie de photos plus compacte, et revoir les étoiles de notation à droite du titre (règle 1, trop d'éléments à côté du titre).
+- À vérifier au rendu après `./audit.sh`.
+
+## 15. Boutique et menu (capture du 27 déc., 22 h 17)
+- `src/components/DishSheet.tsx` : le bouton « Voir boutique » (pilule orange) est remplacé par une simple flèche discrète ; le libellé reste lisible par les lecteurs d'écran.
+- `src/pages/client/VendorPage.tsx` : le menu passe de lignes horizontales (photo 80 px) à une grille de cartes : 2 colonnes sur mobile, 3 sur bureau, photo en 4/5 dominante, nom, prix en accent en dessous. Le badge « Signature » est sur la photo, le cœur en haut à droite. La description n'est plus affichée dans la grille (visible dans la fiche plat).
+- À vérifier au rendu : la hauteur des cartes et la lisibilité des noms longs.
+
+## 16. Recherche (capture du 27 déc., 22 h 12)
+- `src/pages/client/Home.tsx` : sans historique, la recherche propose les rubriques (boutons de 44 px) au lieu du texte « Aucune recherche récente ». Toucher une rubrique lance la recherche.
+- Champ de recherche : hauteur 44 px et coins 12 px (règles 146 et 90).
+- Non fait : masquer la barre du bas pendant la recherche (changement de mise en page).
+
+## 17. Filtres (capture du 27 déc., 22 h 21)
+- `src/pages/client/Home.tsx` : options et catégories passent de lignes pleine largeur à des pastilles compactes (hauteur 44 px, coins arrondis), en retour à la ligne. Sélection : contour et fond orange léger, coche orange, et `aria-pressed` pour les lecteurs d'écran. Le bouton « Afficher les plats » reste le seul plein.
+- Vérifier au rendu après `./audit.sh` : l'équilibre des balises JSX dans ce fichier (le contrôle grossier a été fait à la main).
+
+## 18. Activité / favoris (capture du 27 déc., 22 h 26)
+- Bug de contraste corrigé : `bg-ink` (clair en mode sombre) sous du texte blanc rendait les badges de catégorie illisibles. Badges sur photo (`DishCard.tsx`, 3 emplacements) : fond sombre translucide `#0A0806/80`, coins 10 px (règle 89).
+- `src/components/ui.tsx` : les puces actives (onglets « Plats / Vendeurs », filtres) passent de fond blanc à une teinte orange légère avec contour orange ; hauteur 44 px (règle 146).
+- À vérifier : la tonalité `ink` de `Tag` (ui.tsx, ligne ~272) utilise aussi `bg-ink text-white` ; à corriger si elle est utilisée.
+- Non fait : la grille « Récemment consultés » laisse une demi-colonne vide quand il n'y a qu'un plat (choix de mise en page).
+
+## 19. Compte (capture du 27 déc., 22 h 27)
+- `src/pages/client/Account.tsx` : « Passer en espace vendeur » passe d'un dégradé et d'une ombre à une couleur pleine `piment` (règles 67, 85, 86).
+- `Se déconnecter` (Account) et `Supprimer` (Dishes) : le contour et le texte rouges étaient écrasés par le style `outline` (bordure blanche). Ajout de `!` devant les classes, pour que le rouge l'emporte (règle 98).
+- Non fait : la mise en page de la page Compte est correcte ; rien d'autre à corriger au vu de la capture.
