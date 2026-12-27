@@ -66,7 +66,8 @@ export default function Dishes() {
       {dishes.length === 0 ? (
         <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoute ton premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
       ) : (
-        <ul className="mt-4 grid grid-cols-2 gap-3">
+        <ul className="mt-5 flex flex-col gap-2.5" aria-label="Liste de vos plats, glissez pour réordonner">
+
           {dishes.map((d) => {
             const isSig = d.id === sigId;
             const isDragging = dragId === d.id;
@@ -94,50 +95,32 @@ export default function Dishes() {
                   setOverId(null);
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`relative flex cursor-grab flex-col overflow-hidden rounded-[14px] border border-line bg-surface transition-colors active:cursor-grabbing ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-forest" : ""}`}
+                className={`relative flex items-center gap-3 rounded-[16px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-sand">
-                  {(() => {
-                    const list = d.photos?.length ? d.photos : d.photo ? [d.photo] : [];
-                    if (list.length > 1) {
-                      return (
-                        <>
-                          <div className="flex h-full w-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                            {list.map((src, i) => (
-                              <div key={i} className="h-full w-full shrink-0 snap-center">
-                                <Img src={src} alt={`${d.name} ${i + 1}`} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
-                              </div>
-                            ))}
-                          </div>
-                          <div className="pointer-events-none absolute inset-x-0 bottom-2 flex items-center justify-center gap-1">
-                            {list.map((_, i) => (
-                              <span key={i} className={`h-1 rounded-full ${i === 0 ? "w-3.5 bg-white" : "w-1 bg-white/45"}`} />
-                            ))}
-                          </div>
-                        </>
-                      );
-                    }
-                    return <Img src={d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />;
-                  })()}
-                  <div className="absolute left-2 top-2">
-                    {isSig && <Tag tone="orange">Signature</Tag>}
+                <div className="relative size-[76px] shrink-0 overflow-hidden rounded-[12px] bg-sand">
+                  <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <p className="truncate text-[15px] font-bold leading-snug text-ink">{d.name}</p>
                   </div>
+                  <p className="tabular mt-0.5 text-[15px] font-extrabold text-piment">{fcfa(d.price)}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                    {isSig && <Tag tone="orange">Signature</Tag>}
+                    <span className={`text-[12px] font-semibold ${d.available ? "text-gombo" : "text-muted"}`}>{d.available ? "Disponible" : "Épuisé"}</span>
+                  </div>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                  <Switch checked={d.available} onChange={() => { toggleDish(d.id); toast(d.available ? "Plat marqué épuisé" : "Plat disponible"); }} label={`Disponibilité : ${d.name}`} />
                   <button
                     type="button"
                     aria-label={`Actions pour ${d.name}`}
                     aria-expanded={menuId === d.id}
                     onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
-                    className="absolute right-2 top-2 flex size-10 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/75 text-white"
+                    className="flex size-11 items-center justify-center rounded-full border border-line bg-sand text-ink hover:border-piment"
                   >
                     <MoreVertical size={16} />
                   </button>
-                </div>
-                <div className="flex items-center justify-between gap-2 px-2.5 py-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[13px] font-bold leading-snug text-ink">{d.name}</p>
-                    <p className="text-[13px] font-extrabold text-piment tabular">{fcfa(d.price)}</p>
-                  </div>
-                  <Switch checked={d.available} onChange={() => { toggleDish(d.id); toast(d.available ? "Plat marqué épuisé" : "Plat disponible"); }} label={`Disponibilité : ${d.name}`} />
                 </div>
                 <div className="relative shrink-0">
                   {menuId === d.id && (
