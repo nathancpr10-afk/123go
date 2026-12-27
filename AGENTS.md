@@ -14,11 +14,12 @@
 - Coordonnées de paiement et de support lues depuis `VITE_PAYMENT_PHONE`, `VITE_SUPPORT_PHONE`, `VITE_SUPPORT_EMAIL` ; afficher `Non configuré` si absentes.
 - Un seul compte utilisateur pour client et vendeur.
 
-## Direction artistique (Botanical Prestige V2.0)
-- Couleurs : `#173D32` (forest), `#102C26` (forest-deep), `#F5F3ED` (ivory bg), `#202522` (charcoal ink), `#A9B8A2` (sage), `#FFFFFF` (surface), `#B96B45` (terracotta).
-- Typographie : `Archivo Black` (logo), `Space Grotesk` (titres), `Work Sans` (interface/corps), `tabular-nums` pour les prix (`1 500 F`).
+## Direction artistique (Braise et safran)
+- Couleurs : fond sombre `#0C0907`, accent principal `#FF7A33` (orange), accent profond `#E85D04`, braise `#C23B06`, safran `#F0B45C`. Le vert (`#3FA774`) est réservé aux états (ouvert, succès), jamais à la décoration.
+- Boutons : un seul bouton plein par écran (action principale) ; les autres sont en contour.
+- Typographie : police d'affichage pour les titres, police de corps pour l'interface, `tabular-nums` pour les prix (`1 500 F`).
 - Mode sombre : piloté par `data-theme="dark"` sur `<html>` (`localStorage["123go:theme"]`).
-- `.glass-bar` réservé aux couches flottantes (header, bottom nav, bouton favori sur image).
+- `.glass-bar` réservé aux couches flottantes (header, bottom nav, bouton favori sur image). Pas de `backdrop-filter` sur les cartes ni les boutons.
 
 ## Conventions & sécurité
 - TypeScript strict, composants réutilisables dans `src/components/`.
