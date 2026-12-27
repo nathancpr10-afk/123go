@@ -37,12 +37,12 @@ export default function Favorites() {
       <div className="mt-6">
         {tab === "dishes" ? (
           dishes.length === 0 ? (
-            <EmptyState icon={<Heart size={26} />} title="Pas encore de plat favori" text="Touchez le cœur d'un plat pour le retrouver ici, même sans connexion." action={<Button variant="dark" onClick={() => navigate("/")}>Découvrir des plats</Button>} />
+            <EmptyState icon={<Heart size={26} />} title="Pas encore de plat favori" text="Touchez le cœur d'un plat pour le retrouver ici, même sans connexion." action={<Button onClick={() => navigate("/")}>Découvrir des plats</Button>} />
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">{dishes.map((i) => <DishCard key={i.dish.id} item={i} />)}</div>
           )
         ) : vendors.length === 0 ? (
-          <EmptyState icon={<Heart size={26} />} title="Aucun vendeur en favori" text="Ouvrez une boutique et touchez le cœur pour la suivre." action={<Button variant="dark" onClick={() => navigate("/")}>Voir les vendeurs</Button>} />
+          <EmptyState icon={<Heart size={26} />} title="Aucun vendeur en favori" text="Ouvrez une boutique et touchez le cœur pour la suivre." action={<Button onClick={() => navigate("/")}>Voir les vendeurs</Button>} />
         ) : (
           <ul className="grid gap-3 md:grid-cols-2">
             {vendors.map((v) => (
