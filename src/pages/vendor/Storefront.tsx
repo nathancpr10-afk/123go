@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { Copy, ExternalLink, MessageCircle, Pencil, UtensilsCrossed } from "lucide-react";
+import { Copy, ExternalLink, MessageCircle, Pencil, Power, UtensilsCrossed } from "lucide-react";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { Button, Tag, useToast } from "../../components/ui";
 import { Link } from "../../lib/router";
+
+const ACTION_BASE =
+  "flex min-h-14 w-full items-center gap-3 rounded-[16px] border px-4 text-left transition-colors active:scale-[0.99]";
+const ACTION_QUIET = `${ACTION_BASE} border-line bg-surface text-ink hover:border-piment/50`;
 
 export default function Storefront() {
   const { myVendor, updateVendor } = useStore();
@@ -12,6 +16,7 @@ export default function Storefront() {
   const v = myVendor!;
   const [editing, setEditing] = useState(false);
   const link = `${location.origin}${location.pathname}#/vendeur/${v.id}`;
+  const status = openStatus(v);
 
   const copyLink = async () => {
     try {
@@ -22,77 +27,97 @@ export default function Storefront() {
     }
   };
 
+  const toggleOpen = () => {
+    if (status.open) {
+      updateVendor({ forceClosed: true, forceOpen: false });
+      toast("Boutique fermée manuellement");
+    } else {
+      updateVendor({ forceClosed: false, forceOpen: true });
+      toast("Boutique ouverte manuellement (prioritaire sur l'horaire auto)");
+    }
+  };
+
   return (
-    <div className="anim-rise space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-[-0.02em]">Ma boutique</h1>
-          <p className="text-[13px] text-muted">Informations visibles par les clients.</p>
+    <div className="anim-rise space-y-7">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Ma boutique</p>
+          <h1 className="font-display mt-1 truncate text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
+          <p className="mt-1 text-[13px] text-muted">Ce que vos clients voient sur votre page.</p>
         </div>
         {v.verified && <Tag tone="orange">Vérifié</Tag>}
-      </div>
+      </header>
 
-      <section className="flex flex-wrap items-center gap-2 rounded-[8px] border border-line bg-surface p-3.5">
-        <Link
-          to={`/vendeur/${v.id}`}
-          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[8px] border-[1.5px] border-ink bg-surface px-3 text-[13px] font-semibold text-ink transition-colors hover:bg-sand/60"
-        >
-          <ExternalLink size={16} />
-          Voir ma boutique
-        </Link>
-        {/* Règles 91-92 : un seul bouton plein par écran ; les autres en contour. */}
-        <Button variant="outline" size="md" onClick={copyLink}>
-          <Copy size={16} />
-          Copier le lien
-        </Button>
-        <a
-          href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ma boutique "${v.name}" sur 123go : ${link}`)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-[8px] border border-[#332B25] bg-[#1B1613] px-3 text-[13px] font-bold text-[#F7F2EA] transition-colors hover:border-[#A39A90]"
-        >
-          <MessageCircle size={16} />
-          WhatsApp
-        </a>
+      <section aria-labelledby="partage-titre" className="space-y-3">
+        <h2 id="partage-titre" className="font-display text-[16px] font-bold text-ink">Partager</h2>
+        <div className="grid grid-cols-3 gap-2.5">
+          <Link
+            to={`/vendeur/${v.id}`}
+            className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[16px] border border-line bg-surface p-2 text-center text-[12px] font-bold text-ink transition-colors hover:border-piment/50"
+          >
+            <ExternalLink size={18} className="text-piment" aria-hidden />
+            Voir la page
+          </Link>
+          <button
+            type="button"
+            onClick={copyLink}
+            className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[16px] border border-line bg-surface p-2 text-center text-[12px] font-bold text-ink transition-colors hover:border-piment/50"
+          >
+            <Copy size={18} className="text-piment" aria-hidden />
+            Copier le lien
+          </button>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ma boutique "${v.name}" sur 123go : ${link}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-[16px] border border-line bg-surface p-2 text-center text-[12px] font-bold text-ink transition-colors hover:border-piment/50"
+          >
+            <MessageCircle size={18} className="text-piment" aria-hidden />
+            WhatsApp
+          </a>
+        </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+      <section aria-labelledby="gestion-titre" className="space-y-2.5">
+        <h2 id="gestion-titre" className="font-display text-[16px] font-bold text-ink">Gérer</h2>
+
         <button
           type="button"
-          onClick={() => {
-            const currentlyOpen = openStatus(v).open;
-            if (currentlyOpen) {
-              updateVendor({ forceClosed: true, forceOpen: false });
-              toast("Boutique fermée manuellement");
-            } else {
-              updateVendor({ forceClosed: false, forceOpen: true });
-              toast("Boutique ouverte manuellement (prioritaire sur l'horaire auto)");
-            }
-          }}
-          className="flex h-12 items-center justify-center rounded-[12px] border border-[#332B25] bg-[#1B1613] px-3.5 text-[13px] font-bold text-[#F7F2EA] transition-colors hover:border-[#A39A90]"
+          onClick={toggleOpen}
+          aria-pressed={status.open}
+          className={ACTION_QUIET}
         >
-          {openStatus(v).open ? "Fermer la boutique" : "Ouvrir la boutique"}
+          <span className={`flex size-10 shrink-0 items-center justify-center rounded-[12px] ${status.open ? "bg-gombo-bg text-gombo" : "bg-closed-bg text-closed-ink"}`}>
+            <Power size={18} aria-hidden />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-bold">{status.open ? "Fermer la boutique" : "Ouvrir la boutique"}</span>
+            <span className="block text-[12px] text-muted">{status.open ? "Actuellement ouverte" : "Actuellement fermée"}</span>
+          </span>
         </button>
+
         <Link
           to="/pro/plats"
-          className="flex h-12 items-center justify-center gap-2 rounded-[16px_16px_16px_4px] bg-[#E85D04] px-3.5 text-[13px] font-extrabold text-white transition-colors hover:bg-[#C94A02]"
+          className="flex min-h-14 w-full items-center justify-center gap-2 rounded-[16px] bg-piment px-4 text-[15px] font-extrabold text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
         >
-          <UtensilsCrossed size={16} />
+          <UtensilsCrossed size={18} aria-hidden />
           Gérer mes plats
         </Link>
-        <button
-          type="button"
+
+        <Button
+          variant="outline"
+          className="h-14 w-full justify-center rounded-[16px]"
           onClick={() => setEditing((e) => !e)}
-          className="flex h-12 items-center justify-center gap-2 rounded-[12px] border border-[#332B25] bg-[#1B1613] px-3.5 text-[13px] font-bold text-[#F7F2EA] transition-colors hover:border-[#A39A90]"
+          aria-expanded={editing}
         >
-          <Pencil size={15} />
-          {editing ? "Masquer les infos" : "Modifier les infos"}
-        </button>
+          <Pencil size={16} aria-hidden />
+          {editing ? "Masquer les informations" : "Modifier les informations"}
+        </Button>
       </section>
 
       {editing && (
-        <section>
-          <h2 className="font-display mb-3 text-lg font-bold tracking-[-0.02em]">Informations du commerce</h2>
+        <section aria-labelledby="infos-titre">
+          <h2 id="infos-titre" className="font-display mb-3 text-[16px] font-bold text-ink">Informations du commerce</h2>
           <CommerceForm
             key={v.id}
             initial={{
