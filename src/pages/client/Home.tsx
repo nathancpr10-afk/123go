@@ -262,7 +262,8 @@ export default function Home() {
       </div>
 
       {/* Mobile : boutons flottants Loupe + Filtre (+ Espace vendeur si vendeur) */}
-      <div className="fixed right-3 top-3 z-30 flex items-center gap-2 md:hidden">
+      {/* Boutons flottants : toujours au-dessus du fil, même pendant le défilement. */}
+      <div className="fixed right-3 top-3 z-40 flex items-center gap-2 md:hidden">
         {role === "vendor" && (
           <button
             type="button"
@@ -347,6 +348,8 @@ export default function Home() {
             {history.length === 0 ? (
               /* Pas d'historique : on propose les rubriques pour démarrer une recherche. */
               <div className="pt-1">
+                {/* Rubriques collées en haut de la zone défilante, pour rester accessibles. */}
+                <div className="sticky top-0 z-10 -mx-4 bg-[#0C0907] px-4 pb-3 pt-1">
                 <p className="mb-3 text-[13px] text-muted">Parcourir par type de plat</p>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map((c) => (
@@ -359,6 +362,7 @@ export default function Home() {
                       {c.short}
                     </button>
                   ))}
+                </div>
                 </div>
               </div>
             ) : (
