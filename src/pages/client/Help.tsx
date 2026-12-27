@@ -18,7 +18,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Combien coûte l'abonnement vendeur ?",
-    a: "Le premier mois est offert pendant le lancement. Ensuite l'abonnement est à 1 000 F par mois, sans prélèvement automatique.",
+    a: "Pendant le lancement, l'abonnement vendeur est gratuit jusqu'à nouvel ordre. Il n'y a aucun prélèvement automatique.",
   },
   {
     q: "Comment renouveler par Mobile Money ?",

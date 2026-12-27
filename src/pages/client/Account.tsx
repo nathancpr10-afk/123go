@@ -93,7 +93,7 @@ export default function Account() {
                 onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate("/pro/abonnement"); }}
                 className="flex min-h-14 w-full items-center gap-3 rounded-[14px] border border-line bg-sand p-3.5 text-left text-ink transition-colors hover:border-piment/50 active:scale-[0.99]"
               >
-                <Wallet size={20} className="shrink-0 text-piment" aria-hidden /><span className="flex-1 font-semibold">Abonnement vendeur (1 000 F / mois)</span><ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
+                <Wallet size={20} className="shrink-0 text-piment" aria-hidden /><span className="flex-1 font-semibold">Abonnement vendeur (gratuit pendant le lancement)</span><ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
               </button>
             </div>
           )}

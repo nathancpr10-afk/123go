@@ -9,6 +9,10 @@ import { Button, Field, Sheet, Tag, TextInput, useToast } from "../../components
 const OPERATORS = ["Orange Money", "Moov Money", "Telecel Money", "Wave"];
 const RECIPIENT = (import.meta.env.VITE_PAYMENT_PHONE as string | undefined)?.trim() ?? "";
 const PRICE_LABEL = "1 000 F";
+// Pendant le lancement, l'abonnement est gratuit jusqu'à nouvel ordre.
+// Passer à false réaffiche le tarif (PRICE_LABEL) partout dans l'écran.
+const LAUNCH_FREE = true;
+const PRICE_DISPLAY = LAUNCH_FREE ? "Gratuit" : PRICE_LABEL;
 
 function makeRef(vendorId: string) {
   const code = `${vendorId}${Date.now().toString(36)}`.slice(-5).toUpperCase();
@@ -53,7 +57,11 @@ export default function Subscription() {
     <div className="anim-rise space-y-5">
       <div>
         <h1 className="font-display text-2xl font-bold tracking-[-0.02em]">Abonnement</h1>
-        <p className="text-[13px] text-muted">1 mois offert au lancement, puis {PRICE_LABEL} / mois. Sans prélèvement automatique.</p>
+        <p className="text-[13px] text-muted">
+          {LAUNCH_FREE
+            ? "Gratuit pendant le lancement, jusqu'à nouvel ordre. Aucun prélèvement automatique."
+            : `1 mois offert au lancement, puis ${PRICE_LABEL} / mois. Sans prélèvement automatique.`}
+        </p>
       </div>
 
       <section className="rounded-[8px] border border-line bg-surface p-4">
@@ -67,8 +75,8 @@ export default function Subscription() {
             <dd className="text-right font-semibold">{v.subscription.plan}</dd>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <dt className="text-muted">Tarif mensuel</dt>
-            <dd className="text-right font-bold text-piment tabular">{PRICE_LABEL}</dd>
+            <dt className="text-muted">{LAUNCH_FREE ? "Tarif" : "Tarif mensuel"}</dt>
+            <dd className="text-right font-bold text-piment tabular">{PRICE_DISPLAY}</dd>
           </div>
           <div className="flex items-center justify-between py-2.5">
             <dt className="text-muted">Expiration</dt>
@@ -91,14 +99,16 @@ export default function Subscription() {
 
         <Button className="mt-4" full onClick={() => setOpen(true)}>
           <Smartphone size={17} />
-          Renouveler ({PRICE_LABEL})
+          {LAUNCH_FREE ? "Renouveler mon abonnement" : `Renouveler (${PRICE_LABEL})`}
         </Button>
       </section>
 
       <section className="rounded-[8px] border border-dashed border-ink/25 bg-surface p-4 text-[13px] text-muted">
         <p className="font-bold text-ink">Offre de lancement</p>
         <p className="mt-1">
-          Tous les vendeurs inscrits pendant le lancement bénéficient du 1er mois gratuit. Aucun code PIN n'est jamais demandé dans 123go.
+          {LAUNCH_FREE
+            ? "Pendant le lancement, l'abonnement reste gratuit jusqu'à nouvel ordre. Aucun code PIN n'est jamais demandé dans 123go."
+            : "Tous les vendeurs inscrits pendant le lancement bénéficient du 1er mois gratuit. Aucun code PIN n'est jamais demandé dans 123go."}
         </p>
       </section>
 
@@ -131,7 +141,7 @@ export default function Subscription() {
             </div>
             <div className="mt-1.5 flex items-center justify-between">
               <span className="text-muted">Montant</span>
-              <span className="font-bold text-piment tabular">{PRICE_LABEL}</span>
+              <span className="font-bold text-piment tabular">{PRICE_DISPLAY}</span>
             </div>
           </div>
 
