@@ -229,13 +229,16 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-bg md:items-center md:justify-center md:bg-black/80 md:p-4" role="dialog" aria-modal="true">
       <div className="flex h-full w-full flex-col bg-bg md:h-auto md:max-h-[90dvh] md:max-w-lg md:overflow-hidden md:rounded-[14px] md:border md:border-line">
-        <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
-          <h2 className="font-display text-lg font-extrabold text-ink">{existing ? "Modifier le plat" : "Nouveau plat"}</h2>
+        <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
+          <div className="min-w-0">
+            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">{existing ? "Plat existant" : "Nouveau plat"}</p>
+            <h2 className="font-display truncate text-[24px] font-extrabold leading-tight text-ink">{existing ? existing.name || "Modifier le plat" : "Ajouter à mon menu"}</h2>
+          </div>
           <button type="button" onClick={onClose} aria-label="Fermer" className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-sand">×</button>
         </div>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           {/* Règle 39 : 16 px entre deux champs de formulaire. */}
-          <div className="flex-1 space-y-4 overflow-y-auto p-4">
+          <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-4 pt-3">
         {photos.length > 0 ? (
           <div className="space-y-2">
             <div className="relative overflow-hidden rounded-[12px] bg-sand">
@@ -265,49 +268,58 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             </div>
           </div>
         ) : (
-          <label className="flex h-24 cursor-pointer items-center justify-center gap-3 rounded-[12px] border-[1.5px] border-dashed border-line bg-sand/50 px-4 text-left transition-colors hover:bg-sand">
-            <ImagePlus size={24} className="shrink-0 text-orange" />
+          <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-piment/40 bg-piment/5 px-4 py-6 text-center transition-colors hover:bg-piment/10">
+            <span className="flex size-12 items-center justify-center rounded-[14px] bg-piment/15 text-piment">
+              <ImagePlus size={24} aria-hidden />
+            </span>
             <div className="min-w-0">
-              <span className="block text-[13.5px] font-semibold text-ink">{busy ? "Traitement des photos…" : "Importer jusqu'à 5 photos"}</span>
-              <span className="block text-[11.5px] text-muted">Lumière du jour, plat entier</span>
+              <span className="block text-[15px] font-bold text-ink">{busy ? "Traitement des photos…" : "Ajouter des photos"}</span>
+              <span className="mt-0.5 block text-[12.5px] text-muted">Jusqu'à 5 · lumière du jour, plat entier</span>
             </div>
             <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
           </label>
         )}
 
         <Field label="Nom du plat" htmlFor="d-name"><TextInput id="d-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Attiéké poisson braisé" autoFocus={!existing} /></Field>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <Field label="Prix" htmlFor="d-price">
             <div className="relative">
-              <TextInput id="d-price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} placeholder="1500" className="pr-10 tabular font-bold" />
-              <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-muted">F</span>
+              <TextInput id="d-price" inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ""))} placeholder="1500" className="h-14 pr-14 text-[18px] tabular font-extrabold" />
+              <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted">FCFA</span>
             </div>
           </Field>
-          <div className="flex flex-wrap gap-1.5">
-            {[500, 1000, 1500, 2000, 2500].map((v) => (
-              <button
-                key={v}
-                type="button"
-                onClick={() => setPrice(String(v))}
-                className={`rounded-[8px] border px-2.5 py-1 text-[12px] font-bold tabular transition-colors ${price === String(v) ? "border-ink bg-ink text-bg" : "border-line bg-surface text-ink hover:border-ink/40"}`}
-              >
-                {v.toLocaleString("fr-FR")} F
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Prix rapides">
+            {[500, 1000, 1500, 2000, 2500].map((v) => {
+              const selected = price === String(v);
+              return (
+                <button
+                  key={v}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPrice(String(v))}
+                  className={`h-10 rounded-full border px-3.5 text-[13px] font-bold tabular transition-colors ${selected ? "border-piment bg-piment text-white" : "border-line bg-surface text-ink hover:border-piment/50"}`}
+                >
+                  {v.toLocaleString("fr-FR")} F
+                </button>
+              );
+            })}
           </div>
         </div>
         <Field label="Rubrique" htmlFor="d-cat">
           <Select id="d-cat" value={category} onChange={(e) => setCategory(e.target.value as Dish["category"])}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.short}</option>)}</Select>
         </Field>
         <Field label="Description (optionnel)" htmlFor="d-desc"><TextArea id="d-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Ex. Riz gras au poulet du jour, carottes et chou." /></Field>
-        <div className="flex items-center justify-between rounded-[10px] border border-line bg-surface p-3">
-          <p className="text-[14px] font-semibold">Disponible aujourd'hui</p>
+        <div className="flex items-center justify-between gap-3 rounded-[16px] border border-line bg-surface p-4">
+          <div className="min-w-0">
+            <p className="text-[15px] font-bold text-ink">Disponible aujourd'hui</p>
+            <p className="text-[12.5px] text-muted">Désactivez si le plat est épuisé.</p>
+          </div>
           <Switch checked={available} onChange={setAvailable} label="Disponible" />
         </div>
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
           </div>
-        <div className="shrink-0 border-t border-line bg-surface/95 px-4 pb-5 pt-3">
-          <Button type="submit" full disabled={busy}>{existing ? "Enregistrer les modifications" : "Enregistrer le plat"}</Button>
+        <div className="shrink-0 border-t border-line bg-bg px-5 pb-5 pt-3">
+          <Button type="submit" full disabled={busy} className="h-14 rounded-[16px] text-[15px]">{existing ? "Enregistrer les modifications" : "Ajouter le plat"}</Button>
         </div>
       </form>
       </div>
