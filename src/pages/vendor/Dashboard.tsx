@@ -83,10 +83,10 @@ export default function Dashboard() {
       )}
 
       {/* Performance */}
-      <section className="overflow-hidden rounded-[16px] border border-line bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
-          <h1 className="font-display text-lg font-bold tracking-[-0.01em] text-ink">Performance</h1>
-          <div className="flex gap-1 rounded-[12px] border border-line bg-black/40 p-1" role="tablist" aria-label="Indicateur">
+      <section className="overflow-hidden rounded-[20px] border border-line bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-2 pt-4">
+          <h1 className="font-display text-[18px] font-bold tracking-[-0.01em] text-ink">Performance</h1>
+          <div className="flex gap-1 rounded-full border border-line bg-black/40 p-1" role="tablist" aria-label="Indicateur">
             {PERF_TABS.map((t) => (
               <button
                 key={t.id}
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 aria-selected={metric === t.id}
                 onClick={() => setMetric(t.id)}
                 className={clsx(
-                  "rounded-[9px] px-3 py-1.5 text-[12px] font-bold transition-colors",
+                  "min-h-9 rounded-full px-3.5 text-[12px] font-bold transition-colors",
                   metric === t.id
                     ? "bg-piment text-white"
                     : "text-muted hover:text-ink"
@@ -107,12 +107,12 @@ export default function Dashboard() {
           </div>
         </div>
 
-        <div className="p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-4xl font-bold leading-none tracking-[-0.03em] tabular text-ink">{num(curVal)}</p>
+        <div className="px-5 pb-5 pt-3">
+          <div className="flex flex-wrap items-end gap-3">
+            <p className="text-[44px] font-bold leading-none tracking-[-0.03em] tabular text-ink">{num(curVal)}</p>
             <span
               className={clsx(
-                "inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-bold tabular",
+                "mb-1 inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-bold tabular",
                 prevVal > 0
                   ? curVal >= prevVal
                     ? "bg-gombo-bg text-gombo"
@@ -127,7 +127,7 @@ export default function Dashboard() {
           {totalAll === 0 ? (
             <p className="mt-3 text-[13px] text-muted">Pas encore d'activité enregistrée. Partage le lien de ta boutique pour démarrer.</p>
           ) : (
-            <div className="mt-5 flex h-36 items-end gap-2.5 border-b border-line pb-1" role="img" aria-label={`Évolution mensuelle : ${metric}`}>
+            <div className="mt-6 flex h-44 items-end gap-2.5" role="img" aria-label={`Évolution mensuelle : ${metric}`}>
               {series.map((p) => {
                 const val = p.values[metric];
                 return (
@@ -135,10 +135,10 @@ export default function Dashboard() {
                     <span className={clsx("text-[11px] font-bold tabular", p.current ? "text-ink" : "text-muted")}>{num(val)}</span>
                     <div
                       className={clsx(
-                        "w-full max-w-[38px] rounded-t-[8px] rounded-b-[3px] transition-[height] duration-300",
+                        "w-full max-w-[40px] rounded-t-[10px] rounded-b-[4px] transition-[height] duration-300",
                         p.current
-                          ? "bg-gradient-to-b from-[#FF6A28] to-[#D34008]"
-                          : "bg-[#2A231D]"
+                          ? "bg-gradient-to-b from-[#FF7A33] to-[#C23B06] shadow-[0_6px_18px_-6px_rgba(255,122,51,0.55)]"
+                          : "bg-gradient-to-b from-[#3A2E26] to-[#241C17]"
                       )}
                       style={{ height: `${Math.max(val ? 8 : 3, (val / max) * 100)}%`, minHeight: 4 }}
                     />
@@ -152,8 +152,8 @@ export default function Dashboard() {
       </section>
 
       <section className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-[12px] border border-line bg-surface p-4">
-          <h2 className="text-[14px] font-bold text-ink">Plats les plus vus</h2>
+        <div className="rounded-[20px] border border-line bg-surface p-5">
+          <h2 className="font-display text-[16px] font-bold text-ink">Plats les plus vus</h2>
           {(() => {
             const counts = new Map<string, number>();
             db.events.forEach((e) => {
@@ -168,20 +168,31 @@ export default function Dashboard() {
               .slice(0, 3);
             if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour suivre les plus consultés.</p>;
             return (
-              <ul className="mt-3 space-y-2">
-                {top.map(({ dish, views }, idx) => (
-                  <li key={dish.id} className="flex items-center justify-between gap-2 text-[13px]">
-                    <span className="truncate text-ink/90"><strong className="mr-1.5 text-piment">#{idx + 1}</strong>{dish.name}</span>
-                    <span className="shrink-0 font-bold tabular text-muted">{num(views)} vues</span>
-                  </li>
-                ))}
+              <ul className="mt-4 space-y-3.5">
+                {top.map(({ dish, views }, idx) => {
+                  const topViews = Math.max(1, top[0].views);
+                  return (
+                    <li key={dish.id}>
+                      <div className="flex items-center justify-between gap-2 text-[13px]">
+                        <span className="flex min-w-0 items-center gap-2 text-ink/90">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-piment/15 text-[11px] font-extrabold text-piment">{idx + 1}</span>
+                          <span className="truncate font-semibold">{dish.name}</span>
+                        </span>
+                        <span className="shrink-0 font-bold tabular text-muted">{num(views)} vues</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2A231D]">
+                        <div className="h-full rounded-full bg-gradient-to-r from-[#FF7A33] to-[#F0B45C]" style={{ width: `${(views / topViews) * 100}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             );
           })()}
         </div>
 
-        <div className="rounded-[12px] border border-line bg-surface p-4">
-          <h2 className="text-[14px] font-bold text-ink">Heure de pointe</h2>
+        <div className="rounded-[20px] border border-line bg-surface p-5">
+          <h2 className="font-display text-[16px] font-bold text-ink">Heure de pointe</h2>
           {(() => {
             const buckets = new Map<number, number>();
             db.events.forEach((e) => {
@@ -194,8 +205,8 @@ export default function Dashboard() {
             if (!best) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
             const [hour, count] = best;
             return (
-              <div className="mt-3">
-                <p className="font-display text-2xl font-extrabold tabular text-ink">{String(hour).padStart(2, "0")}h – {String((hour + 1) % 24).padStart(2, "0")}h</p>
+              <div className="mt-4">
+                <p className="font-display text-[28px] font-extrabold leading-none tabular text-ink">{String(hour).padStart(2, "0")}h – {String((hour + 1) % 24).padStart(2, "0")}h</p>
                 <p className="mt-1 text-[13px] text-muted">{num(count)} interaction{count > 1 ? "s" : ""} enregistrée{count > 1 ? "s" : ""} sur ce créneau.</p>
               </div>
             );
