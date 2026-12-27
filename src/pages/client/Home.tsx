@@ -242,16 +242,16 @@ export default function Home() {
                       </button>
                     </div>
 
-                    <div className="flex items-baseline justify-between gap-3 px-1 pb-1 pt-2.5">
-                      <span className="truncate text-[16px] font-bold tracking-[-0.015em] text-[#DCD7CE]">
-                        {item.vendor.name}
-                      </span>
-                      <span className="shrink-0 whitespace-nowrap text-[17px] font-extrabold tracking-[-0.02em] text-[#9E9A93] tabular">
+                    {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}
+                    <div className="px-1 pb-1 pt-2.5">
+                      <h3 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
+                        {item.dish.name}
+                      </h3>
+                      <p className="mt-0.5 text-[16px] font-bold text-piment tabular">
                         {num(item.dish.price)}
-                        <span className="ml-1 text-[11px] font-semibold text-[#78746E]">
-                          FCFA
-                        </span>
-                      </span>
+                        <span className="ml-1 text-[11px] font-semibold text-muted">FCFA</span>
+                      </p>
+                      <p className="mt-1 truncate text-[12px] text-muted">{item.vendor.name} · {item.vendor.quartier}</p>
                     </div>
                   </article>
                 );
