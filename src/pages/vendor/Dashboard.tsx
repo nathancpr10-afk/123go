@@ -137,8 +137,8 @@ export default function Dashboard() {
                       className={clsx(
                         "w-full max-w-[40px] rounded-t-[10px] rounded-b-[4px] transition-[height] duration-300",
                         p.current
-                          ? "bg-gradient-to-b from-[#FF7A33] to-[#C23B06] shadow-[0_6px_18px_-6px_rgba(255,122,51,0.55)]"
-                          : "bg-gradient-to-b from-[#3A2E26] to-[#241C17]"
+                          ? "bg-piment"
+                          : "bg-[#2A231D]"
                       )}
                       style={{ height: `${Math.max(val ? 8 : 3, (val / max) * 100)}%`, minHeight: 4 }}
                     />
@@ -181,7 +181,7 @@ export default function Dashboard() {
                         <span className="shrink-0 font-bold tabular text-muted">{num(views)} vues</span>
                       </div>
                       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2A231D]">
-                        <div className="h-full rounded-full bg-gradient-to-r from-[#FF7A33] to-[#F0B45C]" style={{ width: `${(views / topViews) * 100}%` }} />
+                        <div className="h-full rounded-full bg-piment" style={{ width: `${(views / topViews) * 100}%` }} />
                       </div>
                     </li>
                   );

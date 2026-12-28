@@ -258,7 +258,7 @@ function ReviewSheet({ open, onClose, vendorId, vendorName }: { open: boolean; o
   const submit = () => {
     const r = addReview({ vendorId, rating, comment, quartier, photo });
     if (!r.ok) return setError(r.error);
-    toast("Merci pour votre avis !");
+    toast("Merci pour votre avis");
     setRating(0); setComment(""); setQuartier(""); setPhoto(undefined); setError("");
     onClose();
   };

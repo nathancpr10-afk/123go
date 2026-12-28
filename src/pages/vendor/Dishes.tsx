@@ -236,7 +236,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
       <div className="flex h-full w-full flex-col bg-bg md:h-auto md:max-h-[90dvh] md:max-w-lg md:overflow-hidden md:rounded-[14px] md:border md:border-line">
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           <div className="min-w-0">
-            <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">{existing ? "Plat existant" : "Nouveau plat"}</p>
+            <p className="text-[13px] font-semibold text-muted">{existing ? "Plat existant" : "Nouveau plat"}</p>
             <h2 className="font-display truncate text-[24px] font-extrabold leading-tight text-ink">{existing ? existing.name || "Modifier le plat" : "Ajouter à mon menu"}</h2>
           </div>
           <button type="button" onClick={onClose} aria-label="Fermer" className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-sand">×</button>
