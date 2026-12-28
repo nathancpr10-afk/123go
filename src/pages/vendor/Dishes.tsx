@@ -125,31 +125,36 @@ export default function Dishes() {
                 <div className="relative shrink-0">
                   {menuId === d.id && (
                     <>
-                      <div className="fixed inset-0 z-20" onClick={() => setMenuId(null)} aria-hidden />
-                      <div className="fixed left-1/2 top-1/2 z-30 w-56 -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[14px] border border-line bg-surface p-1.5 shadow-[0_18px_40px_rgba(0,0,0,0.65)]">
+                      <div className="fixed inset-0 z-20 bg-black/60" onClick={() => setMenuId(null)} aria-hidden />
+                      <div role="menu" aria-label={`Actions pour ${d.name}`} className="fixed inset-x-0 bottom-0 z-30 rounded-t-[24px] border-t border-line bg-surface px-4 pb-6 pt-3 shadow-[0_-18px_40px_rgba(0,0,0,0.5)] md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-80 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[20px] md:border">
+                        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line md:hidden" aria-hidden />
+                        <p className="truncate px-1 pb-2 text-[13px] font-bold text-muted">{d.name}</p>
                         <button
                           type="button"
+                          role="menuitem"
                           onClick={() => { setMenuId(null); setEditing(d); }}
-                          className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2.5 text-left text-[13px] font-semibold text-ink hover:bg-sand"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
                         >
-                          <Pencil size={15} className="text-muted" />
-                          Modifier
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Pencil size={16} aria-hidden /></span>
+                          Modifier le plat
                         </button>
                         <button
                           type="button"
+                          role="menuitem"
                           onClick={() => { setMenuId(null); toggleSignature(d.id); }}
-                          className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2.5 text-left text-[13px] font-semibold text-ink hover:bg-sand"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
                         >
-                          <Star size={15} className={isSig ? "fill-sahel text-sahel" : "text-muted"} />
-                          {isSig ? "Retirer la référence" : "Mettre comme référence"}
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Star size={16} aria-hidden className={isSig ? "fill-sahel text-sahel" : ""} /></span>
+                          {isSig ? "Retirer la référence" : "Mettre en référence"}
                         </button>
                         <button
                           type="button"
+                          role="menuitem"
                           onClick={() => { setMenuId(null); setDeleting(d); }}
-                          className="flex w-full items-center gap-2.5 rounded-[8px] px-3 py-2.5 text-left text-[13px] font-semibold text-closed-ink hover:bg-closed-bg"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-[#E5484D] hover:bg-[#2A1214]"
                         >
-                          <Trash2 size={15} />
-                          Supprimer
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#2A1214] text-[#E5484D]"><Trash2 size={16} aria-hidden /></span>
+                          Supprimer le plat
                         </button>
                       </div>
                     </>
