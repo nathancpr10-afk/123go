@@ -8,6 +8,7 @@ import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
 import { Button, Sheet, Tag } from "./ui";
 import { FavButton, Img, StatusDot, VendorAvatar, Verified } from "./shared";
+import { PhotoCarousel } from "./PhotoCarousel";
 
 /** Fiche plat : s'ouvre via ?plat=ID, donc le bouton retour du téléphone la ferme. */
 export function DishSheet() {
@@ -18,7 +19,6 @@ export function DishSheet() {
   const item = id ? catalog.find((c) => c.dish.id === id) : undefined;
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState<string | null>(null);
-  const [slide, setSlide] = useState(0);
   const [myRating, setMyRating] = useState<number>(() => {
     if (!id) return 0;
     try { return Number(JSON.parse(localStorage.getItem("123go:dish_ratings") ?? "{}")[id] ?? 0); } catch { return 0; }
@@ -83,34 +83,8 @@ export function DishSheet() {
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
           <div className="relative min-h-0 flex-1 px-4 pt-1 md:px-0">
             <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-sand md:rounded-none">
-              {photoList.length > 1 ? (
-                <>
-                  <div
-                    className="flex h-full w-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                    onScroll={(e) => {
-                      const el = e.currentTarget;
-                      const idx = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
-                      if (idx !== slide) setSlide(idx);
-                    }}
-                  >
-                    {photoList.map((src, i) => (
-                      <div key={i} className="h-full w-full shrink-0 snap-center">
-                        <Img src={src} alt={`${item.dish.name} ${i + 1}`} className="h-full w-full md:min-h-[460px]" />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
-                    {photoList.map((_, i) => (
-                      <span
-                        key={i}
-                        className={`h-1.5 rounded-full transition-[width,background-color] ${i === slide ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
-                      />
-                    ))}
-                  </div>
-                </>
-              ) : (
-                <Img src={item.dish.photo} alt={item.dish.name} className="h-full w-full md:min-h-[460px]" />
-              )}
+              <PhotoCarousel photos={photoList} alt={item.dish.name} imgClassName="md:min-h-[460px]" />
+              {photoList.length === 0 && <Img src={item.dish.photo} alt={item.dish.name} className="h-full w-full md:min-h-[460px]" />}
               {item.rating.count > 0 && (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[10px] border border-white/20 bg-[#0A0806]/80 px-2.5 py-1 text-[12px] font-bold text-white md:hidden">
                   <Star size={12} className="fill-[#FF7A33] text-[#FF7A33]" />{item.rating.avg.toFixed(1).replace(".", ",")}

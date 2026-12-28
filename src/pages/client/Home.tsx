@@ -9,6 +9,7 @@ import type { CategoryId } from "../../lib/types";
 import { Button, EmptyState, Sheet, useToast } from "../../components/ui";
 import { OUAGA_CENTER, haversineKm } from "../../lib/geo";
 import { navigate } from "../../lib/router";
+import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { Heart } from "lucide-react";
 import clsx from "clsx";
 
@@ -193,27 +194,9 @@ export default function Home() {
                         const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
                         if (list.length > 1) {
                           return (
-                            <>
-                              <div
-                                className="flex h-full w-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                {list.map((src, i) => (
-                                  <div
-                                    key={i}
-                                    className="h-full w-full shrink-0 snap-center"
-                                    onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                                  >
-                                    <img src={src} alt={`${item.dish.name} ${i + 1}`} loading="lazy" className="h-full w-full object-cover" />
-                                  </div>
-                                ))}
-                              </div>
-                              <div className="pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5">
-                                {list.map((_, i) => (
-                                  <span key={i} className={`h-1.5 rounded-full ${i === 0 ? "w-5 bg-white" : "w-1.5 bg-white/45"}`} />
-                                ))}
-                              </div>
-                            </>
+                            <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
+                              <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                            </div>
                           );
                         }
                         return item.dish.photo ? (
