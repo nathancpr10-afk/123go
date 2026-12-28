@@ -269,7 +269,7 @@ export function Tag({ children, tone = "neutral", className }: { children: React
     leaf: "bg-gombo-bg text-gombo",
     brick: "bg-closed-bg text-closed-ink",
     orange: "bg-[#f8ead0] text-[#7c5308]",
-    ink: "bg-ink text-white",
+    ink: "bg-[#1B1613] text-[#F7F2EA] border border-line",
   }[tone];
   return <span className={clsx("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold", t, className)}>{children}</span>;
 }

@@ -73,8 +73,13 @@ export default function Favorites() {
         {recent.length === 0 ? (
           <EmptyState icon={<Clock size={20} />} title="Aucun plat consulté récemment" text="Ouvre la fiche d'un plat pour le retrouver ici." />
         ) : (
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-            {recent.map((i) => <DishCard key={i.dish.id} item={i} />)}
+          {/* Défilement horizontal : une seule carte récente ne laisse plus la moitié de la ligne vide. */}
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+            {recent.map((i) => (
+              <div key={i.dish.id} className="w-[46%] shrink-0 snap-start md:w-[30%] lg:w-[23%]">
+                <DishCard item={i} />
+              </div>
+            ))}
           </div>
         )}
       </section>
