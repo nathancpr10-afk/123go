@@ -113,65 +113,72 @@ export default function Subscription() {
       </section>
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Renouveler mon abonnement">
-        <div className="space-y-4 p-4">
-          <div className="rounded-[8px] border border-line bg-bg p-3 text-[13px]">
-            <div className="flex items-center justify-between">
-              <span className="text-muted">Référence unique</span>
+        <div className="space-y-5 p-5">
+          {/* Récapitulatif : ce que le vendeur doit savoir avant de payer. */}
+          <div className="space-y-3 rounded-[16px] border border-line bg-sand/60 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-muted">Montant</span>
+              <span className="font-display text-[20px] font-extrabold text-piment tabular">{PRICE_DISPLAY}</span>
+            </div>
+            <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+              <span className="text-[13px] text-muted">Référence à indiquer</span>
               <button
                 type="button"
                 onClick={() => copy(ref, "Référence copiée")}
-                className="inline-flex items-center gap-1 font-mono text-[13px] font-bold text-ink"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-mono text-[13px] font-bold text-ink hover:border-piment"
               >
-                {ref} <Copy size={13} />
+                {ref} <Copy size={13} aria-hidden />
               </button>
             </div>
-            <div className="mt-1.5 flex items-center justify-between">
-              <span className="text-muted">Numéro destinataire</span>
+            <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+              <span className="text-[13px] text-muted">Numéro à payer</span>
               {RECIPIENT ? (
                 <button
                   type="button"
                   onClick={() => copy(RECIPIENT.replace(/\s/g, ""), "Numéro copié")}
-                  className="inline-flex items-center gap-1 font-bold text-ink tabular"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-bold text-ink tabular hover:border-piment"
                 >
-                  {RECIPIENT} <Copy size={13} />
+                  {RECIPIENT} <Copy size={13} aria-hidden />
                 </button>
               ) : (
-                <span className="text-[12px] font-semibold text-closed-ink">Non configuré</span>
+                <span className="text-[13px] font-semibold text-closed-ink">Non configuré</span>
               )}
-            </div>
-            <div className="mt-1.5 flex items-center justify-between">
-              <span className="text-muted">Montant</span>
-              <span className="font-bold text-piment tabular">{PRICE_DISPLAY}</span>
             </div>
           </div>
 
           <fieldset>
-            <legend className="mb-1.5 text-[13px] font-semibold">Réseau Mobile Money</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {OPERATORS.map((o) => (
-                <label
-                  key={o}
-                  className={clsx(
-                    "flex cursor-pointer items-center gap-3 rounded-[8px] border p-2.5 text-[14px] font-semibold transition-colors",
-                    op === o ? "border-ink bg-surface" : "border-line bg-surface/60"
-                  )}
-                >
-                  <input type="radio" name="op" checked={op === o} onChange={() => setOp(o)} className="size-4 accent-[#173D32]" />
-                  {o}
-                </label>
-              ))}
+            <legend className="mb-2.5 text-[14px] font-bold text-ink">Votre réseau Mobile Money</legend>
+            <div className="grid grid-cols-2 gap-2.5">
+              {OPERATORS.map((o) => {
+                const selected = op === o;
+                return (
+                  <label
+                    key={o}
+                    className={clsx(
+                      "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 text-[14px] font-bold transition-colors",
+                      selected ? "border-piment bg-piment/10 text-ink" : "border-line bg-surface text-ink hover:border-piment/50"
+                    )}
+                  >
+                    <input type="radio" name="op" checked={selected} onChange={() => setOp(o)} className="size-4 shrink-0 accent-[#FF7A33]" />
+                    {o}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
-          <Field label="Ton numéro Mobile Money" error={error} htmlFor="mm">
-            <TextInput id="mm" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" />
+          <Field label="Votre numéro Mobile Money" error={error} htmlFor="mm">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-muted tabular">+226</span>
+              <TextInput id="mm" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" className="h-14 pl-16 text-[17px] tabular font-bold" />
+            </div>
           </Field>
 
-          <p className="rounded-[6px] bg-sand/70 p-2.5 text-[12px] text-muted">
-            <strong>Simulation :</strong> aucun paiement réel n'est débité ici. La vérification automatique serveur et la validation manuelle seront actives une fois Supabase connecté.
+          <p className="rounded-[12px] bg-sand/70 p-3 text-[12.5px] leading-relaxed text-muted">
+            <strong className="text-ink">Mode démonstration :</strong> aucun paiement n'est débité ici. La vérification du paiement sera activée une fois le service de paiement connecté.
           </p>
 
-          <Button full onClick={confirm}>Créer la demande</Button>
+          <Button full className="h-14 rounded-[16px] text-[15px]" onClick={confirm}>Envoyer la demande</Button>
         </div>
       </Sheet>
     </div>
