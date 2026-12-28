@@ -10,6 +10,9 @@ import { Button, Field, Select, TextArea, TextInput } from "./ui";
 import { VendorAvatar } from "./shared";
 import clsx from "clsx";
 
+const CARD = "rounded-[20px] border border-line bg-surface p-5";
+const SECTION_TITLE = "font-display text-[16px] font-bold text-ink";
+
 export function CommerceForm({
   initial, submitLabel, onSubmit,
 }: {
@@ -57,75 +60,104 @@ export function CommerceForm({
 
   return (
     <form onSubmit={submit} className="space-y-5" noValidate>
-      <div className="flex items-center gap-4">
-        <VendorAvatar vendor={{ name: name || "?", avatar, color: "#173D32" }} size={64} />
-        <div>
-          <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl border border-ink/25 px-3 text-sm font-semibold hover:bg-sand/60">
-            <Camera size={16} />{avatar ? "Changer le logo" : "Ajouter un logo ou une photo"}
-            <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setAvatar(await fileToDataUrl(f, 256, 0.8).catch(() => avatar)); }} />
-          </label>
-          {avatar && <button type="button" onClick={() => setAvatar(undefined)} className="ml-2 text-sm text-muted underline">Retirer</button>}
-          <p className="mt-1 text-xs text-muted">Optionnel. Sans photo, votre initiale s'affiche.</p>
+      {/* Bloc 1 : identité du commerce */}
+      <section aria-labelledby="f-identite" className={CARD}>
+        <h3 id="f-identite" className={SECTION_TITLE}>Votre commerce</h3>
+        <div className="mt-4 flex items-center gap-4">
+          <VendorAvatar vendor={{ name: name || "?", avatar, color: "#173D32" }} size={72} />
+          <div className="min-w-0 flex-1">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-sand px-3.5 text-[13px] font-bold text-ink hover:border-piment">
+              <Camera size={16} aria-hidden />{avatar ? "Changer la photo" : "Ajouter une photo"}
+              <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setAvatar(await fileToDataUrl(f, 256, 0.8).catch(() => avatar)); }} />
+            </label>
+            {avatar ? (
+              <button type="button" onClick={() => setAvatar(undefined)} className="mt-1.5 block min-h-9 text-[12.5px] font-semibold text-muted underline underline-offset-4">Retirer la photo</button>
+            ) : (
+              <p className="mt-1.5 text-[12.5px] text-muted">Facultatif. Sans photo, votre initiale s'affiche.</p>
+            )}
+          </div>
         </div>
-      </div>
 
-      <Field label="Nom du commerce" error={errors.name} htmlFor="c-name"><TextInput id="c-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Chez Mariam" autoComplete="organization" /></Field>
+        <div className="mt-5 space-y-4">
+          <Field label="Nom du commerce" error={errors.name} htmlFor="c-name"><TextInput id="c-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Chez Mariam" autoComplete="organization" /></Field>
 
-      <Field label="Spécialité principale" htmlFor="c-cat">
-        <Select id="c-cat" value={category} onChange={(e) => setCategory(e.target.value as CategoryId)}>
-          {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-        </Select>
-      </Field>
+          <Field label="Spécialité principale" htmlFor="c-cat">
+            <Select id="c-cat" value={category} onChange={(e) => setCategory(e.target.value as CategoryId)}>
+              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </Select>
+          </Field>
 
-      <Field label="Présentation" hint={`${description.length}/280 — quelques phrases pour donner envie.`} htmlFor="c-desc">
-        <TextArea id="c-desc" value={description} maxLength={280} onChange={(e) => setDescription(e.target.value)} placeholder="Vos spécialités, votre histoire, ce qui rend vos plats uniques…" />
-      </Field>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
-          <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
-          <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
-        </Field>
-        <Field label="Téléphone du commerce" error={errors.phone} hint="Affiché aux clients pour vous joindre." htmlFor="c-phone">
-          <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" />
-        </Field>
-      </div>
-
-      <Field label="Repère pour vous trouver" hint="Ex. « À côté de la pharmacie, derrière le marché »" htmlFor="c-land">
-        <TextInput id="c-land" value={landmark} onChange={(e) => setLandmark(e.target.value)} />
-      </Field>
-
-      <div className="rounded-[8px] border border-line bg-surface p-4">
-        <p className="text-sm font-semibold">Position sur la carte</p>
-        <p className="mt-0.5 text-xs text-muted">Pour que l'itinéraire Google Maps vous mène au bon endroit, enregistrez votre position depuis votre point de vente.</p>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" size="sm" onClick={locate} loading={gpsState === "loading"}><LocateFixed size={16} />{gps ? "Actualiser ma position" : "Utiliser ma position actuelle"}</Button>
-          {gps && <span className="inline-flex items-center gap-1 text-sm font-semibold text-leaf"><CheckCircle2 size={16} />Position précise enregistrée</span>}
-          {gps && <button type="button" onClick={() => setGps(null)} aria-label="Retirer la position précise" className="text-muted"><X size={16} /></button>}
+          <Field label="Présentation" hint={`${description.length}/280 · quelques phrases pour donner envie`} htmlFor="c-desc">
+            <TextArea id="c-desc" value={description} maxLength={280} onChange={(e) => setDescription(e.target.value)} placeholder="Vos spécialités, votre histoire, ce qui rend vos plats uniques…" />
+          </Field>
         </div>
-        {!gps && <p className="mt-2 text-xs text-muted">Sans position précise, le centre du quartier est utilisé.</p>}
-        {gpsState === "error" && <p role="alert" className="mt-2 text-xs font-medium text-brick">Position indisponible. Autorisez la localisation dans votre navigateur.</p>}
-      </div>
+      </section>
 
-      <fieldset>
-        <legend className="mb-1.5 text-sm font-semibold">Horaires d'ouverture</legend>
-        <div className="flex gap-1.5" role="group" aria-label="Jours d'ouverture">
-          {DAY_ORDER.map((d) => (
-            <button key={d} type="button" aria-pressed={hours.days.includes(d)} aria-label={DAYS_LONG[d]} onClick={() => toggleDay(d)}
-              className={clsx("flex size-10 items-center justify-center rounded-full border text-sm font-bold transition-colors", hours.days.includes(d) ? "border-piment bg-piment text-white" : "border-line bg-surface text-muted")}>
-              {dayShort(d)}
-            </button>
-          ))}
-        </div>
-        {errors.hours && <p className="mt-1 text-xs font-medium text-brick" role="alert">{errors.hours}</p>}
-        <div className="mt-3 grid grid-cols-2 gap-3">
-          <Field label="Ouverture" htmlFor="c-open"><TextInput id="c-open" type="time" value={hours.open} onChange={(e) => setHours({ ...hours, open: e.target.value })} /></Field>
-          <Field label="Fermeture" htmlFor="c-close"><TextInput id="c-close" type="time" value={hours.close} onChange={(e) => setHours({ ...hours, close: e.target.value })} /></Field>
-        </div>
-      </fieldset>
+      {/* Bloc 2 : comment vous joindre et vous trouver */}
+      <section aria-labelledby="f-contact" className={CARD}>
+        <h3 id="f-contact" className={SECTION_TITLE}>Contact et adresse</h3>
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
+              <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
+              <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
+            </Field>
+            <Field label="Téléphone" error={errors.phone} hint="Affiché aux clients pour vous joindre." htmlFor="c-phone">
+              <div className="relative">
+                <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted tabular">+226</span>
+                <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
+              </div>
+            </Field>
+          </div>
 
-      {formError && <p role="alert" className="text-sm font-medium text-brick">{formError}</p>}
-      <Button type="submit" full>{submitLabel}</Button>
+          <Field label="Repère pour vous trouver" hint="Ex. « À côté de la pharmacie, derrière le marché »" htmlFor="c-land">
+            <TextInput id="c-land" value={landmark} onChange={(e) => setLandmark(e.target.value)} />
+          </Field>
+
+          <div className="rounded-[16px] border border-line bg-sand/50 p-4">
+            <p className="text-[14px] font-bold text-ink">Position sur la carte</p>
+            <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">Pour que l'itinéraire mène au bon endroit, enregistrez votre position depuis votre point de vente.</p>
+            <div className="mt-3 flex flex-wrap items-center gap-2.5">
+              <Button type="button" variant="outline" size="sm" onClick={locate} loading={gpsState === "loading"}><LocateFixed size={16} />{gps ? "Actualiser ma position" : "Utiliser ma position"}</Button>
+              {gps && (
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-gombo">
+                  <CheckCircle2 size={16} aria-hidden />Position précise enregistrée
+                  <button type="button" onClick={() => setGps(null)} aria-label="Retirer la position précise" className="ml-1 flex size-9 items-center justify-center rounded-full text-muted hover:text-ink"><X size={16} /></button>
+                </span>
+              )}
+            </div>
+            {!gps && <p className="mt-2.5 text-[12.5px] text-muted">Sans position précise, le centre du quartier est utilisé.</p>}
+            {gpsState === "error" && <p role="alert" className="mt-2.5 text-[12.5px] font-medium text-closed-ink">Position indisponible. Autorisez la localisation dans votre navigateur.</p>}
+          </div>
+        </div>
+      </section>
+
+      {/* Bloc 3 : horaires */}
+      <section aria-labelledby="f-horaires" className={CARD}>
+        <h3 id="f-horaires" className={SECTION_TITLE}>Horaires d'ouverture</h3>
+        <fieldset className="mt-4">
+          <legend className="sr-only">Jours d'ouverture</legend>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Jours d'ouverture">
+            {DAY_ORDER.map((d) => {
+              const on = hours.days.includes(d);
+              return (
+                <button key={d} type="button" aria-pressed={on} aria-label={DAYS_LONG[d]} onClick={() => toggleDay(d)}
+                  className={clsx("flex size-11 items-center justify-center rounded-full border text-[13px] font-bold transition-colors", on ? "border-piment bg-piment text-white" : "border-line bg-sand text-muted hover:text-ink")}>
+                  {dayShort(d)}
+                </button>
+              );
+            })}
+          </div>
+          {errors.hours && <p className="mt-2 text-[12.5px] font-medium text-closed-ink" role="alert">{errors.hours}</p>}
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <Field label="Ouverture" htmlFor="c-open"><TextInput id="c-open" type="time" value={hours.open} onChange={(e) => setHours({ ...hours, open: e.target.value })} /></Field>
+            <Field label="Fermeture" htmlFor="c-close"><TextInput id="c-close" type="time" value={hours.close} onChange={(e) => setHours({ ...hours, close: e.target.value })} /></Field>
+          </div>
+        </fieldset>
+      </section>
+
+      {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
+      <Button type="submit" full className="h-14 rounded-[16px] text-[15px]">{submitLabel}</Button>
     </form>
   );
 }
