@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { openStatus } from "../../lib/hours";
 import { Copy, ExternalLink, MessageCircle, Pencil, Power, UtensilsCrossed } from "lucide-react";
+import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
+import { VendorAvatar } from "../../components/shared";
 import { Button, Tag, useToast } from "../../components/ui";
 import { Link } from "../../lib/router";
 
@@ -39,13 +41,19 @@ export default function Storefront() {
 
   return (
     <div className="anim-rise space-y-7">
-      <header className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">Ma boutique</p>
-          <h1 className="font-display mt-1 truncate text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
-          <p className="mt-1 text-[13px] text-muted">Ce que vos clients voient sur votre page.</p>
+      <header className="flex items-center gap-4 rounded-[20px] border border-line bg-surface p-4">
+        <VendorAvatar vendor={{ name: v.name, avatar: v.avatar, color: "#173D32" }} size={64} />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-display truncate text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
+            {v.verified && <Tag tone="orange">Vérifié</Tag>}
+          </div>
+          <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold">
+            <span className={clsx("inline-block size-2 rounded-full", status.open ? "bg-gombo" : "bg-closed-ink")} aria-hidden />
+            <span className={status.open ? "text-gombo" : "text-closed-ink"}>{status.open ? "Ouverte" : "Fermée"}</span>
+            <span className="text-muted">· {status.label}</span>
+          </p>
         </div>
-        {v.verified && <Tag tone="orange">Vérifié</Tag>}
       </header>
 
       <section aria-labelledby="partage-titre" className="space-y-3">
