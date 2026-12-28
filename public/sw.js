@@ -1,6 +1,11 @@
 /* 123go — service worker : coquille hors-ligne + cache d'images */
-const SHELL = "123go-shell-v1";
+const SHELL = "123go-shell-v2";
 const MEDIA = "123go-media-v1";
+const MEDIA_MAX = 80;
+async function trim(cache) {
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MEDIA_MAX)).map((k) => cache.delete(k)));
+}
 const SHELL_FILES = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -23,8 +28,11 @@ self.addEventListener("fetch", (e) => {
   // Navigation : réseau d'abord, repli sur la coquille en cache
   if (req.mode === "navigate") {
     e.respondWith(fetch(req).then((r) => {
-      const copy = r.clone();
-      caches.open(SHELL).then((c) => c.put("./", copy));
+      // On ne garde jamais une page d'erreur comme version hors-ligne.
+      if (r.ok) {
+        const copy = r.clone();
+        caches.open(SHELL).then((c) => c.put("./", copy));
+      }
       return r;
     }).catch(() => caches.match("./")));
     return;
@@ -37,13 +45,13 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(
       caches.open(MEDIA).then(async (cache) => {
         const hit = await cache.match(req);
-        const net = fetch(req).then((r) => { if (r.ok || r.type === "opaque") cache.put(req, r.clone()); return r; }).catch(() => hit);
+        const net = fetch(req).then((r) => { if (r.ok || r.type === "opaque") cache.put(req, r.clone()).then(() => trim(cache)); return r; }).catch(() => hit);
         return hit || net;
       })
     );
     return;
   }
 
-  // Reste : cache puis réseau
-  e.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  // Reste : réseau d'abord (manifeste et icônes à jour), cache si hors-ligne
+  e.respondWith(fetch(req).catch(() => caches.match(req)));
 });

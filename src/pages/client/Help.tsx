@@ -10,7 +10,7 @@ const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)
 const FAQ: { q: string; a: string }[] = [
   {
     q: "Comment récupérer un plat sur 123go. ?",
-    a: "Ouvre un plat, puis touche « Discuter sur WhatsApp ». Tu confirmes la disponibilité avec le vendeur et tu récupères ton plat sur place (Click & Collect, sans livraison).",
+    a: "Ouvre un plat, puis touche « Contacter » pour écrire au vendeur sur WhatsApp. Tu confirmes la disponibilité avec le vendeur et tu récupères ton plat sur place (Click & Collect, sans livraison).",
   },
   {
     q: "Comment devenir vendeur avec mon compte existant ?",
@@ -21,20 +21,20 @@ const FAQ: { q: string; a: string }[] = [
     a: "Pendant le lancement, l'abonnement vendeur est gratuit jusqu'à nouvel ordre. Il n'y a aucun prélèvement automatique.",
   },
   {
-    q: "Comment renouveler par Mobile Money ?",
-    a: "Dans « Abonnement », choisis Orange Money, Moov Money, Telecel Money ou Wave. Une référence unique 123GO-XXXXX est générée pour sécuriser le suivi.",
+    q: "Dois-je renouveler pendant le lancement ?",
+    a: "Non, ta boutique reste visible sans rien payer. Plus tard, le renouvellement se fera depuis « Abonnement », par Mobile Money, avec une référence 123GO-XXXXX.",
   },
 ];
 
 export default function Help() {
   const { account, role } = useStore();
   const [promoOptIn, setPromoOptIn] = useState(
-    () => localStorage.getItem("123go:email:promo") === "1"
+    () => { try { return localStorage.getItem("123go:email:promo") === "1"; } catch { return false; } }
   );
 
   const togglePromo = (v: boolean) => {
     setPromoOptIn(v);
-    localStorage.setItem("123go:email:promo", v ? "1" : "0");
+    try { localStorage.setItem("123go:email:promo", v ? "1" : "0"); } catch { /* stockage indisponible */ }
   };
 
   const context = account
@@ -51,7 +51,7 @@ export default function Help() {
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-12 pt-5">
       <button
         onClick={() => (history.length > 1 ? history.back() : navigate("/"))}
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
+        className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
       >
         <ArrowLeft size={16} /> Retour
       </button>

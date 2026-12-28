@@ -15,7 +15,7 @@ function Shell({ children, back }: { children: React.ReactNode; back?: () => voi
         {back ? (
           <button onClick={back} aria-label="Retour" className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-sand"><ArrowLeft size={20} /></button>
         ) : <span />}
-        <Link to="/" className="rounded-lg"><Logo /></Link>
+        <Link to="/" className="inline-flex min-h-11 items-center rounded-lg"><Logo /></Link>
         <span className="w-8" />
       </div>
       {children}
@@ -28,7 +28,7 @@ function PasswordInput(props: { id: string; value: string; onChange: (v: string)
   return (
     <div className="relative">
       <TextInput id={props.id} type={show ? "text" : "password"} value={props.value} onChange={(e) => props.onChange(e.target.value)} autoComplete={props.autoComplete} className="pr-11" />
-      <button type="button" aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={() => setShow(!show)} className="absolute right-1 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-sand">
+      <button type="button" aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"} onClick={() => setShow(!show)} className="absolute right-1 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-sand">
         {show ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
@@ -63,7 +63,7 @@ export function Login() {
         {error && <p role="alert" className="text-sm font-medium text-brick">{error}</p>}
         <Button type="submit" full loading={busy}>Se connecter</Button>
       </form>
-      <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="font-bold text-orange-deep underline underline-offset-2">Créer un compte</Link></p>
+      <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-orange-deep underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[8px] border border-dashed border-ink/30 p-4">
         <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-orange-deep" />Essayer sans créer de compte</p>
@@ -114,7 +114,7 @@ export function Signup() {
             </button>
           ))}
         </div>
-        <p className="mt-6 text-center text-[15px]">Déjà inscrit ? <Link to="/connexion" className="font-bold text-orange-deep underline underline-offset-2">Se connecter</Link></p>
+        <p className="mt-6 text-center text-[15px]">Déjà inscrit ? <Link to="/connexion" className="inline-flex min-h-11 items-center font-bold text-orange-deep underline underline-offset-2">Se connecter</Link></p>
       </Shell>
     );
   }

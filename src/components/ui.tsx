@@ -25,7 +25,7 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({ variant = "primary", size = "md", full, loading, className, children, disabled, ...rest }: BtnProps) {
   const v = {
     primary: "bg-piment text-white hover:bg-piment-deep",
-    dark: "bg-charbon text-white hover:bg-ink",
+    dark: "border border-line bg-sand text-ink hover:border-piment",
     outline: "border-[1.5px] border-ink text-ink hover:bg-sand/60 bg-surface",
     ghost: "text-ink hover:bg-sand/70",
     danger: "bg-brick text-white hover:bg-[#6e2114]",
@@ -80,9 +80,11 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
     <button
       role="switch" aria-checked={checked} aria-label={label} type="button"
       onClick={() => onChange(!checked)}
-      className={clsx("relative h-7 w-12 shrink-0 rounded-full border transition-colors", checked ? "border-gombo bg-gombo" : "border-line bg-sand")}
+      className="flex h-11 w-12 shrink-0 items-center"
     >
-      <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5")} />
+      <span className={clsx("relative block h-7 w-12 rounded-full border transition-colors", checked ? "border-gombo bg-gombo" : "border-line bg-sand")}>
+        <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5")} />
+      </span>
     </button>
   );
 }
@@ -126,7 +128,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
     <div role="radiogroup" aria-label="Note" className="flex gap-1">
       {[1, 2, 3, 4, 5].map((i) => (
         <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={`${i} sur 5`} onClick={() => onChange(i)}
-          className="p-1 active:scale-90 transition-transform">
+          className="flex size-11 items-center justify-center active:scale-90 transition-transform">
           <Star size={30} className={i <= value ? "fill-orange text-orange" : "text-ink/25"} />
         </button>
       ))}
@@ -209,7 +211,7 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
       <div className="anim-fade absolute inset-0 bg-[rgba(10,8,7,0.78)]" onClick={onClose} aria-hidden />
       <div
         ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}
-        className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline focus-visible:outline-2 focus-visible:outline-piment md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg")}
+        className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline-none md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg")}
       >
         {title && (
           <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
@@ -240,7 +242,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={clsx("anim-rise pointer-events-auto flex max-w-sm items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[13px] font-semibold", t.tone === "ok" ? "border-ink bg-ink text-white" : "border-closed-ink bg-piment text-white")}>
+          <div key={t.id} className={clsx("anim-rise pointer-events-auto flex max-w-sm items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[13px] font-semibold", t.tone === "ok" ? "border-gombo bg-surface text-ink" : "border-closed-ink bg-closed-bg text-ink")}>
             {t.tone === "ok" ? <Check size={15} /> : <AlertTriangle size={15} />}
             {t.text}
           </div>
@@ -268,7 +270,7 @@ export function Tag({ children, tone = "neutral", className }: { children: React
     neutral: "bg-sand text-ink",
     leaf: "bg-gombo-bg text-gombo",
     brick: "bg-closed-bg text-closed-ink",
-    orange: "bg-[#f8ead0] text-[#7c5308]",
+    orange: "bg-[#3A2A14] text-sahel",
     ink: "bg-[#1B1613] text-[#F7F2EA] border border-line",
   }[tone];
   return <span className={clsx("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold", t, className)}>{children}</span>;

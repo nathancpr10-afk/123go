@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "lucide-react";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
@@ -50,6 +50,12 @@ export default function Home() {
   const toast = useToast();
   const [q, setQ] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(() => {
+    if (!searchOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSearchOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [searchOpen]);
   const [history, setHistory] = useState<string[]>(() => {
     try { return JSON.parse(localStorage.getItem("123go:search_history") ?? "[]"); } catch { return []; }
   });
@@ -127,6 +133,7 @@ export default function Home() {
       <div className="bg-sahel" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
+        <h1 className="sr-only">Plats près de chez vous à Ouagadougou</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
           <div className="relative flex-1">
@@ -219,7 +226,7 @@ export default function Home() {
                           e.stopPropagation();
                           toggleFavDish(item.dish.id);
                         }}
-                        className="absolute bottom-3.5 right-3.5 flex size-10 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
+                        className="absolute bottom-3.5 right-3.5 flex size-11 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
                       >
                         <Heart size={19} className={liked ? "fill-piment stroke-piment" : "stroke-white"} strokeWidth={2.2} />
                       </button>
@@ -228,7 +235,8 @@ export default function Home() {
                     {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}
                     <div className="px-1 pb-1 pt-2.5">
                       <h3 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
-                        {item.dish.name}
+                        {/* Accès clavier : le clic remonte à la carte, qui ouvre la fiche. */}
+                        <button type="button" className="block w-full truncate text-left">{item.dish.name}</button>
                       </h3>
                       <p className="mt-0.5 text-[16px] font-bold text-piment tabular">
                         {num(item.dish.price)}
@@ -291,7 +299,7 @@ export default function Home() {
               type="button"
               onClick={() => setSearchOpen(false)}
               aria-label="Fermer la recherche"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sand"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sand"
             >
               <ArrowLeft size={20} />
             </button>
@@ -364,7 +372,7 @@ export default function Home() {
                       type="button"
                       aria-label={`Supprimer ${term}`}
                       onClick={() => removeSearch(term)}
-                      className="flex size-8 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink"
+                      className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink"
                     >
                       <X size={16} />
                     </button>

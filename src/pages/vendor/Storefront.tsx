@@ -51,7 +51,7 @@ export default function Storefront() {
           <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold">
             <span className={clsx("inline-block size-2 rounded-full", status.open ? "bg-gombo" : "bg-closed-ink")} aria-hidden />
             <span className={status.open ? "text-gombo" : "text-closed-ink"}>{status.open ? "Ouverte" : "Fermée"}</span>
-            <span className="text-muted">· {status.label}</span>
+            <span className="text-muted">· {status.label.split(" · ")[1] ?? (status.label.endsWith("manuellement") ? "manuellement" : status.label)}</span>
           </p>
         </div>
       </header>

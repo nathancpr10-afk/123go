@@ -8,9 +8,9 @@
 - Aucun QR code dans le MVP.
 - Flux d'accueil sans filtre : maximum **2 plats par vendeur** ; catalogue complet visible sur la vitrine du vendeur.
 - Espace vendeur prioritaire à l'ouverture si connecté en tant que vendeur (`useLaunchRedirect`).
-- Navigation vendeur : rail latéral sur desktop, drawer rétractable sur mobile (pas de bottom nav mobile vendeur).
+- Navigation vendeur : rail latéral sur desktop, barre du bas sur mobile (Boutique, Stats, Compte).
 - Réorganisation des plats par glisser-déposer (sans boutons fléchés `↑`/`↓`).
-- Abonnement : `1 mois offert`, puis `1 000 F / mois`, sans débit automatique. Ne jamais simuler un paiement réel ni demander de code PIN/OTP.
+- Abonnement : **gratuit pendant le lancement, jusqu'à nouvel ordre** (`LAUNCH_FREE` dans `src/lib/config.ts`) ; aucune boutique n'expire et le prix n'est pas affiché. Il reste dans le système (`1 000 F / mois`), sans débit automatique. Ne jamais simuler un paiement réel ni demander de code PIN/OTP.
 - Coordonnées de paiement et de support lues depuis `VITE_PAYMENT_PHONE`, `VITE_SUPPORT_PHONE`, `VITE_SUPPORT_EMAIL` ; afficher `Non configuré` si absentes.
 - Un seul compte utilisateur pour client et vendeur.
 

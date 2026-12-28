@@ -64,7 +64,7 @@ export function PhotoCarousel({
               aria-selected={active}
               aria-label={`Photo ${i + 1} sur ${photos.length}`}
               onClick={(e) => { e.stopPropagation(); goTo(i); }}
-              className="flex h-6 items-center"
+              className="flex h-8 min-w-6 items-center justify-center"
             >
               <span
                 className={clsx(

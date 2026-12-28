@@ -4,14 +4,11 @@ import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { subscriptionStatus } from "../../lib/selectors";
 import { dateFr } from "../../lib/format";
+import { LAUNCH_FREE, PRICE_LABEL } from "../../lib/config";
 import { Button, Field, Sheet, Tag, TextInput, useToast } from "../../components/ui";
 
 const OPERATORS = ["Orange Money", "Moov Money", "Telecel Money", "Wave"];
 const RECIPIENT = (import.meta.env.VITE_PAYMENT_PHONE as string | undefined)?.trim() ?? "";
-const PRICE_LABEL = "1 000 F";
-// Pendant le lancement, l'abonnement est gratuit jusqu'à nouvel ordre.
-// Passer à false réaffiche le tarif (PRICE_LABEL) partout dans l'écran.
-const LAUNCH_FREE = true;
 const PRICE_DISPLAY = LAUNCH_FREE ? "Gratuit" : PRICE_LABEL;
 
 function makeRef(vendorId: string) {
@@ -80,14 +77,14 @@ export default function Subscription() {
           </div>
           <div className="flex items-center justify-between py-2.5">
             <dt className="text-muted">Expiration</dt>
-            <dd className="text-right font-semibold">{dateFr(v.subscription.expiresAt)}</dd>
+            <dd className="text-right font-semibold">{LAUNCH_FREE ? "Jusqu'à nouvel ordre" : dateFr(v.subscription.expiresAt)}</dd>
           </div>
-          <div className="flex items-center justify-between py-2.5">
+          {!LAUNCH_FREE && <div className="flex items-center justify-between py-2.5">
             <dt className="text-muted">Temps restant</dt>
             <dd className={clsx("text-right text-[16px] font-bold tabular", s.status === "expired" ? "text-closed-ink" : "text-ink")}>
               {s.status === "expired" ? "Expiré" : `${s.daysLeft} j`}
             </dd>
-          </div>
+          </div>}
         </dl>
 
         <p className={clsx("mt-2 flex items-start gap-2 rounded-[6px] p-3 text-[13px]", s.status === "expired" ? "bg-closed-bg text-closed-ink" : "bg-gombo-bg text-gombo")}>

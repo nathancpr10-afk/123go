@@ -124,3 +124,11 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - `src/pages/client/Account.tsx` : « Passer en espace vendeur » passe d'un dégradé et d'une ombre à une couleur pleine `piment` (règles 67, 85, 86).
 - `Se déconnecter` (Account) et `Supprimer` (Dishes) : le contour et le texte rouges étaient écrasés par le style `outline` (bordure blanche). Ajout de `!` devant les classes, pour que le rouge l'emporte (règle 98).
 - Non fait : la mise en page de la page Compte est correcte ; rien d'autre à corriger au vu de la capture.
+
+## 28/12/2026 — audit complet
+
+- Cause racine corrigée : `animation-fill-mode: both` sur un `transform` enfermait les éléments `position: fixed`.
+- `LAUNCH_FREE` vit dans `src/lib/config.ts`.
+- SQL testé sur Postgres 16 local avec un schéma `auth` simulé ; Supabase non connecté.
+- Rien n’est publié : attendre la demande explicite de l’utilisateur avant tout `git push`.
+- `uploads/` (captures, anciennes consignes contradictoires) est versionné dans un dépôt public : décision en attente.

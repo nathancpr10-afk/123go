@@ -38,9 +38,9 @@ export default function Dashboard() {
   return (
     <div className="anim-rise space-y-4">
       {query.get("bienvenue") && (
-        <div className="rounded-[8px] border border-ink bg-charbon p-4 text-white">
+        <div className="rounded-[8px] border border-piment/40 bg-surface p-4 text-ink">
           <p className="font-display text-lg font-bold">Ta boutique est en ligne.</p>
-          <p className="mt-0.5 text-[13px] text-white/80">Ajoute ton premier plat maintenant.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Ajoute ton premier plat maintenant.</p>
           <Button className="mt-3" size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}><Plus size={16} />Ajouter un plat</Button>
         </div>
       )}
@@ -53,16 +53,16 @@ export default function Dashboard() {
             {status.open ? "Ouverte" : "Fermée"}
           </p>
           <p className="text-[12px] text-muted">
-            {v.forceClosed ? "Fermeture manuelle active" : status.label}
+            {v.forceClosed ? "Fermeture manuelle active" : status.label.split(" · ")[1] ?? status.label}
           </p>
         </div>
-        <Link to="/pro/vitrine" className="shrink-0 rounded-[10px] border border-line bg-sand px-3 py-2 text-[12px] font-bold text-ink hover:border-piment">
+        <Link to="/pro/vitrine" className="inline-flex min-h-11 shrink-0 items-center rounded-[10px] border border-line bg-sand px-4 text-[12px] font-bold text-ink hover:border-piment">
           Gérer
         </Link>
       </section>
 
       {sub.status !== "active" && (
-        <Link to="/pro/abonnement" className={clsx("flex items-start gap-2.5 rounded-[8px] border p-3.5 text-[13px]", sub.status === "expired" ? "border-closed-ink bg-piment text-white" : "border-sahel bg-[#f8ead0] text-ink")}>
+        <Link to="/pro/abonnement" className={clsx("flex items-start gap-2.5 rounded-[8px] border p-3.5 text-[13px]", sub.status === "expired" ? "border-closed-ink bg-closed-bg text-ink" : "border-sahel bg-[#3A2A14] text-ink")}>
           <TriangleAlert size={18} className="mt-0.5 shrink-0" />
           <span className="flex-1">
             <span className="block font-bold">{sub.status === "expired" ? "Abonnement expiré" : `Expire dans ${sub.daysLeft} jour${sub.daysLeft > 1 ? "s" : ""}`}</span>
@@ -95,7 +95,7 @@ export default function Dashboard() {
                 aria-selected={metric === t.id}
                 onClick={() => setMetric(t.id)}
                 className={clsx(
-                  "min-h-9 rounded-full px-3.5 text-[12px] font-bold transition-colors",
+                  "min-h-11 rounded-full px-3.5 text-[12px] font-bold transition-colors",
                   metric === t.id
                     ? "bg-piment text-white"
                     : "text-muted hover:text-ink"
@@ -167,6 +167,7 @@ export default function Dashboard() {
               .sort((a, b) => b.views - a.views)
               .slice(0, 3);
             if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour suivre les plus consultés.</p>;
+            if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucune fiche de plat consultée pour l'instant sur cet appareil.</p>;
             return (
               <ul className="mt-4 space-y-3.5">
                 {top.map(({ dish, views }, idx) => {

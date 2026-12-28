@@ -1,5 +1,6 @@
 import type { DB, EventType, Review, Subscription, Vendor } from "./types";
 import { DEMO_MONTHLY } from "../data/seed";
+import { LAUNCH_FREE } from "./config";
 
 export function ratingOf(reviews: Review[], vendorId: string) {
   const list = reviews.filter((r) => r.vendorId === vendorId);
@@ -12,6 +13,8 @@ export type SubStatus = "active" | "expiring" | "expired";
 
 export function subscriptionStatus(sub: Subscription, now = Date.now()): { status: SubStatus; daysLeft: number } {
   const daysLeft = Math.ceil((new Date(sub.expiresAt).getTime() - now) / 86_400_000);
+  // Lancement gratuit : aucune boutique n'expire.
+  if (LAUNCH_FREE) return { status: "active", daysLeft: Math.max(daysLeft, 0) };
   if (daysLeft <= 0) return { status: "expired", daysLeft: 0 };
   return { status: daysLeft <= 7 ? "expiring" : "active", daysLeft };
 }

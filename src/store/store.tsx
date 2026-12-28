@@ -20,15 +20,27 @@ const EMPTY_FAV: Favorites = { dishes: [], vendors: [] };
 
 type LoadState = "ready" | "recovered";
 
+/** Garde une copie des données illisibles avant qu'elles soient remplacées. */
+function backup(raw: string) {
+  try { localStorage.setItem(`${KEY}:backup`, raw); } catch { /* stockage plein */ }
+}
+
+const localPhone = (p: string) => p.replace(/\D/g, "").replace(/^226/, "");
+
 function load(): { db: DB; state: LoadState } {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw) as DB;
-      if (Array.isArray(db.vendors) && Array.isArray(db.dishes) && Array.isArray(db.accounts)) return { db, state: "ready" };
+      if (db && Array.isArray(db.vendors) && Array.isArray(db.dishes) && Array.isArray(db.accounts)) {
+        return { db: { ...db, reviews: Array.isArray(db.reviews) ? db.reviews : [], events: Array.isArray(db.events) ? db.events : [], favorites: db.favorites ?? {} }, state: "ready" };
+      }
+      backup(raw);
+      return { db: seedDB(), state: "recovered" };
     }
     return { db: seedDB(), state: "ready" };
   } catch {
+    try { const raw = localStorage.getItem(KEY); if (raw) backup(raw); } catch { /* stockage indisponible */ }
     return { db: seedDB(), state: "recovered" };
   }
 }
@@ -60,7 +72,6 @@ interface Store {
   toggleFavVendor: (id: string) => boolean;
   addReview: (i: ReviewInput) => Result<Review>;
   track: (vendorId: string, type: EventType, dishId?: string) => void;
-  renewSubscription: (days: number) => Result;
   resetDemo: () => void;
 }
 
@@ -148,12 +159,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!acc || acc.role !== "vendor") return { ok: false, error: "Réservé aux comptes vendeur." };
     if (acc.vendorId) return { ok: false, error: "Votre vitrine existe déjà." };
     if (i.name.trim().length < 2) return { ok: false, error: "Indiquez le nom de votre commerce." };
+    if (localPhone(i.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     const base = QUARTIERS[i.quartier] ?? QUARTIERS["Centre-ville"];
     const v: Vendor = {
       id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), category: i.category,
       quartier: i.quartier.trim(), city: "Ouagadougou", landmark: i.landmark.trim(),
       lat: i.lat ?? base.lat, lng: i.lng ?? base.lng, preciseLocation: !!i.preciseLocation,
-      phone: i.phone.replace(/\D/g, "").replace(/^226/, ""), hours: i.hours, forceClosed: false, verified: false,
+      phone: localPhone(i.phone), hours: i.hours, forceClosed: false, verified: false,
       avatar: i.avatar, color: COLORS[d.vendors.length % COLORS.length], createdAt: new Date().toISOString(),
       subscription: { plan: "Formule de démonstration", expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), isDemo: true },
     };
@@ -173,6 +185,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateVendor: Store["updateVendor"] = useCallback((patch) => {
     const own = ownVendorId();
     if (!own) return { ok: false, error: "Accès refusé." };
+    if (patch.phone !== undefined && localPhone(patch.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     update((s) => ({
       ...s,
       vendors: s.vendors.map((v) => {
@@ -182,7 +195,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           const q = QUARTIERS[patch.quartier];
           if (q) { next.lat = q.lat; next.lng = q.lng; }
         }
-        if (patch.phone) next.phone = patch.phone.replace(/\D/g, "").replace(/^226/, "");
+        if (patch.phone) next.phone = localPhone(patch.phone);
         return next;
       }),
     }));
@@ -250,7 +263,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!acc) return { ok: false, error: "Connectez-vous pour donner votre avis." };
     const vendor = d.vendors.find((v) => v.id === i.vendorId);
     if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
-    if (i.rating < 1 || i.rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
+    if (!Number.isInteger(i.rating) || i.rating < 1 || i.rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
     if (i.comment.trim().length < 3) return { ok: false, error: "Écrivez un petit commentaire." };
     const r: Review = {
       id: uid("r"), vendorId: i.vendorId, accountId: acc.id, author: acc.name.split(" ").map((p, k) => (k ? `${p[0]}.` : p)).join(" "),
@@ -260,26 +273,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true, data: r };
   }, [update]);
 
-  const renewSubscription: Store["renewSubscription"] = useCallback((days) => {
-    const own = ownVendorId();
-    if (!own) return { ok: false, error: "Accès refusé." };
-    update((s) => ({
-      ...s,
-      vendors: s.vendors.map((v) => {
-        if (v.id !== own.vendorId) return v;
-        const base = Math.max(Date.now(), new Date(v.subscription.expiresAt).getTime());
-        return { ...v, subscription: { ...v.subscription, expiresAt: new Date(base + days * 86_400_000).toISOString() } };
-      }),
-    }));
-    return { ok: true, data: undefined };
-  }, [update]);
-
   const resetDemo = useCallback(() => setDb(seedDB()), []);
 
   const value: Store = {
     db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
     signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, deleteDish, toggleFavDish, toggleFavVendor,
-    addReview, track, renewSubscription, resetDemo,
+    addReview, track, resetDemo,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

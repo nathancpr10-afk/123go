@@ -48,6 +48,13 @@ export default function Dishes() {
   };
 
   useEffect(() => {
+    if (!menuId) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuId(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuId]);
+
+  useEffect(() => {
     if (query.get("ajouter")) { setEditing("new"); setQuery("ajouter", null, { replace: true }); }
   }, [query]);
 
@@ -102,7 +109,7 @@ export default function Dishes() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className="truncate text-[15px] font-bold leading-snug text-ink">{d.name}</p>
+                    <p className="line-clamp-2 text-[15px] font-bold leading-snug text-ink">{d.name}</p>
                   </div>
                   <p className="tabular mt-0.5 text-[15px] font-extrabold text-piment">{fcfa(d.price)}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -125,8 +132,8 @@ export default function Dishes() {
                 <div className="relative shrink-0">
                   {menuId === d.id && (
                     <>
-                      <div className="fixed inset-0 z-20 bg-black/60" onClick={() => setMenuId(null)} aria-hidden />
-                      <div role="menu" aria-label={`Actions pour ${d.name}`} className="fixed inset-x-0 bottom-0 z-30 rounded-t-[24px] border-t border-line bg-surface px-4 pb-6 pt-3 shadow-[0_-18px_40px_rgba(0,0,0,0.5)] md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-80 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[20px] md:border">
+                      <div className="fixed inset-0 z-40 bg-black/60" onClick={() => setMenuId(null)} aria-hidden />
+                      <div role="menu" aria-label={`Actions pour ${d.name}`} className="fixed inset-x-0 bottom-0 z-50 rounded-t-[24px] border-t border-line bg-surface px-4 pb-6 pt-3 shadow-[0_-18px_40px_rgba(0,0,0,0.5)] md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-80 md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-[20px] md:border">
                         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line md:hidden" aria-hidden />
                         <p className="truncate px-1 pb-2 text-[13px] font-bold text-muted">{d.name}</p>
                         <button
@@ -147,6 +154,17 @@ export default function Dishes() {
                           <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Star size={16} aria-hidden className={isSig ? "fill-sahel text-sahel" : ""} /></span>
                           {isSig ? "Retirer la référence" : "Mettre en référence"}
                         </button>
+                        {dishes[0]?.id !== d.id && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => { setMenuId(null); reorder(d.id, dishes[0].id); toast("Plat placé en tête du menu"); }}
+                            className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
+                          >
+                            <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><UtensilsCrossed size={16} aria-hidden /></span>
+                            Mettre en tête du menu
+                          </button>
+                        )}
                         <button
                           type="button"
                           role="menuitem"
@@ -220,6 +238,16 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     setPhoto(next[0]);
   };
 
+  // Formulaire plein écran : Échap ferme, la page derrière ne défile plus.
+  useEffect(() => {
+    if (!dish) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [dish, onClose]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const input: DishInput = { name, description, price: Number(price.replace(/\s/g, "")), category, photo: photos[0] ?? photo, photos, available };
@@ -232,7 +260,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
   if (!dish) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-bg md:items-center md:justify-center md:bg-black/80 md:p-4" role="dialog" aria-modal="true">
+    <div className="fixed inset-0 z-50 flex flex-col bg-bg md:items-center md:justify-center md:bg-black/80 md:p-4" role="dialog" aria-modal="true" aria-label={existing ? "Modifier le plat" : "Ajouter un plat"}>
       <div className="flex h-full w-full flex-col bg-bg md:h-auto md:max-h-[90dvh] md:max-w-lg md:overflow-hidden md:rounded-[14px] md:border md:border-line">
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           <div className="min-w-0">
@@ -252,7 +280,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
                 {photos.length}/5 photo{photos.length > 1 ? "s" : ""}
               </span>
               {photos.length < 5 && (
-                <label className="absolute bottom-2.5 right-2.5 flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3.5 text-[12px] font-bold text-white transition hover:bg-black/90">
+                <label className="absolute bottom-2.5 right-2.5 flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/75 px-3.5 text-[12px] font-bold text-white transition hover:bg-black/90">
                   <Camera size={14} />Ajouter ({photos.length}/5)
                   <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
                 </label>
@@ -260,13 +288,13 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             </div>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
-                <div key={i} className="relative size-14 shrink-0 overflow-hidden rounded-[8px] border border-line bg-sand">
+                <div key={i} className="relative size-16 shrink-0 overflow-hidden rounded-[8px] border border-line bg-sand">
                   <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     aria-label={`Supprimer photo ${i + 1}`}
                     onClick={() => removePhoto(i)}
-                    className="absolute right-0.5 top-0.5 flex size-5 items-center justify-center rounded-full bg-black/80 text-[11px] font-bold text-white"
+                    className="absolute right-0 top-0 flex size-8 items-center justify-center rounded-full bg-black/80 text-[14px] font-bold text-white"
                   >×</button>
                 </div>
               ))}
@@ -293,7 +321,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted">FCFA</span>
             </div>
           </Field>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Prix rapides">
+          <div className="grid grid-cols-5 gap-1.5" role="group" aria-label="Prix rapides en francs CFA">
             {[500, 1000, 1500, 2000, 2500].map((v) => {
               const selected = price === String(v);
               return (
@@ -302,9 +330,9 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setPrice(String(v))}
-                  className={`h-10 rounded-full border px-3.5 text-[13px] font-bold tabular transition-colors ${selected ? "border-piment bg-piment text-white" : "border-line bg-surface text-ink hover:border-piment/50"}`}
+                  className={`h-11 rounded-full border text-[13px] font-bold tabular transition-colors ${selected ? "border-piment bg-piment text-white" : "border-line bg-surface text-ink hover:border-piment/50"}`}
                 >
-                  {v.toLocaleString("fr-FR")} F
+                  {v.toLocaleString("fr-FR")}
                 </button>
               );
             })}

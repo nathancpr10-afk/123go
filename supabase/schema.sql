@@ -93,3 +93,23 @@ create policy "favoris: perso" on favorites for all using (user_id = auth.uid())
 create policy "events: insertion" on events for insert with check (true);
 create policy "events: lecture propriétaire" on events for select
   using (exists (select 1 from vendors v where v.id = vendor_id and v.owner_id = auth.uid()));
+
+-- Un vendeur ne peut ni se déclarer vérifié ni prolonger lui-même son abonnement :
+-- ces deux colonnes sont réservées au service_role et à l'administrateur.
+create or replace function protect_vendor_columns() returns trigger language plpgsql as $$
+begin
+  if current_user in ('anon', 'authenticated') then
+    if tg_op = 'INSERT' then
+      new.verified := false;
+      new.subscription_expires_at := now() + interval '30 days';
+    else
+      new.verified := old.verified;
+      new.subscription_expires_at := old.subscription_expires_at;
+    end if;
+  end if;
+  return new;
+end $$;
+
+drop trigger if exists vendors_protect_columns on vendors;
+create trigger vendors_protect_columns before insert or update on vendors
+  for each row execute function protect_vendor_columns();

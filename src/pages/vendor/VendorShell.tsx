@@ -120,11 +120,11 @@ export function VendorShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={goClient}
-              className="inline-flex h-8 items-center gap-1.5 rounded-[8px] border border-line bg-sand px-2.5 text-[12px] font-bold text-ink hover:border-ink/30"
+              className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-line bg-sand px-2.5 text-[12px] font-bold text-ink hover:border-ink/30"
             >
               <Eye size={14} /> Vue client
             </button>
-            <Link to={`/vendeur/${myVendor.id}`} className="hidden h-8 items-center rounded-[8px] border border-line px-3 text-[12px] font-bold text-ink hover:bg-sand/60 md:flex">
+            <Link to={`/vendeur/${myVendor.id}`} className="hidden h-11 items-center rounded-[8px] border border-line px-3 text-[12px] font-bold text-ink hover:bg-sand/60 md:flex">
               Ma boutique
             </Link>
           </div>
@@ -135,7 +135,7 @@ export function VendorShell({ children }: { children: ReactNode }) {
         {/* Mobile : barre de navigation basse vendeur (3 onglets : Boutique, Stats, Compte) */}
         <nav
           aria-label="Navigation vendeur mobile"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 md:hidden"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] md:hidden"
         >
           <div className="mx-auto grid h-16 max-w-md grid-cols-3">
             {[

@@ -132,7 +132,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
       {/* Mobile : barre de navigation basse (3 onglets : Découvrir, Activité, Compte) */}
       <nav
         aria-label="Navigation mobile"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         <div className="mx-auto grid h-16 max-w-md grid-cols-3">
           {[

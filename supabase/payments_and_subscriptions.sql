@@ -21,6 +21,7 @@ values ('launch_monthly', 'Offre de lancement', 1000, 30, 30)
 on conflict (code) do nothing;
 
 -- 2. Demandes de paiement (ne jamais supprimer : règle permanente)
+do $$ begin
 create type public.payment_request_status as enum (
   'pending',        -- En attente
   'detected',       -- Paiement détecté
@@ -30,6 +31,8 @@ create type public.payment_request_status as enum (
   'confirmed',      -- Confirmé
   'cancelled'       -- Annulé
 );
+exception when duplicate_object then null;
+end $$;
 
 create table if not exists public.payment_requests (
   id uuid primary key default gen_random_uuid(),
@@ -98,7 +101,11 @@ create table if not exists public.app_settings (
   value text not null
 );
 alter table public.app_settings enable row level security;
--- Aucune policy client : la valeur est saisie par le service_role (SQL editor / admin).
+-- La valeur est saisie par le service_role (SQL editor / admin). Seul le numéro de réception est lisible ;
+-- sans cette policy, la vérification d'insertion ci-dessous ne le voit pas et refuse toute demande.
+create policy "app_settings_select_recipient"
+  on public.app_settings for select
+  using (key = 'payment_recipient_phone');
 
 -- Un vendeur peut créer une demande en statut 'pending' uniquement pour lui-même,
 -- vers le numéro de réception configuré côté serveur.
@@ -108,6 +115,7 @@ create policy "payment_requests_insert_own"
     auth.uid() = owner_id
     and status = 'pending'
     and recipient_phone = (select value from public.app_settings where key = 'payment_recipient_phone')
+    and expected_amount_xof = (select price_xof from public.subscription_plans where code = plan_code and active)
   );
 
 -- Aucune policy UPDATE/DELETE client sur payment_requests :

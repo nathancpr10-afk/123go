@@ -71,7 +71,7 @@ export default function VendorPage({ id }: { id: string }) {
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="flex size-11 items-center justify-center rounded-full bg-cream/95"><ArrowLeft size={19} /></button>
           <div className="flex gap-2">
             <button onClick={share} aria-label="Partager" className="flex size-11 items-center justify-center rounded-full bg-cream/95"><Share2 size={17} /></button>
-            <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} className="size-10" />
+            <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} />
           </div>
         </div>
       </div>
@@ -91,7 +91,7 @@ export default function VendorPage({ id }: { id: string }) {
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {rating.count > 0 ? (
-                <a href="#avis" onClick={(e) => { e.preventDefault(); document.getElementById("avis")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex items-center gap-1.5 font-semibold">
+                <a href="#avis" onClick={(e) => { e.preventDefault(); document.getElementById("avis")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
                   <Stars value={rating.avg} /> {rating.avg.toFixed(1).replace(".", ",")} <span className="font-normal text-muted">({rating.count} avis)</span>
                 </a>
               ) : <Tag tone="orange">Nouveau sur 123go</Tag>}
@@ -142,7 +142,7 @@ export default function VendorPage({ id }: { id: string }) {
                           {!d.available && <Tag tone="brick">Épuisé</Tag>}
                         </p>
                       </button>
-                      <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2 size-9" />
+                      <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2" />
                     </li>
                   ))}
                 </ul>
@@ -173,6 +173,7 @@ export default function VendorPage({ id }: { id: string }) {
                         <span className="text-xs text-muted">{relativeDay(r.createdAt)}</span>
                       </div>
                       <div className="mt-0.5 flex items-center gap-2"><Stars value={r.rating} />{r.isDemo && <Tag className="!text-[11px]">Note démo</Tag>}</div>
+                      {r.comment && <p className="mt-1.5 text-[14px] leading-relaxed text-ink/90">{r.comment}</p>}
                       {r.photo && <img src={r.photo} alt="Photo jointe à la note" loading="lazy" className="mt-2 h-28 w-40 rounded-xl object-cover" />}
                     </li>
                   ))}
@@ -227,7 +228,7 @@ export default function VendorPage({ id }: { id: string }) {
               </div>
               <a
                 href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink px-4 text-[15px] font-semibold text-cream hover:bg-black"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-sand px-4 text-[15px] font-semibold text-ink hover:border-piment"
               ><Navigation size={17} />Ouvrir dans Google Maps</a>
             </section>
             <p className="mt-3 px-1 text-xs text-muted">Click &amp; Collect : le vendeur ne livre pas. Récupérez votre plat sur place.</p>
