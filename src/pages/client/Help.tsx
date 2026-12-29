@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ChevronDown, Mail, MessageCircle } from "lucide-react";
+import { ArrowLeft, ChevronDown, Mail, MessageCircle } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { navigate } from "../../lib/router";
 import { Switch } from "../../components/ui";
@@ -51,9 +51,10 @@ export default function Help() {
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-12 pt-5">
       <button
         onClick={() => (history.length > 1 ? history.back() : navigate("/"))}
-        className="mb-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-semibold text-muted hover:text-ink"
+        aria-label="Retour"
+        className="goutte mb-3 flex size-11 items-center justify-center bg-sand text-ink"
       >
-        <ArrowLeft size={16} /> Retour
+        <ArrowLeft size={20} />
       </button>
 
       <h1 className="font-display text-2xl font-bold tracking-[-0.02em]">Aide et assistance</h1>
@@ -67,7 +68,7 @@ export default function Help() {
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-[8px] bg-piment p-4 text-white transition-colors hover:bg-piment-deep"
+            className="flex items-center gap-3 rounded-[24px_24px_24px_8px] bg-piment p-4 text-white transition-colors hover:bg-piment-deep"
           >
             <MessageCircle size={22} className="shrink-0" />
             <div className="min-w-0">
@@ -76,7 +77,7 @@ export default function Help() {
             </div>
           </a>
         ) : (
-          <div className="flex items-center gap-3 rounded-[8px] border border-line bg-surface p-4 text-muted">
+          <div className="flex items-center gap-3 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4 text-muted">
             <MessageCircle size={22} className="shrink-0" />
             <div className="min-w-0">
               <p className="text-[14px] font-bold text-ink">WhatsApp support</p>
@@ -87,7 +88,7 @@ export default function Help() {
         {SUPPORT_EMAIL ? (
           <a
             href={mailHref}
-            className="flex items-center gap-3 rounded-[8px] border-[1.5px] border-ink bg-surface p-4 text-ink transition-colors hover:bg-sand/60"
+            className="flex items-center gap-3 rounded-[24px_24px_24px_8px] border-[1.5px] border-ink bg-surface p-4 text-ink transition-colors hover:bg-sand/60"
           >
             <Mail size={22} className="shrink-0" />
             <div className="min-w-0">
@@ -96,7 +97,7 @@ export default function Help() {
             </div>
           </a>
         ) : (
-          <div className="flex items-center gap-3 rounded-[8px] border border-line bg-surface p-4 text-muted">
+          <div className="flex items-center gap-3 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4 text-muted">
             <Mail size={22} className="shrink-0" />
             <div className="min-w-0">
               <p className="text-[14px] font-bold text-ink">E-mail support</p>
@@ -108,7 +109,7 @@ export default function Help() {
 
       <section className="mt-7">
         <h2 className="font-display text-lg font-bold tracking-[-0.02em]">Questions fréquentes</h2>
-        <div className="mt-2.5 divide-y divide-line overflow-hidden rounded-[8px] border border-line bg-surface">
+        <div className="mt-2.5 divide-y divide-line overflow-hidden rounded-[24px_24px_24px_8px] border border-line bg-surface">
           {FAQ.map((item) => (
             <details key={item.q} className="group">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-semibold text-ink hover:bg-bg/50">
@@ -121,7 +122,7 @@ export default function Help() {
         </div>
       </section>
 
-      <section className="mt-7 rounded-[8px] border border-line bg-surface p-4">
+      <section className="mt-7 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
         <h2 className="font-display text-[16px] font-bold">Préférences d'e-mails</h2>
         <p className="mt-0.5 text-[12.5px] text-muted">
           Les e-mails essentiels (sécurité, compte, paiements, abonnements) restent toujours actifs.

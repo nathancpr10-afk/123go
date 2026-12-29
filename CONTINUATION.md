@@ -140,3 +140,9 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - Priorité suivante : poids. La construction publiée fait 1 502 ko (935 ko compressés) dans un seul `index.html` (photos incluses). Retirer `vite-plugin-singlefile` et mettre les fichiers `assets/` en cache dans `sw.js`, puis vérifier avec un vrai `npm run build`.
 - Identité : les documents fournis demandent un thème crème sans mode sombre ; l’utilisateur a choisi « Braise et safran », conservé.
 - Non publié : attendre une demande explicite avant tout `git push`.
+
+## 29/12 — Nouvelles icônes et formes (local, non poussé)
+- Icônes originales à deux tons : `scripts/gen_icons.py` génère `src/components/icons.tsx` (lucide n'est plus importé).
+- Formes dans `src/index.css` : `.goutte`, `.jeton`, `.bulle`, `.quai` (barre du bas flottante).
+- Rangement : fiche plat (retour à gauche, partage + cœur à droite), Compte sans doublons, pas de bouton Renouveler tant que `LAUNCH_FREE`.
+- Vérifié en navigateur simulé 390x844. Non vérifié : vrai téléphone, build Vite de production.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { WifiOff, Lock } from "lucide-react";
+import { WifiOff, Lock } from "./components/icons";
 import { StoreProvider, useStore } from "./store/store";
 import { GeoProvider } from "./store/geo";
 import { navigate, useRoute, useScrollRestoration } from "./lib/router";

@@ -1,4 +1,4 @@
-import { Heart, BadgeCheck } from "lucide-react";
+import { Heart, BadgeCheck } from "./icons";
 import clsx from "clsx";
 import type { Vendor } from "../lib/types";
 import { openStatus } from "../lib/hours";
@@ -42,7 +42,7 @@ export function FavButton({ active, onClick, label, className, pop }: { active: 
     <button
       type="button" aria-pressed={active} aria-label={active ? `Retirer des favoris : ${label}` : `Ajouter aux favoris : ${label}`}
       onClick={(e) => { e.stopPropagation(); e.preventDefault(); onClick(); }}
-      className={clsx("flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white transition-transform active:scale-90", className)}
+      className={clsx("goutte flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white transition-transform active:scale-90", className)}
     >
       <Heart key={String(active)} size={16} className={clsx(active ? "fill-piment text-piment" : "text-ink", active && pop !== false && "anim-pop")} />
     </button>

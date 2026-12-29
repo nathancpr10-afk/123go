@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeft, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "lucide-react";
+import { ArrowLeft, ArrowRight, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
 import { useStore } from "../../store/store";
@@ -10,7 +10,7 @@ import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components
 import { OUAGA_CENTER, haversineKm } from "../../lib/geo";
 import { navigate } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
-import { Heart } from "lucide-react";
+import { Heart } from "../../components/icons";
 import clsx from "clsx";
 import { useBackClose, vibrate } from "../../lib/ux";
 
@@ -282,7 +282,7 @@ export default function Home() {
                           vibrate();
                           toggleFavDish(item.dish.id);
                         }}
-                        className="absolute bottom-3.5 right-3.5 flex size-11 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
+                        className="goutte absolute bottom-3.5 right-3.5 flex size-12 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
                       >
                         <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-piment stroke-piment" : "stroke-white"} strokeWidth={2.2} />
                       </button>
@@ -320,28 +320,27 @@ export default function Home() {
             Espace vendeur
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          aria-label="Rechercher"
-          className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/65 text-white transition active:scale-90"
-        >
-          <Search size={19} />
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilterOpen(true)}
-          aria-label="Filtrer"
-          className={clsx(
-            "flex h-11 items-center justify-center gap-1.5 rounded-full border px-3.5 transition active:scale-90",
-            activeFilterCount > 0
-              ? "border-piment bg-piment text-white"
-              : "border-white/20 bg-[#0A0806]/65 text-white"
-          )}
-        >
-          <SlidersHorizontal size={16} />
-          {activeFilterCount > 0 && <span className="text-[11px] font-bold tabular">{activeFilterCount}</span>}
-        </button>
+        {/* Recherche et filtre réunis : une seule capsule à deux cases. */}
+        <div className="flex items-center gap-0.5 rounded-full border border-white/20 bg-[#0A0806]/75 p-1 text-white">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Rechercher"
+            className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
+          >
+            <Search size={21} />
+          </button>
+          <span className="h-5 w-px bg-white/20" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            aria-label="Filtrer"
+            className={clsx("flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 transition active:scale-90", activeFilterCount > 0 && "bg-piment")}
+          >
+            <SlidersHorizontal size={20} />
+            {activeFilterCount > 0 && <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>}
+          </button>
+        </div>
       </div>
 
       {/* Page de recherche plein écran avec historique (style screenshot) */}
@@ -367,15 +366,16 @@ export default function Home() {
                 autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Rechercher un plat, un maquis…"
+                placeholder="Plat, maquis…"
                 className="h-11 w-full rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-piment"
               />
             </div>
             <button
               type="submit"
-              className="shrink-0 px-2 text-[14px] font-bold text-piment hover:opacity-80"
+              aria-label="Rechercher"
+              className="goutte flex size-11 shrink-0 items-center justify-center bg-piment text-white active:scale-90"
             >
-              Rechercher
+              <ArrowRight size={20} />
             </button>
           </form>
 

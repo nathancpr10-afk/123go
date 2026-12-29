@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Camera, CheckCircle2, LocateFixed, X } from "lucide-react";
+import { Camera, CheckCircle2, LocateFixed, X } from "./icons";
 import type { CategoryId, Hours, Result } from "../lib/types";
 import type { VendorProfileInput } from "../store/store";
 import { CATEGORIES } from "../data/categories";

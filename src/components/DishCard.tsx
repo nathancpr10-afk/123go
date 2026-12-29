@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { Star } from "./icons";
 import clsx from "clsx";
 import type { CatalogDish } from "../lib/catalog";
 import { fcfa } from "../lib/format";

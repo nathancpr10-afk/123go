@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "lucide-react";
+import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
@@ -121,7 +121,7 @@ export default function Dishes() {
                   setOverId(null);
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`relative flex items-center gap-3 rounded-[16px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
+                className={`relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[24px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
               >
                 <div className="relative size-[76px] shrink-0 overflow-hidden rounded-[12px] bg-sand">
                   <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
@@ -133,19 +133,22 @@ export default function Dishes() {
                   <p className="tabular mt-0.5 text-[15px] font-extrabold text-piment">{fcfa(d.price)}</p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                     {isSig && <Tag tone="orange">Signature</Tag>}
-                    <span className={`text-[12px] font-semibold ${d.available ? "text-gombo" : "text-muted"}`}>{d.available ? "Disponible" : "Épuisé"}</span>
                   </div>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
+                <div className="flex w-full items-center gap-2 border-t border-line pt-2">
                   <Switch checked={d.available} onChange={() => { toggleDish(d.id); toast(d.available ? "Plat marqué épuisé" : "Plat disponible"); }} label={`Disponibilité : ${d.name}`} />
+                  <span className={`text-[13px] font-bold ${d.available ? "text-gombo" : "text-muted"}`}>{d.available ? "Disponible" : "Épuisé"}</span>
+                  <button type="button" onClick={() => setEditing(d)} className="ml-auto flex h-11 items-center gap-2 rounded-full bg-piment/15 px-4 text-[13px] font-bold text-ink active:scale-95">
+                    <Pencil size={17} className="text-piment" aria-hidden />Modifier
+                  </button>
                   <button
                     type="button"
                     aria-label={`Actions pour ${d.name}`}
                     aria-expanded={menuId === d.id}
                     onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
-                    className="flex size-11 items-center justify-center rounded-full border border-line bg-sand text-ink hover:border-piment"
+                    className="goutte flex size-11 items-center justify-center bg-sand text-ink"
                   >
-                    <MoreVertical size={16} />
+                    <MoreVertical size={20} />
                   </button>
                 </div>
                 <div className="relative shrink-0">

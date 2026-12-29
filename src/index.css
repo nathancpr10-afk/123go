@@ -135,3 +135,21 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- Silhouettes 123go ---------- */
+/* Goutte de braise : boutons ronds avec une pointe en bas à gauche. */
+.goutte { border-radius: 50% 50% 50% 18% !important; }
+/* Jeton : capsule dont l'icône est posée dans un disque. */
+.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border-radius: 999px; background: #fff; color: #c23b06; margin-left: -10px; }
+.jeton-doux > svg:first-child { background: rgb(255 122 51 / 0.18); color: #ff7a33; }
+/* Bulle : disque d'action avec son nom dessous. */
+.bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: rgb(255 122 51 / 0.14); color: #ff7a33; font-style: normal; transition: transform 0.15s; }
+.bulle:active > i { transform: scale(0.92); }
+/* Quai : barre de navigation détachée, l'onglet actif s'étire et affiche son nom. */
+.quai { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: min(340px, calc(100% - 32px)); margin: 0 auto; padding: 6px; border-radius: 999px; background: #211a15; border: 1px solid #3a2f27; box-shadow: 0 10px 30px rgb(0 0 0 / 0.55); pointer-events: auto; }
+.quai > a { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 64px; border-radius: 999px; color: #b9afa4; font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
+.quai > a[aria-current="page"] { flex-grow: 2.4; background: #e85d04; color: #fff; }
+.quai > a:not([aria-current="page"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+/* Aucune page active (abonnement, aide) : le quai affiche tous les noms. */
+.quai:not(:has([aria-current="page"])) > a { flex-direction: column; gap: 2px; font-size: 11px; }
+.quai:not(:has([aria-current="page"])) > a > span { position: static; width: auto; height: auto; clip-path: none; }

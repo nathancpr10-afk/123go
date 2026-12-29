@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Eye, EyeOff, Store, UtensilsCrossed, ChevronRight } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Store, UtensilsCrossed, ChevronRight } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
 import { Button, Field, Logo, TextInput } from "../../components/ui";
@@ -13,7 +13,7 @@ function Shell({ children, back }: { children: React.ReactNode; back?: () => voi
     <div className="mx-auto flex min-h-dvh max-w-md flex-col px-5 pb-10 pt-5 anim-rise">
       <div className="mb-8 flex items-center justify-between">
         {back ? (
-          <button onClick={back} aria-label="Retour" className="-ml-2 flex size-11 items-center justify-center rounded-full hover:bg-sand"><ArrowLeft size={20} /></button>
+          <button onClick={back} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-sand"><ArrowLeft size={20} /></button>
         ) : <span />}
         <Link to="/" className="inline-flex min-h-11 items-center rounded-lg"><Logo /></Link>
         <span className="w-8" />
@@ -65,7 +65,7 @@ export function Login() {
       </form>
       <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-orange-deep underline underline-offset-2">Créer un compte</Link></p>
 
-      <div className="mt-10 rounded-[8px] border border-dashed border-ink/30 p-4">
+      <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
         <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-orange-deep" />Essayer sans créer de compte</p>
         <p className="mt-1 text-[13px] text-muted">Compte vendeur de démonstration ({DEMO_ACCOUNT.label} / {DEMO_ACCOUNT.password}) avec plats et statistiques fictifs.</p>
         <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir l'espace vendeur démo</Button>
@@ -107,8 +107,8 @@ export function Signup() {
             { r: "client" as const, icon: UtensilsCrossed, title: "Trouver à manger", text: "Découvrir des plats, enregistrer mes favoris, donner mon avis." },
             { r: "vendor" as const, icon: Store, title: "Vendre mes plats", text: "Présenter mon commerce, gérer mon menu et suivre ma visibilité." },
           ].map(({ r, icon: Icon, title, text }) => (
-            <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[8px] border border-line bg-surface p-4 text-left transition-colors hover:border-ink">
-              <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-orange-soft text-orange-deep"><Icon size={24} /></span>
+            <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4 text-left transition-colors hover:border-piment">
+              <span className="flex goutte size-12 shrink-0 items-center justify-center bg-orange-soft text-orange-deep"><Icon size={24} /></span>
               <span className="flex-1"><span className="block font-display text-xl font-bold">{title}</span><span className="text-sm text-muted">{text}</span></span>
               <ChevronRight className="text-muted" />
             </button>

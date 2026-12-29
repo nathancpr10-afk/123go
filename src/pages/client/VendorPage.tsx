@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Camera, Clock, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon, X } from "lucide-react";
+import { ArrowLeft, Camera, Clock, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon, X } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
@@ -68,9 +68,9 @@ export default function VendorPage({ id }: { id: string }) {
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
         <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
-          <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="flex size-11 items-center justify-center rounded-full bg-cream/95"><ArrowLeft size={19} /></button>
+          <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-cream/95"><ArrowLeft size={19} /></button>
           <div className="flex gap-2">
-            <button onClick={share} aria-label="Partager" className="flex size-11 items-center justify-center rounded-full bg-cream/95"><Share2 size={17} /></button>
+            <button onClick={share} aria-label="Partager" className="goutte flex size-11 items-center justify-center bg-cream/95"><Share2 size={17} /></button>
             <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} />
           </div>
         </div>
@@ -100,16 +100,16 @@ export default function VendorPage({ id }: { id: string }) {
             <div className="mt-1.5"><StatusDot vendor={vendor} /></div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-2 md:mt-1 md:w-80">
-            <a
-              href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[16px_16px_16px_4px] bg-[#E85D04] px-4 text-[15px] font-bold text-white transition-colors hover:bg-[#C94A02]"
-            ><Navigation size={17} />Itinéraire</a>
+          <div className="mt-4 flex items-center gap-3 md:mt-1 md:w-80">
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
-              target="_blank" rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-ink/25 px-4 text-[15px] font-semibold transition-colors hover:bg-sand/60"
-            ><MessageCircle size={17} />Contacter</a>
+              target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+              className="goutte flex size-14 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90"
+            ><MessageCircle size={26} /></a>
+            <a
+              href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
+              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-[#E85D04] px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+            ><Navigation size={18} />Itinéraire</a>
           </div>
         </div>
 
@@ -228,7 +228,7 @@ export default function VendorPage({ id }: { id: string }) {
               </div>
               <a
                 href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-line bg-sand px-4 text-[15px] font-semibold text-ink hover:border-piment"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-piment/15 px-4 text-[15px] font-bold text-ink hover:bg-piment/25"
               ><Navigation size={17} />Ouvrir dans Google Maps</a>
             </section>
             <p className="mt-3 px-1 text-xs text-muted">Click &amp; Collect : le vendeur ne livre pas. Récupérez votre plat sur place.</p>

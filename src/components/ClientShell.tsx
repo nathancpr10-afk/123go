@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Compass, Heart, HelpCircle, MapPin, Menu, UserRound, X } from "lucide-react";
+import { Check, ChevronDown, Compass, Heart, HelpCircle, MapPin, Menu, UserRound, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
@@ -145,14 +145,14 @@ export function ClientShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="pb-20 md:pb-0">{children}</main>
+      <main className="pb-24 md:pb-0">{children}</main>
 
       {/* Mobile : barre de navigation basse (3 onglets : Découvrir, Activité, Compte) */}
       <nav
         aria-label="Navigation mobile"
-        className={clsx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
+        className={clsx("pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
       >
-        <div className="mx-auto grid h-16 max-w-md grid-cols-3">
+        <div className="quai">
           {[
             { to: "/", label: "Découvrir", icon: Compass },
             { to: "/favoris", label: "Favoris", icon: Heart },
@@ -167,12 +167,8 @@ export function ClientShell({ children }: { children: ReactNode }) {
                 aria-current={active ? "page" : undefined}
                 // Toucher l'onglet déjà ouvert remonte en haut de la liste.
                 onClick={(e) => { if (path === t.to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
-                className={clsx(
-                  "flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
-                  active ? "text-piment" : "text-muted hover:text-ink"
-                )}
               >
-                <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+                <Icon size={22} />
                 <span>{t.label}</span>
               </Link>
             );

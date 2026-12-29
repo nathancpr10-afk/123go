@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock, Heart, MapPin } from "lucide-react";
+import { Clock, Heart, MapPin } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useCatalog } from "../../lib/catalog";
 import { DishCard } from "../../components/DishCard";

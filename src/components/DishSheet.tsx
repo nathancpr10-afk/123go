@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Flag, Heart, Maximize2, MapPin, Share2, MessageCircle, Navigation, Star, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Flag, Heart, Maximize2, MapPin, Share2, MessageCircle, Navigation, Star, X } from "./icons";
 import { useCatalog } from "../lib/catalog";
 import { useRoute, setQuery, navigate } from "../lib/router";
 import { useStore } from "../store/store";
@@ -138,13 +138,15 @@ export function DishSheet() {
         </div>
       ) : (
         <div className="flex h-[90dvh] flex-col bg-[#0C0907] md:grid md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
-          {/* Topbar mobile : retour, logo, cœur */}
+          {/* En-tête mobile : retour à gauche, partage et favori groupés à droite. */}
           <div className="flex shrink-0 items-center justify-between px-4 pb-1 pt-2 md:hidden">
-            <button onClick={close} aria-label="Retour" className="flex size-11 items-center justify-center rounded-full border border-line bg-[#191411] text-ink">
-              <ArrowRight size={17} className="rotate-180" />
+            <button onClick={close} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-sand text-ink active:scale-90">
+              <ArrowLeft size={20} />
             </button>
-            <span className="font-display text-[19px] font-extrabold tracking-[-0.03em] text-ink">123go<span className="text-[#FF7A33]">.</span></span>
-            <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} />
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={share} aria-label="Partager ce plat" className="goutte flex size-11 items-center justify-center bg-sand text-ink active:scale-90"><Share2 size={20} /></button>
+              <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} />
+            </div>
           </div>
 
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
@@ -156,27 +158,17 @@ export function DishSheet() {
                   <Heart size={96} className="anim-burst fill-piment text-piment drop-shadow-lg" />
                 </span>
               )}
-              <div className="absolute bottom-3 right-3 flex gap-2">
-                <button type="button" onClick={share} aria-label="Partager ce plat" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white active:scale-90"><Share2 size={17} /></button>
-                {photoList.length > 0 && (
-                  <button type="button" onClick={() => setZoom(0)} aria-label="Voir la photo en grand" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white active:scale-90"><Maximize2 size={17} /></button>
-                )}
-              </div>
-              {item.rating.count > 0 && (
-                <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[10px] border border-white/20 bg-[#0A0806]/80 px-2.5 py-1 text-[12px] font-bold text-white md:hidden">
-                  <Star size={12} className="fill-[#FF7A33] text-[#FF7A33]" />{item.rating.avg.toFixed(1).replace(".", ",")}
-                </span>
+              {photoList.length > 0 && (
+                <button type="button" onClick={() => setZoom(0)} aria-label="Voir la photo en grand" className="goutte absolute bottom-3 right-3 flex size-11 items-center justify-center bg-[#0A0806]/80 text-white active:scale-90"><Maximize2 size={19} /></button>
               )}
-              <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} className="absolute right-3 top-3 hidden md:flex" />
             </div>
           </div>
 
           <div className="flex shrink-0 flex-col bg-[#0C0907] md:min-h-0 md:flex-1 md:bg-transparent">
             <div className="px-4 pb-4 pt-3 md:hidden">
               {/* Ligne statut */}
-              <div className="mb-2.5 inline-flex w-full items-center justify-center gap-3 rounded-[12px] border border-line bg-[#191411] px-3 py-2 text-[12px] font-semibold">
+              <div className="mb-2 flex items-center gap-2">
                 {item.dish.available ? <Tag tone="leaf">Disponible</Tag> : <Tag tone="brick">Épuisé</Tag>}
-                <span className="h-3.5 w-px bg-line" />
                 <StatusDot vendor={item.vendor} />
               </div>
 
@@ -231,17 +223,17 @@ export function DishSheet() {
               </button>
 
               {/* Actions principales : 1 seul orange plein (Itinéraire leaf), Contacter en contour */}
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="mt-3 flex items-center gap-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] border border-[#332B25] bg-[#1B1613] px-3 text-[14px] font-bold text-[#F7F2EA] transition hover:border-[#A39A90] active:scale-[0.98]"
-                ><MessageCircle size={17} />Contacter</a>
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+                  className="goutte flex size-14 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90"
+                ><MessageCircle size={26} /></a>
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-[16px_16px_16px_4px] bg-[#E85D04] px-3 text-[14px] font-extrabold text-white transition hover:bg-[#C94A02] active:scale-[0.98]"
-                ><Navigation size={17} />Itinéraire</a>
+                  className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-[#E85D04] px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                ><Navigation size={18} />Itinéraire</a>
               </div>
               {report}
             </div>
@@ -278,17 +270,17 @@ export function DishSheet() {
             </div>
 
             <div className="hidden shrink-0 border-t border-line bg-[#0C0907] px-4 py-3 md:block">
-              <div className="grid grid-cols-[1.38fr_1fr] gap-2.5">
+              <div className="flex items-center gap-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] border border-[#332B25] bg-[#1B1613] px-3 text-[14px] font-bold text-[#F7F2EA] transition hover:border-[#A39A90] active:scale-[0.98]"
-                ><MessageCircle size={17} />Contacter</a>
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+                  className="goutte flex size-14 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90"
+                ><MessageCircle size={26} /></a>
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-[16px_16px_16px_4px] bg-[#E85D04] px-3 text-[14px] font-extrabold text-white transition hover:bg-[#C94A02] active:scale-[0.98]"
-                ><Navigation size={17} />Itinéraire</a>
+                  className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-[#E85D04] px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                ><Navigation size={18} />Itinéraire</a>
               </div>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CheckCircle2, CircleAlert, Copy, Smartphone } from "lucide-react";
+import { CheckCircle2, CircleAlert, Copy, Smartphone } from "../../components/icons";
 import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { subscriptionStatus } from "../../lib/selectors";
@@ -94,10 +94,13 @@ export default function Subscription() {
             : "Ta boutique est visible des clients de 123go."}
         </p>
 
-        <Button className="mt-4" full onClick={() => setOpen(true)}>
-          <Smartphone size={17} />
-          {LAUNCH_FREE ? "Renouveler mon abonnement" : `Renouveler (${PRICE_LABEL})`}
-        </Button>
+        {/* Rien à renouveler pendant le lancement gratuit : le formulaire reste dans le code pour la suite. */}
+        {!LAUNCH_FREE && (
+          <Button className="mt-4" full onClick={() => setOpen(true)}>
+            <Smartphone size={17} />
+            {`Renouveler (${PRICE_LABEL})`}
+          </Button>
+        )}
       </section>
 
       <section className="rounded-[8px] border border-dashed border-ink/25 bg-surface p-4 text-[13px] text-muted">

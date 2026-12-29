@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Eye, HelpCircle, LayoutDashboard, LogOut, Menu, Store, UtensilsCrossed, Wallet, X } from "lucide-react";
+import { Eye, HelpCircle, LayoutDashboard, LogOut, Menu, Store, UserRound, UtensilsCrossed, Wallet, X } from "../../components/icons";
 import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
@@ -120,7 +120,7 @@ export function VendorShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={goClient}
-              className="inline-flex h-11 items-center gap-1.5 rounded-[8px] border border-line bg-sand px-2.5 text-[12px] font-bold text-ink hover:border-ink/30"
+              className="inline-flex h-11 items-center gap-1.5 rounded-full bg-sand px-4 text-[12px] font-bold text-ink hover:border-ink/30"
             >
               <Eye size={14} /> Vue client
             </button>
@@ -130,31 +130,24 @@ export function VendorShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-2xl px-4 pb-24 pt-4 md:px-6 md:pb-12">{children}</main>
+        <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-4 md:px-6 md:pb-12">{children}</main>
 
         {/* Mobile : barre de navigation basse vendeur (3 onglets : Boutique, Stats, Compte) */}
         <nav
           aria-label="Navigation vendeur mobile"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden"
         >
-          <div className="mx-auto grid h-16 max-w-md grid-cols-3">
+          <div className="quai">
             {[
               { to: "/pro/vitrine", label: "Boutique", icon: Store },
               { to: "/pro", label: "Stats", icon: LayoutDashboard },
-              { to: "/compte", label: "Compte", icon: Wallet },
+              { to: "/compte", label: "Compte", icon: UserRound },
             ].map((t) => {
               const active = path === t.to || (t.to === "/pro/vitrine" && path === "/pro/plats");
               const Icon = t.icon;
               return (
-                <Link
-                  key={t.to}
-                  to={t.to}
-                  className={clsx(
-                    "flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
-                    active ? "text-piment" : "text-muted hover:text-ink"
-                  )}
-                >
-                  <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+                <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined}>
+                  <Icon size={22} />
                   <span>{t.label}</span>
                 </Link>
               );

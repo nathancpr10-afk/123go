@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { ArrowLeft, Download, LogOut, Settings, Store, UserRound, RotateCcw, ChevronRight, Smartphone, Wallet, LifeBuoy } from "lucide-react";
+import { Download, LogOut, Store, UserRound, RotateCcw, ChevronRight, Smartphone, Wallet, LifeBuoy } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { navigate } from "../../lib/router";
 import { Button, Logo, useToast } from "../../components/ui";
@@ -11,9 +11,9 @@ function Row({ icon, title, text, onClick, trailing }: { icon: ReactNode; title:
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-16 w-full items-center gap-3.5 rounded-[16px] border border-line bg-surface p-4 text-left transition-colors hover:border-piment/50 active:scale-[0.99]"
+      className="flex min-h-16 w-full items-center gap-3.5 rounded-[28px_28px_28px_8px] bg-surface p-4 text-left transition-colors hover:bg-sand active:scale-[0.99]"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-[12px] bg-piment/15 text-piment">{icon}</span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-[50%_50%_50%_18%] bg-piment/15 text-piment">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[15px] font-bold text-ink">{title}</span>
         <span className="mt-0.5 block text-[13px] leading-snug text-muted">{text}</span>
@@ -30,26 +30,8 @@ export default function Account() {
 
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-10 pt-6 md:pt-10">
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => (history.length > 1 ? history.back() : navigate("/"))}
-            aria-label="Retour"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-piment"
-          >
-            <ArrowLeft size={19} aria-hidden />
-          </button>
-          <h1 className="font-display text-3xl font-extrabold text-ink md:text-4xl">Compte</h1>
-        </div>
-        <button
-          type="button"
-          onClick={() => navigate("/aide")}
-          aria-label="Paramètres et aide"
-          className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-colors hover:border-piment"
-        >
-          <Settings size={19} aria-hidden />
-        </button>
+      <header>
+        <h1 className="font-display text-3xl font-extrabold text-ink md:text-4xl">Compte</h1>
       </header>
 
       {!account ? (

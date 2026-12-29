@@ -2,7 +2,7 @@ import {
   createContext, useCallback, useContext, useEffect, useId, useRef, useState,
   type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from "react";
-import { AlertTriangle, Check, ImageOff, Star, X } from "lucide-react";
+import { AlertTriangle, Check, ImageOff, Star, X } from "./icons";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../lib/ux";
 
@@ -25,18 +25,18 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 export function Button({ variant = "primary", size = "md", full, loading, className, children, disabled, ...rest }: BtnProps) {
   const v = {
-    primary: "bg-piment text-white hover:bg-piment-deep",
-    dark: "border border-line bg-sand text-ink hover:border-piment",
-    outline: "border-[1.5px] border-ink text-ink hover:bg-sand/60 bg-surface",
+    primary: "jeton bg-piment text-white hover:bg-piment-deep",
+    dark: "jeton jeton-doux bg-sand text-ink hover:bg-sand/80",
+    outline: "jeton jeton-doux border border-piment/45 bg-piment/10 text-ink hover:bg-piment/20",
     ghost: "text-ink hover:bg-sand/70",
-    danger: "bg-brick text-white hover:bg-[#6e2114]",
+    danger: "jeton bg-brick text-white hover:bg-[#6e2114]",
   }[variant];
   return (
     <button
       {...rest}
       disabled={disabled || loading}
       className={clsx(
-        "inline-flex items-center justify-center gap-2 rounded-[8px] font-semibold transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none",
+        "inline-flex items-center justify-center gap-2.5 rounded-full font-bold transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none",
         // Les deux tailles restent ≥ 44 px de haut : cible tactile minimale (loi de Fitts).
         // Règle 94 : CTA principal 48 px, boutons secondaires 44 px.
         size === "sm" ? "h-11 px-3 text-[13px]" : variant === "primary" ? "h-12 px-4 text-[14px]" : "h-11 px-4 text-[14px]",
@@ -52,7 +52,7 @@ export function Button({ variant = "primary", size = "md", full, loading, classN
 export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button aria-label={label} title={label} {...rest}
-      className={clsx("inline-flex size-11 items-center justify-center rounded-full transition-colors hover:bg-sand/70 active:scale-95", className)}>
+      className={clsx("goutte inline-flex size-11 items-center justify-center bg-sand transition-colors hover:bg-sand/70 active:scale-95", className)}>
       {children}
     </button>
   );
