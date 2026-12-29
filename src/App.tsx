@@ -74,10 +74,22 @@ function VendorRoutes({ path }: { path: string }) {
   return <VendorShell>{page}</VendorShell>;
 }
 
+const PAGE_TITLES: Record<string, string> = {
+  "/favoris": "Mes favoris", "/compte": "Mon compte", "/aide": "Aide et paramètres",
+  "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
+  "/pro": "Mes statistiques", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
+};
+
 function Routes() {
   const { path } = useRoute();
-  const { recovered } = useStore();
+  const { recovered, db } = useStore();
   useScrollRestoration(path);
+  // Titre de l'onglet et de l'historique adapté à la page affichée.
+  const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
+  useEffect(() => {
+    const name = shop ?? PAGE_TITLES[path];
+    document.title = name ? `${name} · 123go` : "123go. — Plats & Maquis à Ouagadougou";
+  }, [path, shop]);
 
   if (path === "/connexion") return <Login />;
   if (path === "/inscription") return <Signup />;

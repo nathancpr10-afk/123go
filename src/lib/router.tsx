@@ -24,7 +24,9 @@ export function useRoute(): Route {
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   const target = `#${to.startsWith("/") ? to : `/${to}`}`;
-  if (opts.replace) window.history.replaceState(window.history.state?.idx !== undefined ? { idx: window.history.state.idx } : null, "", target);
+  // Remplacer l'entrée d'un panneau crée une nouvelle page : elle recevra son propre numéro.
+  const st = window.history.state;
+  if (opts.replace) window.history.replaceState(st?.idx !== undefined && !st.overlay ? { idx: st.idx } : null, "", target);
   else window.location.hash = target;
   if (opts.replace) window.dispatchEvent(new HashChangeEvent("hashchange"));
 }

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "lucide-react";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
@@ -8,7 +8,7 @@ import { CATEGORIES } from "../../data/categories";
 import { fcfa } from "../../lib/format";
 import { fileToDataUrl } from "../../lib/image";
 import { setQuery, useRoute } from "../../lib/router";
-import { useBackClose } from "../../lib/ux";
+import { useBackClose, useFocusTrap } from "../../lib/ux";
 import { getSignatureDishId, setDishOrder, setSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function Dishes() {
@@ -276,10 +276,14 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     onClose();
   };
 
+  const formRef = useRef<HTMLDivElement>(null);
+  useBackClose(!!dish, onClose);
+  useFocusTrap(formRef, !!dish);
+
   if (!dish) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-bg md:items-center md:justify-center md:bg-black/80 md:p-4" role="dialog" aria-modal="true" aria-label={existing ? "Modifier le plat" : "Ajouter un plat"}>
+    <div ref={formRef} className="fixed inset-0 z-50 flex flex-col bg-bg md:items-center md:justify-center md:bg-black/80 md:p-4" role="dialog" aria-modal="true" aria-label={existing ? "Modifier le plat" : "Ajouter un plat"}>
       <div className="flex h-full w-full flex-col bg-bg md:h-auto md:max-h-[90dvh] md:max-w-lg md:overflow-hidden md:rounded-[14px] md:border md:border-line">
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
           <div className="min-w-0">

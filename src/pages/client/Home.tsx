@@ -3,15 +3,16 @@ import { ArrowLeft, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagI
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
 import { useStore } from "../../store/store";
-import { norm, num } from "../../lib/format";
+import { fcfa, norm, num } from "../../lib/format";
 import { CATEGORIES, categoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
-import { Button, EmptyState, Sheet, useToast } from "../../components/ui";
+import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components/ui";
 import { OUAGA_CENTER, haversineKm } from "../../lib/geo";
 import { navigate } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { Heart } from "lucide-react";
 import clsx from "clsx";
+import { useBackClose, vibrate } from "../../lib/ux";
 
 type FilterId = "near" | "open" | "cheap";
 
@@ -37,6 +38,14 @@ function fuzzyIncludes(haystack: string, query: string): boolean {
   return haystack.split(/\s+/).some((w) => editDistance(w, query) <= (query.length >= 6 ? 2 : 1));
 }
 
+function Highlight({ text, query }: { text: string; query: string }) {
+  const at = norm(text).indexOf(norm(query));
+  // norm() peut changer la longueur : on ne surligne que si les positions correspondent.
+  if (at < 0 || norm(text).length !== text.length) return <>{text}</>;
+  const end = at + norm(query).length;
+  return <>{text.slice(0, at)}<mark className="rounded-[3px] bg-piment/30 text-ink">{text.slice(at, end)}</mark>{text.slice(end)}</>;
+}
+
 const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
   { id: "open", label: "Ouvert", icon: Clock },
   { id: "near", label: "Près de moi", icon: LocateFixed },
@@ -48,7 +57,12 @@ export default function Home() {
   const { favorites, toggleFavDish, role, myVendor } = useStore();
   const geo = useGeo();
   const toast = useToast();
-  const [q, setQ] = useState("");
+  // Recherche et filtres retrouvés quand on revient sur la liste (le temps de la visite).
+  const [saved] = useState(() => {
+    try { return JSON.parse(sessionStorage.getItem("123go:feed") ?? "{}") as { q?: string; filters?: FilterId[]; cat?: CategoryId | "all" }; }
+    catch { return {}; }
+  });
+  const [q, setQ] = useState(saved.q ?? "");
   const [searchOpen, setSearchOpen] = useState(false);
   useEffect(() => {
     if (!searchOpen) return;
@@ -77,8 +91,12 @@ export default function Home() {
     setHistory([]);
     try { localStorage.removeItem("123go:search_history"); } catch { /* ignore */ }
   };
-  const [filters, setFilters] = useState<FilterId[]>([]);
-  const [cat, setCat] = useState<CategoryId | "all">("all");
+  const [filters, setFilters] = useState<FilterId[]>(saved.filters ?? []);
+  const [cat, setCat] = useState<CategoryId | "all">(saved.cat ?? "all");
+  useEffect(() => {
+    try { sessionStorage.setItem("123go:feed", JSON.stringify({ q, filters, cat })); } catch { /* ignore */ }
+  }, [q, filters, cat]);
+  useBackClose(searchOpen, () => setSearchOpen(false));
   const [filterOpen, setFilterOpen] = useState(false);
   const activeFilterCount = filters.length + (cat !== "all" ? 1 : 0);
 
@@ -127,6 +145,29 @@ export default function Home() {
   }, [results, pristine]);
 
   const reset = () => { setQ(""); setFilters([]); setCat("all"); };
+
+  // Filtres actifs affichés en puces : on voit ce qui réduit la liste et on retire d'un toucher.
+  const chips = [
+    ...(q ? [{ key: "q", label: `« ${q} »`, remove: () => setQ("") }] : []),
+    ...FILTERS.filter((x) => filters.includes(x.id)).map((x) => ({ key: x.id, label: x.label, remove: () => setFilters((f) => f.filter((i) => i !== x.id)) })),
+    ...(cat !== "all" ? [{ key: "cat", label: categoryLabel(cat), remove: () => setCat("all") }] : []),
+  ];
+
+  // Suggestions pendant la saisie : plats et boutiques qui correspondent.
+  const suggestions = useMemo(() => {
+    const nq = norm(q);
+    if (nq.length < 2) return [];
+    const out: { key: string; label: string; sub: string; to: string }[] = [];
+    const vendors = new Set<string>();
+    for (const { dish, vendor } of catalog) {
+      if (!vendors.has(vendor.id) && fuzzyIncludes(norm(`${vendor.name} ${vendor.quartier}`), nq)) {
+        vendors.add(vendor.id);
+        out.push({ key: `v-${vendor.id}`, label: vendor.name, sub: `Boutique · ${vendor.quartier}`, to: `/vendeur/${vendor.id}` });
+      }
+      if (fuzzyIncludes(norm(dish.name), nq)) out.push({ key: dish.id, label: dish.name, sub: `${fcfa(dish.price)} · ${vendor.name}`, to: `/?plat=${dish.id}` });
+    }
+    return out.slice(0, 8);
+  }, [catalog, q]);
 
   return (
     <div className="anim-rise relative">
@@ -178,16 +219,34 @@ export default function Home() {
         </form>
 
         {/* Flux principal : STRICTEMENT photo sans cadre + nom boutique + prix en gris */}
+        {chips.length > 0 && (
+          <div className="mb-3 mt-12 flex flex-wrap items-center gap-2 md:mt-0" aria-label="Filtres actifs">
+            {chips.map((c) => (
+              <Chip key={c.key} aria-pressed={undefined} aria-label={`Retirer : ${c.label}`} onClick={c.remove}>
+                <span className="max-w-[160px] truncate">{c.label}</span><X size={14} aria-hidden />
+              </Chip>
+            ))}
+            <span className="text-[12px] text-muted">{results.length} plat{results.length > 1 ? "s" : ""}</span>
+          </div>
+        )}
+
         <section aria-live="polite">
           {feedList.length === 0 ? (
             <EmptyState
               icon={<SearchX size={20} />}
               title="Aucun plat trouvé"
-              text="Essaie un autre mot ou retire un filtre."
-              action={<Button size="sm" onClick={reset}>Tout afficher</Button>}
+              text="Essaie un autre mot, retire un filtre ou choisis une rubrique."
+              action={
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={reset}>Tout afficher</Button>
+                  {CATEGORIES.filter((c) => c.id !== cat && catalog.some((i) => i.dish.category === c.id)).slice(0, 3).map((c) => (
+                    <Chip key={c.id} onClick={() => { reset(); setCat(c.id); }}>{c.short}</Chip>
+                  ))}
+                </div>
+              }
             />
           ) : (
-            <div className="flex snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+            <div className="flex snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3 stagger">
               {feedList.map((item) => {
                 const liked = favorites.dishes.includes(item.dish.id);
                 return (
@@ -196,7 +255,7 @@ export default function Home() {
                     onClick={() => navigate(`/?plat=${item.dish.id}`)}
                     className="group block snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                   >
-                    <div className="relative h-[calc(100dvh-176px)] min-h-[420px] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-[4/3]">
+                    <div className={clsx(chips.length > 0 ? "h-[calc(100dvh-264px)] min-h-[340px]" : "h-[calc(100dvh-176px)] min-h-[420px]", "relative w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-[4/3]")}>
                       {(() => {
                         const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
                         if (list.length > 1) {
@@ -206,17 +265,13 @@ export default function Home() {
                             </div>
                           );
                         }
-                        return item.dish.photo ? (
-                          <img
+                        return (
+                          <Img
                             src={item.dish.photo}
                             alt={item.dish.name}
-                            loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            fallbackLabel={item.dish.name}
+                            className="h-full w-full [&_img]:transition-[opacity,transform] [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]"
                           />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-sm text-muted">
-                            {item.dish.name}
-                          </div>
                         );
                       })()}
                       <button
@@ -224,11 +279,12 @@ export default function Home() {
                         aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
                         onClick={(e) => {
                           e.stopPropagation();
+                          vibrate();
                           toggleFavDish(item.dish.id);
                         }}
                         className="absolute bottom-3.5 right-3.5 flex size-11 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
                       >
-                        <Heart size={19} className={liked ? "fill-piment stroke-piment" : "stroke-white"} strokeWidth={2.2} />
+                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-piment stroke-piment" : "stroke-white"} strokeWidth={2.2} />
                       </button>
                     </div>
 
@@ -324,6 +380,31 @@ export default function Home() {
           </form>
 
           <div className="flex-1 overflow-y-auto px-4 py-3">
+            {suggestions.length > 0 && (
+              <ul className="mb-4 divide-y divide-line/60" aria-label="Suggestions">
+                {suggestions.map((s) => (
+                  <li key={s.key}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setQ("");
+                        // La liste disparaît aussitôt : on enregistre tout de suite la recherche vidée.
+                        try { sessionStorage.setItem("123go:feed", JSON.stringify({ q: "", filters, cat })); } catch { /* ignore */ }
+                        navigate(s.to, { replace: true });
+                      }}
+                      className="flex min-h-14 w-full items-center gap-3 text-left"
+                    >
+                      <Search size={16} className="shrink-0 text-muted" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block truncate text-[15px] text-ink"><Highlight text={s.label} query={q} /></span>
+                        <span className="block truncate text-[12px] text-muted">{s.sub}</span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="mb-2 flex items-center justify-between">
               <span className="text-[14px] font-bold text-ink">Recherches récentes</span>
               {history.length > 0 && (

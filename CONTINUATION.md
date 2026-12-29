@@ -132,3 +132,11 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - SQL testé sur Postgres 16 local avec un schéma `auth` simulé ; Supabase non connecté.
 - Rien n’est publié : attendre la demande explicite de l’utilisateur avant tout `git push`.
 - `uploads/` (captures, anciennes consignes contradictoires) est versionné dans un dépôt public : décision en attente.
+
+## 29/12/2026 — boucle « gestes, découverte, partage »
+
+- Ajouté : retour du téléphone qui ferme les panneaux (`src/lib/ux.ts`), position de liste retrouvée, glisser pour fermer, piège de focus, annulation après suppression d’un plat, puces de filtres, suggestions de recherche, double touche = favori, photo en grand, partage d’un plat, barre du bas qui se range, balises de partage (`public/partage.jpg`), titres de page, raccourcis PWA.
+- Non fait volontairement : « tirer pour actualiser » (données locales, ce serait factice) ; `robots.txt` (ignoré sous un sous-chemin GitHub Pages).
+- Priorité suivante : poids. La construction publiée fait 1 502 ko (935 ko compressés) dans un seul `index.html` (photos incluses). Retirer `vite-plugin-singlefile` et mettre les fichiers `assets/` en cache dans `sw.js`, puis vérifier avec un vrai `npm run build`.
+- Identité : les documents fournis demandent un thème crème sans mode sombre ; l’utilisateur a choisi « Braise et safran », conservé.
+- Non publié : attendre une demande explicite avant tout `git push`.

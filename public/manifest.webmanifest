@@ -10,6 +10,10 @@
   "background_color": "#0C0907",
   "theme_color": "#0C0907",
   "categories": ["food", "lifestyle"],
+  "shortcuts": [
+    { "name": "Mes favoris", "url": "./#/favoris", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Espace vendeur", "url": "./#/pro", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ],
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },

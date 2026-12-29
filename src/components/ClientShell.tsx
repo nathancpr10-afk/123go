@@ -5,6 +5,7 @@ import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
 import { QUARTIERS } from "../lib/geo";
 import { Logo, Sheet } from "./ui";
+import { useBackClose } from "../lib/ux";
 
 const TABS = [
   { to: "/", label: "Découvrir", icon: Compass },
@@ -29,7 +30,23 @@ export function ClientShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
-  useEffect(() => { setDrawerOpen(false); }, [path]);
+  useEffect(() => { setDrawerOpen(false); setNavHidden(false); }, [path]);
+  useBackClose(drawerOpen, () => setDrawerOpen(false));
+
+  // La barre du bas se range quand on descend et revient dès qu'on remonte.
+  const [navHidden, setNavHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 8;
+      setNavHidden(y > last && y > 120 && !atEnd);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const onQuartier = (val: string) => {
     setQuartier(val);
@@ -64,6 +81,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
                   <Link
                     key={t.to}
                     to={t.to}
+                    onClick={(e) => { e.preventDefault(); setDrawerOpen(false); navigate(t.to, { replace: true }); }}
                     aria-current={active ? "page" : undefined}
                     className={clsx(
                       "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold transition-colors",
@@ -132,7 +150,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
       {/* Mobile : barre de navigation basse (3 onglets : Découvrir, Activité, Compte) */}
       <nav
         aria-label="Navigation mobile"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] md:hidden"
+        className={clsx("fixed inset-x-0 bottom-0 z-30 border-t border-line bg-[#0C0907]/95 pb-[env(safe-area-inset-bottom)] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
       >
         <div className="mx-auto grid h-16 max-w-md grid-cols-3">
           {[
@@ -146,6 +164,9 @@ export function ClientShell({ children }: { children: ReactNode }) {
               <Link
                 key={t.to}
                 to={t.to}
+                aria-current={active ? "page" : undefined}
+                // Toucher l'onglet déjà ouvert remonte en haut de la liste.
+                onClick={(e) => { if (path === t.to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
                 className={clsx(
                   "flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
                   active ? "text-piment" : "text-muted hover:text-ink"

@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, Flag, MapPin, MessageCircle, Navigation, Star } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Flag, Heart, Maximize2, MapPin, Share2, MessageCircle, Navigation, Star, X } from "lucide-react";
 import { useCatalog } from "../lib/catalog";
 import { useRoute, setQuery, navigate } from "../lib/router";
 import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
 import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
-import { Button, Sheet, Tag } from "./ui";
+import { Button, Img, Sheet, Tag, useToast } from "./ui";
+import { shareOrCopy, useBackClose, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar, Verified } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
 
@@ -39,6 +40,38 @@ export function DishSheet() {
   const photoList = item
     ? (item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [])
     : [];
+
+  const toast = useToast();
+  const [zoom, setZoom] = useState<number | null>(null);
+  useBackClose(zoom !== null, () => setZoom(null));
+  const [burst, setBurst] = useState(0);
+  const lastTap = useRef(0);
+  useEffect(() => { setZoom(null); setBurst(0); }, [id]);
+  // Échap ferme d'abord la photo, pas la fiche entière.
+  useEffect(() => {
+    if (zoom === null) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setZoom(null); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [zoom]);
+  // Deux touches rapprochées sur la photo : ajoute aux favoris (ne retire jamais).
+  const onPhotoTap = () => {
+    if (!item) return;
+    const now = Date.now();
+    if (now - lastTap.current < 320) {
+      lastTap.current = 0;
+      vibrate();
+      setBurst((b) => b + 1);
+      if (!favorites.dishes.includes(item.dish.id)) toggleFavDish(item.dish.id);
+    } else lastTap.current = now;
+  };
+  const share = async () => {
+    if (!item) return;
+    const url = `${location.origin}${location.pathname}#/?plat=${item.dish.id}`;
+    const r = await shareOrCopy({ title: item.dish.name, text: `${item.dish.name} · ${fcfa(item.dish.price)} chez ${item.vendor.name}`, url });
+    if (r === "copied") toast("Lien copié");
+    if (r === "failed") toast("Partage impossible sur cet appareil.", "error");
+  };
 
   const submitReport = (reason: string) => {
     if (!item) return;
@@ -117,7 +150,18 @@ export function DishSheet() {
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
           <div className="relative min-h-0 flex-1 px-4 pt-1 md:px-0">
             <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-sand md:rounded-none">
-              <PhotoCarousel photos={photoList} alt={item.dish.name} imgClassName="md:min-h-[460px]" />
+              <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" onTap={onPhotoTap} />
+              {burst > 0 && (
+                <span key={burst} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <Heart size={96} className="anim-burst fill-piment text-piment drop-shadow-lg" />
+                </span>
+              )}
+              <div className="absolute bottom-3 right-3 flex gap-2">
+                <button type="button" onClick={share} aria-label="Partager ce plat" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white active:scale-90"><Share2 size={17} /></button>
+                {photoList.length > 0 && (
+                  <button type="button" onClick={() => setZoom(0)} aria-label="Voir la photo en grand" className="flex size-11 items-center justify-center rounded-full border border-white/20 bg-[#0A0806]/80 text-white active:scale-90"><Maximize2 size={17} /></button>
+                )}
+              </div>
               {item.rating.count > 0 && (
                 <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-[10px] border border-white/20 bg-[#0A0806]/80 px-2.5 py-1 text-[12px] font-bold text-white md:hidden">
                   <Star size={12} className="fill-[#FF7A33] text-[#FF7A33]" />{item.rating.avg.toFixed(1).replace(".", ",")}
@@ -248,6 +292,17 @@ export function DishSheet() {
               </div>
             </div>
           </div>
+        </div>
+      )}
+      {item && zoom !== null && (
+        <div className="anim-fade fixed inset-0 z-[55] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label={`Photo de ${item.dish.name}`}>
+          <button type="button" autoFocus onClick={() => setZoom(null)} aria-label="Fermer la photo" className="absolute right-3 top-3 z-10 flex size-11 items-center justify-center rounded-full border border-white/30 bg-black/70 text-white"><X size={20} /></button>
+          <div className="flex min-h-0 flex-1 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
+            {photoList.map((src, i) => (
+              <Img key={i} src={src} alt={`${item.dish.name} ${i + 1}`} className="h-full w-full shrink-0 snap-center !bg-black [&_img]:!object-contain" />
+            ))}
+          </div>
+          <p className="p-3 text-center text-[13px] font-semibold text-white">{item.dish.name}{photoList.length > 1 ? " · glisse pour voir les autres photos" : ""}</p>
         </div>
       )}
     </Sheet>

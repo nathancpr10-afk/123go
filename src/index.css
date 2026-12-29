@@ -117,6 +117,15 @@
 .anim-sheet { animation: sheet-up 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .anim-fade { animation: fade 0.16s ease-out both; }
 .anim-pop { animation: pop 0.22s ease-out; }
+/* Apparition en cascade des premières cartes (« backwards » : aucun transform conservé). */
+.stagger > * { animation: rise 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.stagger > :nth-child(2) { animation-delay: 0.05s; }
+.stagger > :nth-child(3) { animation-delay: 0.1s; }
+.stagger > :nth-child(4) { animation-delay: 0.15s; }
+.stagger > :nth-child(5) { animation-delay: 0.2s; }
+.stagger > :nth-child(n+6) { animation-delay: 0.24s; }
+@keyframes burst { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
+.anim-burst { animation: burst 0.7s ease-out both; }
 .skeleton {
   background: linear-gradient(90deg, #191411 30%, #2c231c 50%, #191411 70%);
   background-size: 300% 100%;
