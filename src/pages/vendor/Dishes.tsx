@@ -8,10 +8,11 @@ import { CATEGORIES } from "../../data/categories";
 import { fcfa } from "../../lib/format";
 import { fileToDataUrl } from "../../lib/image";
 import { setQuery, useRoute } from "../../lib/router";
+import { useBackClose } from "../../lib/ux";
 import { getSignatureDishId, setDishOrder, setSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function Dishes() {
-  const { db, myVendor, toggleDish, deleteDish, storageError } = useStore();
+  const { db, myVendor, toggleDish, deleteDish, restoreDish, storageError } = useStore();
   const { query } = useRoute();
   const toast = useToast();
   const [editing, setEditing] = useState<Dish | "new" | null>(null);
@@ -45,6 +46,24 @@ export default function Dishes() {
     next.splice(toIdx, 0, item);
     setDishOrder(v.id, next.map((d) => d.id));
     setTick((t) => t + 1);
+  };
+
+  useBackClose(!!menuId, () => setMenuId(null));
+
+  const remove = (dish: Dish) => {
+    const wasSig = sigId === dish.id;
+    const r = deleteDish(dish.id);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    if (wasSig) { setSignatureDishId(v.id, null); setTick((t) => t + 1); }
+    toast("Plat supprimé", "ok", {
+      label: "Annuler",
+      run: () => {
+        const back = restoreDish(dish);
+        if (!back.ok) { toast(back.error, "error"); return; }
+        if (wasSig) setSignatureDishId(v.id, dish.id);
+        setTick((t) => t + 1);
+      },
+    });
   };
 
   useEffect(() => {
@@ -188,11 +207,11 @@ export default function Dishes() {
 
       <Sheet open={!!deleting} onClose={() => setDeleting(null)} title="Supprimer ce plat ?">
         <div className="p-5">
-          <p className="text-[15px]">« {deleting?.name} » sera retiré de votre menu. Cette action est définitive.</p>
+          <p className="text-[15px]">« {deleting?.name} » sera retiré de votre menu. Vous pourrez annuler pendant quelques secondes.</p>
           <div className="mt-5 grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={() => setDeleting(null)}>Annuler</Button>
             {/* Règle 98 : action destructive en contour rouge, jamais pleine. */}
-            <Button variant="outline" className="!border-[#E5484D]/60 !text-[#E5484D] hover:bg-[#2A1214]" onClick={() => { if (deleting) { if (sigId === deleting.id) { setSignatureDishId(v.id, null); setTick((t) => t + 1); } const r = deleteDish(deleting.id); toast(r.ok ? "Plat supprimé" : r.error, r.ok ? "ok" : "error"); } setDeleting(null); }}>Supprimer</Button>
+            <Button variant="outline" className="!border-[#E5484D]/60 !text-[#E5484D] hover:bg-[#2A1214]" onClick={() => { if (deleting) remove(deleting); setDeleting(null); }}>Supprimer</Button>
           </div>
         </div>
       </Sheet>

@@ -68,6 +68,7 @@ interface Store {
   saveDish: (id: string | null, i: DishInput) => Result<Dish>;
   toggleDish: (id: string) => Result;
   deleteDish: (id: string) => Result;
+  restoreDish: (dish: Dish) => Result;
   toggleFavDish: (id: string) => boolean;
   toggleFavVendor: (id: string) => boolean;
   addReview: (i: ReviewInput) => Result<Review>;
@@ -232,6 +233,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true, data: undefined };
   }, [update]);
 
+  /** Annule une suppression : remet le plat tel qu'il était. */
+  const restoreDish: Store["restoreDish"] = useCallback((dish) => {
+    const own = ownVendorId();
+    if (!own || dish.vendorId !== own.vendorId) return { ok: false, error: "Accès refusé." };
+    update((s) => (s.dishes.some((d) => d.id === dish.id) ? s : { ...s, dishes: [dish, ...s.dishes] }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
   const track: Store["track"] = useCallback((vendorId, type, dishId) => {
     const d = dbRef.current;
     const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
@@ -277,7 +286,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
-    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, deleteDish, toggleFavDish, toggleFavVendor,
+    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, deleteDish, restoreDish, toggleFavDish, toggleFavVendor,
     addReview, track, resetDemo,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

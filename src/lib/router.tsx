@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
+import { useLayoutEffect, useRef, useSyncExternalStore, type AnchorHTMLAttributes, type MouseEvent } from "react";
 
 function subscribe(cb: () => void) {
   window.addEventListener("hashchange", cb);
@@ -24,7 +24,7 @@ export function useRoute(): Route {
 
 export function navigate(to: string, opts: { replace?: boolean } = {}) {
   const target = `#${to.startsWith("/") ? to : `/${to}`}`;
-  if (opts.replace) window.history.replaceState(null, "", target);
+  if (opts.replace) window.history.replaceState(window.history.state?.idx !== undefined ? { idx: window.history.state.idx } : null, "", target);
   else window.location.hash = target;
   if (opts.replace) window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
@@ -51,8 +51,45 @@ export function Link({ to, onClick, ...rest }: { to: string } & AnchorHTMLAttrib
   );
 }
 
-export function useScrollTopOnPath(path: string) {
-  useEffect(() => {
-    window.scrollTo({ top: 0 });
-  }, [path]);
+/**
+ * Nouvelle page : on repart du haut. Retour en arrière : on retrouve sa position dans la liste.
+ * Chaque entrée d'historique reçoit un numéro ; une entrée déjà numérotée est un retour.
+ */
+const scrollByEntry = new Map<number, { path: string; y: number }>();
+let lastEntry = 0;
+
+export function useScrollRestoration(path: string) {
+  // Toute nouvelle adresse (même un simple ?plat=) doit recevoir son numéro d'entrée.
+  const hash = useSyncExternalStore(subscribe, snapshot, () => "#/");
+  const prevPath = useRef<string | null>(null);
+
+  useLayoutEffect(() => {
+    let idx = window.history.state?.idx as number | undefined;
+    const isReturn = idx !== undefined;
+    if (idx === undefined) {
+      idx = ++lastEntry;
+      window.history.replaceState({ ...window.history.state, idx }, "");
+    }
+    lastEntry = Math.max(lastEntry, idx);
+    const entry = idx;
+    let frame = 0;
+    // La page ne change pas (fiche plat ouverte ou fermée) : on ne touche pas au défilement.
+    if (prevPath.current !== path) {
+      const saved = isReturn ? scrollByEntry.get(entry) : undefined;
+      const target = saved?.path === path ? saved.y : 0;
+      window.scrollTo({ top: target, behavior: "instant" });
+      frame = requestAnimationFrame(() => window.scrollTo({ top: target, behavior: "instant" }));
+      prevPath.current = path;
+    }
+    const remember = () => {
+      // Pendant un changement de page, on n'écrase pas la position de l'ancienne.
+      if (parseHash(window.location.hash).path === path) scrollByEntry.set(entry, { path, y: window.scrollY });
+    };
+    remember();
+    window.addEventListener("scroll", remember, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", remember);
+    };
+  }, [path, hash]);
 }

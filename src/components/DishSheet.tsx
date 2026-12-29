@@ -62,7 +62,11 @@ export function DishSheet() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.dish.id]);
 
-  const close = () => setQuery("plat", null, { replace: true });
+  const close = () => {
+    // Ouverte depuis la liste : on revient en arrière, sinon (lien direct) on retire juste le paramètre.
+    if ((window.history.state?.idx ?? 0) > 1) window.history.back();
+    else setQuery("plat", null, { replace: true });
+  };
   if (!id) return null;
 
   const report = item && (
@@ -92,7 +96,7 @@ export function DishSheet() {
   );
 
   return (
-    <Sheet open onClose={close} wide>
+    <Sheet open routed onClose={close} wide>
       {!item ? (
         <div className="p-8 text-center">
           <p className="font-display text-xl font-bold">Ce plat n'est plus disponible</p>

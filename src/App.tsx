@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { WifiOff, Lock } from "lucide-react";
 import { StoreProvider, useStore } from "./store/store";
 import { GeoProvider } from "./store/geo";
-import { navigate, useRoute, useScrollTopOnPath } from "./lib/router";
+import { navigate, useRoute, useScrollRestoration } from "./lib/router";
 import { Button, ErrorNotice, ToastProvider } from "./components/ui";
 import { ClientShell } from "./components/ClientShell";
 import { DishSheet } from "./components/DishSheet";
@@ -77,7 +77,7 @@ function VendorRoutes({ path }: { path: string }) {
 function Routes() {
   const { path } = useRoute();
   const { recovered } = useStore();
-  useScrollTopOnPath(path);
+  useScrollRestoration(path);
 
   if (path === "/connexion") return <Login />;
   if (path === "/inscription") return <Signup />;

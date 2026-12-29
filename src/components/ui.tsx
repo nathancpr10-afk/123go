@@ -1,9 +1,10 @@
 import {
   createContext, useCallback, useContext, useEffect, useId, useRef, useState,
-  type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
+  type ButtonHTMLAttributes, type PointerEvent as ReactPointerEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes,
 } from "react";
 import { AlertTriangle, Check, ImageOff, Star, X } from "lucide-react";
 import clsx from "clsx";
+import { useBackClose, useFocusTrap } from "../lib/ux";
 
 /* ---------- Logo ---------- */
 export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
@@ -188,18 +189,40 @@ export function ErrorNotice({ title, text, onRetry }: { title: string; text: str
 }
 
 /* ---------- Feuille modale ---------- */
-export function Sheet({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean }) {
+export function Sheet({ open, onClose, title, children, wide, routed }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean; /** Panneau déjà lié à l'adresse : le retour le ferme sans aide. */ routed?: boolean }) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  useBackClose(open && !routed, onClose);
+  useFocusTrap(ref, open);
+  const drag = useRef<number | null>(null);
+  const onDragStart = (e: ReactPointerEvent) => {
+    if (e.pointerType === "mouse" || (e.target as HTMLElement).closest("button")) return;
+    drag.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onDragMove = (e: ReactPointerEvent) => {
+    if (drag.current === null || !ref.current) return;
+    ref.current.style.transform = `translateY(${Math.max(0, e.clientY - drag.current)}px)`;
+  };
+  const onDragEnd = (e: ReactPointerEvent) => {
+    if (drag.current === null || !ref.current) return;
+    const dy = e.clientY - drag.current;
+    drag.current = null;
+    if (dy > 90 && e.type === "pointerup") { closeRef.current(); return; }
+    // Retour élastique, puis on retire le transform (il piégerait les éléments fixes).
+    ref.current.style.transition = "transform .25s cubic-bezier(.34,1.56,.64,1)";
+    ref.current.style.transform = "";
+    setTimeout(() => { if (ref.current) ref.current.style.transition = ""; }, 260);
+  };
   useEffect(() => {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
     window.addEventListener("keydown", onKey);
-    if (!ref.current?.contains(document.activeElement)) ref.current?.focus();
+    if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
@@ -214,7 +237,11 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
         className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline-none md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg")}
       >
         {title && (
-          <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-3">
+          <div
+            onPointerDown={onDragStart} onPointerMove={onDragMove} onPointerUp={onDragEnd} onPointerCancel={onDragEnd}
+            className="relative flex touch-none items-center justify-between border-b border-line bg-surface px-4 pb-3 pt-4 md:touch-auto md:pt-3"
+          >
+            <span aria-hidden className="absolute left-1/2 top-1.5 h-1 w-10 -translate-x-1/2 rounded-full bg-muted/50 md:hidden" />
             <h2 id={titleId} className="font-display text-lg font-bold">{title}</h2>
             <IconButton label="Fermer" onClick={onClose}><X size={18} /></IconButton>
           </div>
@@ -226,16 +253,17 @@ export function Sheet({ open, onClose, title, children, wide }: { open: boolean;
 }
 
 /* ---------- Toasts ---------- */
-interface ToastItem { id: number; text: string; tone: "ok" | "error" }
-const ToastCtx = createContext<(text: string, tone?: "ok" | "error") => void>(() => {});
+interface ToastAction { label: string; run: () => void }
+interface ToastItem { id: number; text: string; tone: "ok" | "error"; action?: ToastAction }
+const ToastCtx = createContext<(text: string, tone?: "ok" | "error", action?: ToastAction) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
-  const push = useCallback((text: string, tone: "ok" | "error" = "ok") => {
+  const push = useCallback((text: string, tone: "ok" | "error" = "ok", action?: ToastAction) => {
     const id = Date.now() + Math.random();
-    setItems((l) => [...l.slice(-2), { id, text, tone }]);
-    setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), 3200);
+    setItems((l) => [...l.slice(-2), { id, text, tone, action }]);
+    setTimeout(() => setItems((l) => l.filter((t) => t.id !== id)), action ? 6000 : 3200);
   }, []);
   return (
     <ToastCtx.Provider value={push}>
@@ -245,6 +273,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div key={t.id} className={clsx("anim-rise pointer-events-auto flex max-w-sm items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[13px] font-semibold", t.tone === "ok" ? "border-gombo bg-surface text-ink" : "border-closed-ink bg-closed-bg text-ink")}>
             {t.tone === "ok" ? <Check size={15} /> : <AlertTriangle size={15} />}
             {t.text}
+            {t.action && (
+              <button
+                type="button"
+                onClick={() => { t.action?.run(); setItems((l) => l.filter((x) => x.id !== t.id)); }}
+                className="-my-2 -mr-2 ml-1 h-11 shrink-0 rounded-[6px] px-2.5 text-[13px] font-extrabold text-piment underline underline-offset-2"
+              >{t.action.label}</button>
+            )}
           </div>
         ))}
       </div>
