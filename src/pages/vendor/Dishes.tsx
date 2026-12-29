@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
+import { ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
@@ -92,7 +92,7 @@ export default function Dishes() {
       {dishes.length === 0 ? (
         <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoute ton premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
       ) : (
-        <ul className="mt-5 flex flex-col gap-2.5" aria-label="Liste de vos plats, glissez pour réordonner">
+        <ul className="mt-5 grid grid-cols-2 gap-3" aria-label="Liste de vos plats, glissez pour réordonner">
 
           {dishes.map((d) => {
             const isSig = d.id === sigId;
@@ -121,12 +121,12 @@ export default function Dishes() {
                   setOverId(null);
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`relative flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[24px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
+                className={`relative flex min-w-0 flex-col gap-2.5 rounded-[24px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
               >
-                <div className="relative size-[76px] shrink-0 overflow-hidden rounded-[12px] bg-sand">
+                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-sand">
                   <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 w-full">
                   <div className="flex items-center gap-2">
                     <p className="line-clamp-2 text-[15px] font-bold leading-snug text-ink">{d.name}</p>
                   </div>
@@ -137,16 +137,15 @@ export default function Dishes() {
                 </div>
                 <div className="flex w-full items-center gap-2 border-t border-line pt-2">
                   <Switch checked={d.available} onChange={() => { toggleDish(d.id); toast(d.available ? "Plat marqué épuisé" : "Plat disponible"); }} label={`Disponibilité : ${d.name}`} />
-                  <span className={`text-[13px] font-bold ${d.available ? "text-gombo" : "text-muted"}`}>{d.available ? "Disponible" : "Épuisé"}</span>
-                  <button type="button" onClick={() => setEditing(d)} className="ml-auto flex h-11 items-center gap-2 rounded-full bg-piment/15 px-4 text-[13px] font-bold text-ink active:scale-95">
-                    <Pencil size={17} className="text-piment" aria-hidden />Modifier
+                  <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="ml-auto flex size-12 items-center justify-center rounded-full bg-piment/15 text-piment active:scale-95">
+                    <Pencil size={18} aria-hidden />
                   </button>
                   <button
                     type="button"
                     aria-label={`Actions pour ${d.name}`}
                     aria-expanded={menuId === d.id}
                     onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
-                    className="goutte flex size-11 items-center justify-center bg-sand text-ink"
+                    className="goutte flex size-12 items-center justify-center bg-sand text-ink"
                   >
                     <MoreVertical size={20} />
                   </button>

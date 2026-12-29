@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Compass, Heart, HelpCircle, MapPin, Menu, UserRound, X } from "./icons";
+import { Check, ChevronDown, Compass, Heart, HelpCircle, MapPin, Menu, Store, UserRound, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
@@ -143,6 +143,20 @@ export function ClientShell({ children }: { children: ReactNode }) {
             </button>
           )}
         </div>
+      </header>
+
+      {/* Mobile : en-tête avec le raccourci vers l'espace vendeur (visible sur Découvrir, Favoris et Compte). */}
+      <header className="glass-bar sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line px-4 md:hidden">
+        <Link to="/" className="shrink-0"><Logo /></Link>
+        {role === "vendor" && (
+          <button
+            type="button"
+            onClick={backToVendor}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-piment/45 bg-piment/10 px-4 text-[13px] font-bold text-ink"
+          >
+            <Store size={16} aria-hidden />Espace vendeur
+          </button>
+        )}
       </header>
 
       <main className="pb-24 md:pb-0">{children}</main>

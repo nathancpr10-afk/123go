@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Eye, HelpCircle, LayoutDashboard, LogOut, Menu, Store, UserRound, UtensilsCrossed, Wallet, X } from "../../components/icons";
+import { Eye, HelpCircle, LayoutDashboard, LogOut, Menu, Store, UtensilsCrossed, Wallet, X } from "../../components/icons";
 import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
@@ -47,7 +47,6 @@ export function VendorShell({ children }: { children: ReactNode }) {
       <nav className="mt-6 flex flex-col gap-1" aria-label="Navigation principale">
         <Link to="/" className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-[14px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">Découvrir</Link>
         <Link to="/favoris" className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-[14px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">Favoris & historique</Link>
-        <Link to="/compte" className="flex items-center gap-2.5 rounded-[8px] px-3 py-2 text-[14px] font-semibold text-white/75 hover:bg-white/10 hover:text-white">Compte</Link>
         <div className="my-2 border-t border-white/10" />
         {TABS.map((t) => {
           const active = path === t.to;
@@ -140,10 +139,10 @@ export function VendorShell({ children }: { children: ReactNode }) {
           <div className="quai">
             {[
               { to: "/pro/vitrine", label: "Boutique", icon: Store },
+              { to: "/pro/plats", label: "Plats", icon: UtensilsCrossed },
               { to: "/pro", label: "Stats", icon: LayoutDashboard },
-              { to: "/compte", label: "Compte", icon: UserRound },
             ].map((t) => {
-              const active = path === t.to || (t.to === "/pro/vitrine" && path === "/pro/plats");
+              const active = path === t.to;
               const Icon = t.icon;
               return (
                 <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined}>

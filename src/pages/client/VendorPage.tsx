@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Camera, Clock, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon, X } from "../../components/icons";
+import { ArrowLeft, Clock, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
@@ -8,10 +8,8 @@ import { directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
 import { distanceLabel, fcfa, relativeDay } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
-import { Button, EmptyState, Field, SectionTitle, Sheet, StarInput, Stars, Tag, TextArea, TextInput, useToast } from "../../components/ui";
+import { Button, EmptyState, Field, SectionTitle, Sheet, StarInput, Stars, Tag, useToast } from "../../components/ui";
 import { FavButton, Img, StatusDot, VendorAvatar, Verified } from "../../components/shared";
-import { fileToDataUrl } from "../../lib/image";
-import { QUARTIERS } from "../../lib/geo";
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function VendorPage({ id }: { id: string }) {
@@ -162,23 +160,6 @@ export default function VendorPage({ id }: { id: string }) {
                   <StarInput value={0} onChange={() => (account ? setReviewOpen(true) : navigate(`/connexion?next=${encodeURIComponent(`/vendeur/${vendor.id}`)}`))} />
                 </div>
               )}
-              {reviews.length === 0 ? (
-                <p className="rounded-xl bg-sand/60 p-4 text-sm text-muted">Aucun avis pour l'instant. Soyez le premier à partager votre expérience.</p>
-              ) : (
-                <ul className="space-y-5">
-                  {reviews.map((r) => (
-                    <li key={r.id} className="border-b border-line pb-5 last:border-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-semibold">{r.author}{r.quartier && <span className="font-normal text-muted"> · {r.quartier}</span>}</p>
-                        <span className="text-xs text-muted">{relativeDay(r.createdAt)}</span>
-                      </div>
-                      <div className="mt-0.5 flex items-center gap-2"><Stars value={r.rating} />{r.isDemo && <Tag className="!text-[11px]">Note démo</Tag>}</div>
-                      {r.comment && <p className="mt-1.5 text-[14px] leading-relaxed text-ink/90">{r.comment}</p>}
-                      {r.photo && <img src={r.photo} alt="Photo jointe à la note" loading="lazy" className="mt-2 h-28 w-40 rounded-xl object-cover" />}
-                    </li>
-                  ))}
-                </ul>
-              )}
             </section>
           </div>
 
@@ -245,51 +226,24 @@ function ReviewSheet({ open, onClose, vendorId, vendorName }: { open: boolean; o
   const { addReview } = useStore();
   const toast = useToast();
   const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [quartier, setQuartier] = useState("");
-  const [photo, setPhoto] = useState<string | undefined>();
   const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
 
-  const pick = async (f?: File) => {
-    if (!f) return;
-    setBusy(true);
-    try { setPhoto(await fileToDataUrl(f, 640, 0.7)); } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
-  };
   const submit = () => {
-    const r = addReview({ vendorId, rating, comment, quartier, photo });
+    if (!rating) return setError("Choisissez une note de 1 à 5 étoiles.");
+    const r = addReview({ vendorId, rating, comment: "", quartier: "" });
     if (!r.ok) return setError(r.error);
-    toast("Merci pour votre avis");
-    setRating(0); setComment(""); setQuartier(""); setPhoto(undefined); setError("");
+    toast("Merci pour votre note");
+    setRating(0); setError("");
     onClose();
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={`Votre avis sur ${vendorName}`}>
+    <Sheet open={open} onClose={onClose} title={`Noter ${vendorName}`}>
       <div className="space-y-4 p-5">
         <Field label="Votre note"><StarInput value={rating} onChange={setRating} /></Field>
-        <Field label="Votre commentaire" htmlFor="rv-c"><TextArea id="rv-c" value={comment} onChange={(e) => setComment(e.target.value)} maxLength={400} placeholder="Qu'avez-vous mangé ? C'était comment ?" /></Field>
-        <Field label="Votre quartier" hint="Optionnel — aide les autres clients à situer l'avis." htmlFor="rv-q">
-          <TextInput id="rv-q" list="quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Gounghin" />
-          <datalist id="quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
-        </Field>
-        <Field label="Photo (optionnel)">
-          {photo ? (
-            <div className="relative w-40">
-              <img src={photo} alt="Aperçu" className="h-28 w-40 rounded-xl object-cover" />
-              <button aria-label="Retirer la photo" onClick={() => setPhoto(undefined)} className="absolute -right-2 -top-2 flex size-7 items-center justify-center rounded-full bg-ink text-cream"><X size={14} /></button>
-            </div>
-          ) : (
-            <label className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-ink/30 text-sm font-semibold hover:bg-sand/50">
-              <Camera size={18} />{busy ? "Traitement…" : "Ajouter une photo"}
-              <input type="file" accept="image/*" className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
-            </label>
-          )}
-        </Field>
         {error && <p role="alert" className="text-sm font-medium text-brick">{error}</p>}
-        <Button full onClick={submit} disabled={busy}>Publier mon avis</Button>
+        <Button full onClick={submit}>Envoyer ma note</Button>
       </div>
     </Sheet>
   );
 }
-

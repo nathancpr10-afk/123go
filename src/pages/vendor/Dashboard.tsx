@@ -56,9 +56,6 @@ export default function Dashboard() {
             {v.forceClosed ? "Fermeture manuelle active" : status.label.split(" · ")[1] ?? status.label}
           </p>
         </div>
-        <Link to="/pro/vitrine" className="inline-flex min-h-11 shrink-0 items-center rounded-full border border-piment/45 bg-piment/10 px-5 text-[12px] font-bold text-ink hover:border-piment">
-          Gérer
-        </Link>
       </section>
 
       {sub.status !== "active" && (
@@ -81,6 +78,70 @@ export default function Dashboard() {
           <Button size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}>Ajouter</Button>
         </div>
       )}
+
+      <section className="grid gap-3 md:grid-cols-2">
+        <div className="rounded-[20px] border border-line bg-surface p-5">
+          <h2 className="font-display text-[16px] font-bold text-ink">Plats les plus vus</h2>
+          {(() => {
+            const counts = new Map<string, number>();
+            db.events.forEach((e) => {
+              if (e.vendorId === v.id && e.type === "dish_view" && e.dishId) {
+                counts.set(e.dishId, (counts.get(e.dishId) ?? 0) + 1);
+              }
+            });
+            const top = db.dishes
+              .filter((d) => d.vendorId === v.id)
+              .map((d) => ({ dish: d, views: counts.get(d.id) ?? 0 }))
+              .sort((a, b) => b.views - a.views)
+              .slice(0, 3);
+            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour suivre les plus consultés.</p>;
+            if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucune fiche de plat consultée pour l'instant sur cet appareil.</p>;
+            return (
+              <ul className="mt-4 space-y-3.5">
+                {top.map(({ dish, views }, idx) => {
+                  const topViews = Math.max(1, top[0].views);
+                  return (
+                    <li key={dish.id}>
+                      <div className="flex items-center justify-between gap-2 text-[13px]">
+                        <span className="flex min-w-0 items-center gap-2 text-ink/90">
+                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-piment/15 text-[11px] font-extrabold text-piment">{idx + 1}</span>
+                          <span className="truncate font-semibold">{dish.name}</span>
+                        </span>
+                        <span className="shrink-0 font-bold tabular text-muted">{num(views)} vue{views > 1 ? "s" : ""}</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2A231D]">
+                        <div className="h-full rounded-full bg-piment" style={{ width: `${(views / topViews) * 100}%` }} />
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            );
+          })()}
+        </div>
+
+        <div className="rounded-[20px] border border-line bg-surface p-5">
+          <h2 className="font-display text-[16px] font-bold text-ink">Heure de pointe</h2>
+          {(() => {
+            const buckets = new Map<number, number>();
+            db.events.forEach((e) => {
+              if (e.vendorId === v.id && e.ts) {
+                const h = new Date(e.ts).getHours();
+                buckets.set(h, (buckets.get(h) ?? 0) + 1);
+              }
+            });
+            const best = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0];
+            if (!best) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
+            const [hour, count] = best;
+            return (
+              <div className="mt-4">
+                <p className="font-display text-[28px] font-extrabold leading-none tabular text-ink">{String(hour).padStart(2, "0")}h – {String((hour + 1) % 24).padStart(2, "0")}h</p>
+                <p className="mt-1 text-[13px] text-muted">{num(count)} interaction{count > 1 ? "s" : ""} enregistrée{count > 1 ? "s" : ""} sur ce créneau.</p>
+              </div>
+            );
+          })()}
+        </div>
+      </section>
 
       {/* Performance */}
       <section className="overflow-hidden rounded-[20px] border border-line bg-surface">
@@ -151,69 +212,6 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section className="grid gap-3 md:grid-cols-2">
-        <div className="rounded-[20px] border border-line bg-surface p-5">
-          <h2 className="font-display text-[16px] font-bold text-ink">Plats les plus vus</h2>
-          {(() => {
-            const counts = new Map<string, number>();
-            db.events.forEach((e) => {
-              if (e.vendorId === v.id && e.type === "dish_view" && e.dishId) {
-                counts.set(e.dishId, (counts.get(e.dishId) ?? 0) + 1);
-              }
-            });
-            const top = db.dishes
-              .filter((d) => d.vendorId === v.id)
-              .map((d) => ({ dish: d, views: counts.get(d.id) ?? 0 }))
-              .sort((a, b) => b.views - a.views)
-              .slice(0, 3);
-            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour suivre les plus consultés.</p>;
-            if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucune fiche de plat consultée pour l'instant sur cet appareil.</p>;
-            return (
-              <ul className="mt-4 space-y-3.5">
-                {top.map(({ dish, views }, idx) => {
-                  const topViews = Math.max(1, top[0].views);
-                  return (
-                    <li key={dish.id}>
-                      <div className="flex items-center justify-between gap-2 text-[13px]">
-                        <span className="flex min-w-0 items-center gap-2 text-ink/90">
-                          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-piment/15 text-[11px] font-extrabold text-piment">{idx + 1}</span>
-                          <span className="truncate font-semibold">{dish.name}</span>
-                        </span>
-                        <span className="shrink-0 font-bold tabular text-muted">{num(views)} vue{views > 1 ? "s" : ""}</span>
-                      </div>
-                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2A231D]">
-                        <div className="h-full rounded-full bg-piment" style={{ width: `${(views / topViews) * 100}%` }} />
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            );
-          })()}
-        </div>
-
-        <div className="rounded-[20px] border border-line bg-surface p-5">
-          <h2 className="font-display text-[16px] font-bold text-ink">Heure de pointe</h2>
-          {(() => {
-            const buckets = new Map<number, number>();
-            db.events.forEach((e) => {
-              if (e.vendorId === v.id && e.ts) {
-                const h = new Date(e.ts).getHours();
-                buckets.set(h, (buckets.get(h) ?? 0) + 1);
-              }
-            });
-            const best = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0];
-            if (!best) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
-            const [hour, count] = best;
-            return (
-              <div className="mt-4">
-                <p className="font-display text-[28px] font-extrabold leading-none tabular text-ink">{String(hour).padStart(2, "0")}h – {String((hour + 1) % 24).padStart(2, "0")}h</p>
-                <p className="mt-1 text-[13px] text-muted">{num(count)} interaction{count > 1 ? "s" : ""} enregistrée{count > 1 ? "s" : ""} sur ce créneau.</p>
-              </div>
-            );
-          })()}
-        </div>
-      </section>
     </div>
   );
 }

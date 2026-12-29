@@ -146,3 +146,10 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - Formes dans `src/index.css` : `.goutte`, `.jeton`, `.bulle`, `.quai` (barre du bas flottante).
 - Rangement : fiche plat (retour à gauche, partage + cœur à droite), Compte sans doublons, pas de bouton Renouveler tant que `LAUNCH_FREE`.
 - Vérifié en navigateur simulé 390x844. Non vérifié : vrai téléphone, build Vite de production.
+
+## 29/12 (suite) — Espace vendeur et plats
+- Liste « Mes plats » en deux colonnes avec grandes photos ; bouton Modifier en pastille.
+- Stats : « Gérer » retiré ; plats les plus vus et heure de pointe en tête.
+- Fiche plat : bouton agrandir et visionneuse supprimés.
+- Avis écrits supprimés : seules les notes par étoiles restent.
+- Vendeur : onglet Compte retiré de la barre (Boutique, Plats, Stats). Mobile : raccourci « Espace vendeur » dans l'en-tête de l'espace client.
