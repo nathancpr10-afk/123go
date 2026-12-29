@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Download, LogOut, Store, UserRound, RotateCcw, ChevronRight, Smartphone, Wallet, LifeBuoy } from "../../components/icons";
 import { useStore } from "../../store/store";
-import { navigate } from "../../lib/router";
+import { navigate, useRoute } from "../../lib/router";
 import { Button, Logo, useToast } from "../../components/ui";
 import { formatPhone } from "../../lib/format";
 import { useInstall } from "../../lib/pwa";
@@ -27,6 +27,8 @@ export default function Account() {
   const { account, role, myVendor, signOut, resetDemo } = useStore();
   const install = useInstall();
   const toast = useToast();
+  // Ouvert depuis l'espace vendeur, le compte y reste (/pro/compte).
+  const inVendor = useRoute().path.startsWith("/pro");
 
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-10 pt-6 md:pt-10">
@@ -63,20 +65,13 @@ export default function Account() {
 
           {role === "vendor" && (
             <div className="mt-4 space-y-2.5">
-              <button
+              {!inVendor && <button
                 type="button"
                 onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); }}
-                className="flex min-h-14 w-full items-center gap-3 rounded-[14px] bg-piment p-3.5 text-left text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
+                className="hidden min-h-14 w-full items-center gap-3 rounded-full bg-piment p-3.5 text-left md:flex text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
               >
                 <Store size={20} aria-hidden /><span className="flex-1 font-bold">Passer en espace vendeur</span><ChevronRight size={18} aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate("/pro/abonnement"); }}
-                className="flex min-h-14 w-full items-center gap-3 rounded-[14px] border border-line bg-sand p-3.5 text-left text-ink transition-colors hover:border-piment/50 active:scale-[0.99]"
-              >
-                <Wallet size={20} className="shrink-0 text-piment" aria-hidden /><span className="flex-1 font-semibold">Abonnement vendeur (gratuit pendant le lancement)</span><ChevronRight size={18} className="shrink-0 text-muted" aria-hidden />
-              </button>
+              </button>}
             </div>
           )}
 
@@ -110,18 +105,27 @@ export default function Account() {
           />
         )}
 
+        {inVendor && (
+          <Row
+            icon={<Wallet size={20} aria-hidden />}
+            title="Abonnement"
+            text="Gratuit pendant le lancement."
+            onClick={() => navigate("/pro/abonnement")}
+          />
+        )}
+
         <Row
           icon={<LifeBuoy size={20} aria-hidden />}
           title="Aide et assistance"
           text="WhatsApp, e-mail, questions fréquentes et préférences d'e-mails."
-          onClick={() => navigate("/aide")}
+          onClick={() => navigate(inVendor ? "/pro/aide" : "/aide")}
         />
       </div>
 
       <footer className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
         <Logo size="sm" />
         <p className="mt-3 leading-relaxed">123go met en relation clients et vendeurs de cuisine locale au Burkina Faso. Click &amp; Collect : pas de livraison, pas de commande en ligne.</p>
-        <p className="mt-2 leading-relaxed">Version de démonstration : vendeurs, plats et avis sont fictifs.</p>
+        <p className="mt-2 leading-relaxed">Version de démonstration : vendeurs, plats et notes sont fictifs.</p>
         <button
           type="button"
           onClick={() => { if (confirm("Réinitialiser toutes les données de démonstration de cet appareil ?")) { resetDemo(); sessionStorage.clear(); toast("Données réinitialisées"); navigate("/"); } }}

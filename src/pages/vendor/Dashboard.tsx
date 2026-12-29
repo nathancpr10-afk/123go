@@ -4,9 +4,9 @@ import { useStore } from "../../store/store";
 import { monthlySeries, subscriptionStatus, type Metric } from "../../lib/selectors";
 import { Button } from "../../components/ui";
 import { Link, navigate, useRoute } from "../../lib/router";
-import { openStatus } from "../../lib/hours";
 import { num } from "../../lib/format";
 import clsx from "clsx";
+import { Img } from "../../components/ui";
 
 const PERF_TABS: { id: Metric; label: string }[] = [
   { id: "views", label: "Vues" },
@@ -21,7 +21,6 @@ export default function Dashboard() {
   const v = myVendor!;
   const series = useMemo(() => monthlySeries(db, v), [db, v]);
   const dishCount = db.dishes.filter((d) => d.vendorId === v.id).length;
-  const status = openStatus(v);
   const sub = subscriptionStatus(v.subscription);
   const cur = series[series.length - 1];
   const prev = series[series.length - 2];
@@ -42,40 +41,6 @@ export default function Dashboard() {
           <p className="font-display text-lg font-bold">Ta boutique est en ligne.</p>
           <p className="mt-0.5 text-[13px] text-muted">Ajoute ton premier plat maintenant.</p>
           <Button className="mt-3" size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}><Plus size={16} />Ajouter un plat</Button>
-        </div>
-      )}
-
-      {/* État de la boutique (le bouton d'action vit dans l'onglet Boutique) */}
-      <section className="flex items-center justify-between gap-3 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4">
-        <div className="min-w-0">
-          <p className="text-[12px] font-semibold text-muted">Ta boutique</p>
-          <p className={clsx("font-display text-2xl font-bold leading-tight", status.open ? "text-gombo" : "text-closed-ink")}>
-            {status.open ? "Ouverte" : "Fermée"}
-          </p>
-          <p className="text-[12px] text-muted">
-            {v.forceClosed ? "Fermeture manuelle active" : status.label.split(" · ")[1] ?? status.label}
-          </p>
-        </div>
-      </section>
-
-      {sub.status !== "active" && (
-        <Link to="/pro/abonnement" className={clsx("flex items-start gap-2.5 rounded-[24px] border p-3.5 text-[13px]", sub.status === "expired" ? "border-closed-ink bg-closed-bg text-ink" : "border-sahel bg-[#3A2A14] text-ink")}>
-          <TriangleAlert size={18} className="mt-0.5 shrink-0" />
-          <span className="flex-1">
-            <span className="block font-bold">{sub.status === "expired" ? "Abonnement expiré" : `Expire dans ${sub.daysLeft} jour${sub.daysLeft > 1 ? "s" : ""}`}</span>
-            <span className="underline underline-offset-2">Gérer mon abonnement</span>
-          </span>
-        </Link>
-      )}
-
-      {dishCount === 0 && !query.get("bienvenue") && (
-        <div className="flex items-center gap-3 rounded-[24px] border border-piment/30 bg-gombo-bg p-3.5">
-          <ChefHat size={22} className="shrink-0 text-piment" />
-          <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-ink">Ton menu est vide</p>
-            <p className="text-[12px] text-muted">Ajoute un plat pour apparaître dans la découverte.</p>
-          </div>
-          <Button size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}>Ajouter</Button>
         </div>
       )}
 
@@ -105,6 +70,7 @@ export default function Dashboard() {
                       <div className="flex items-center justify-between gap-2 text-[13px]">
                         <span className="flex min-w-0 items-center gap-2 text-ink/90">
                           <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-piment/15 text-[11px] font-extrabold text-piment">{idx + 1}</span>
+                          <Img src={dish.photo} alt="" className="size-14 shrink-0 rounded-[14px]" fallbackLabel="" />
                           <span className="truncate font-semibold">{dish.name}</span>
                         </span>
                         <span className="shrink-0 font-bold tabular text-muted">{num(views)} vue{views > 1 ? "s" : ""}</span>
@@ -142,6 +108,27 @@ export default function Dashboard() {
           })()}
         </div>
       </section>
+
+      {sub.status !== "active" && (
+        <Link to="/pro/abonnement" className={clsx("flex items-start gap-2.5 rounded-[24px] border p-3.5 text-[13px]", sub.status === "expired" ? "border-closed-ink bg-closed-bg text-ink" : "border-sahel bg-[#3A2A14] text-ink")}>
+          <TriangleAlert size={18} className="mt-0.5 shrink-0" />
+          <span className="flex-1">
+            <span className="block font-bold">{sub.status === "expired" ? "Abonnement expiré" : `Expire dans ${sub.daysLeft} jour${sub.daysLeft > 1 ? "s" : ""}`}</span>
+            <span className="underline underline-offset-2">Gérer mon abonnement</span>
+          </span>
+        </Link>
+      )}
+
+      {dishCount === 0 && !query.get("bienvenue") && (
+        <div className="flex items-center gap-3 rounded-[24px] border border-piment/30 bg-gombo-bg p-3.5">
+          <ChefHat size={22} className="shrink-0 text-piment" />
+          <div className="min-w-0 flex-1">
+            <p className="text-[14px] font-bold text-ink">Ton menu est vide</p>
+            <p className="text-[12px] text-muted">Ajoute un plat pour apparaître dans la découverte.</p>
+          </div>
+          <Button size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}>Ajouter</Button>
+        </div>
+      )}
 
       {/* Performance */}
       <section className="overflow-hidden rounded-[20px] border border-line bg-surface">

@@ -76,15 +76,7 @@ export default function Help() {
               <p className="truncate text-[12px] text-white/85">Message prérempli</p>
             </div>
           </a>
-        ) : (
-          <div className="flex items-center gap-3 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4 text-muted">
-            <MessageCircle size={22} className="shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold text-ink">WhatsApp support</p>
-              <p className="truncate text-[12px]">Non configuré</p>
-            </div>
-          </div>
-        )}
+        ) : null}
         {SUPPORT_EMAIL ? (
           <a
             href={mailHref}
@@ -96,15 +88,7 @@ export default function Help() {
               <p className="truncate text-[12px] text-muted">{SUPPORT_EMAIL}</p>
             </div>
           </a>
-        ) : (
-          <div className="flex items-center gap-3 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4 text-muted">
-            <Mail size={22} className="shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold text-ink">E-mail support</p>
-              <p className="truncate text-[12px]">Non configuré</p>
-            </div>
-          </div>
-        )}
+        ) : null}
       </section>
 
       <section className="mt-7">

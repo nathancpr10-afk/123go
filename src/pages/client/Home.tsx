@@ -54,7 +54,7 @@ const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
 
 export default function Home() {
   const catalog = useCatalog();
-  const { favorites, toggleFavDish, role, myVendor } = useStore();
+  const { favorites, toggleFavDish } = useStore();
   const geo = useGeo();
   const toast = useToast();
   // Recherche et filtres retrouvés quand on revient sur la liste (le temps de la visite).
@@ -308,18 +308,9 @@ export default function Home() {
         </section>
       </div>
 
-      {/* Mobile : boutons flottants Loupe + Filtre (+ Espace vendeur si vendeur) */}
+      {/* Mobile : boutons flottants Loupe + Filtre */}
       {/* Boutons flottants : toujours au-dessus du fil, même pendant le défilement. */}
       <div className="fixed right-3 top-3 z-40 flex items-center gap-2 md:hidden">
-        {role === "vendor" && (
-          <button
-            type="button"
-            onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); }}
-            className="flex h-11 items-center justify-center rounded-[12px] border border-white/20 bg-[#0A0806]/65 px-3.5 text-[12px] font-bold text-ink transition active:scale-[0.97]"
-          >
-            Espace vendeur
-          </button>
-        )}
         {/* Recherche et filtre réunis : une seule capsule à deux cases. */}
         <div className="flex items-center gap-0.5 rounded-full border border-white/20 bg-[#0A0806]/75 p-1 text-white">
           <button

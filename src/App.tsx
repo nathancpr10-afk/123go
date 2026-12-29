@@ -70,14 +70,14 @@ function VendorRoutes({ path }: { path: string }) {
   if (account.role !== "vendor") return <Forbidden />;
   if (!myVendor) return null;
 
-  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : <Dashboard />;
+  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : path === "/pro/compte" ? <Account /> : path === "/pro/aide" ? <Help /> : <Dashboard />;
   return <VendorShell>{page}</VendorShell>;
 }
 
 const PAGE_TITLES: Record<string, string> = {
   "/favoris": "Mes favoris", "/compte": "Mon compte", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
-  "/pro": "Mes statistiques", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
+  "/pro": "Mes statistiques", "/pro/compte": "Mon compte", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
 
 function Routes() {

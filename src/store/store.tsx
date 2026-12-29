@@ -269,7 +269,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addReview: Store["addReview"] = useCallback((i) => {
     const d = dbRef.current;
     const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
-    if (!acc) return { ok: false, error: "Connectez-vous pour donner votre avis." };
+    if (!acc) return { ok: false, error: "Connectez-vous pour donner une note." };
     const vendor = d.vendors.find((v) => v.id === i.vendorId);
     if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
     if (!Number.isInteger(i.rating) || i.rating < 1 || i.rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };

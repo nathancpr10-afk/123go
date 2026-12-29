@@ -153,3 +153,10 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - Fiche plat : bouton agrandir et visionneuse supprimés.
 - Avis écrits supprimés : seules les notes par étoiles restent.
 - Vendeur : onglet Compte retiré de la barre (Boutique, Plats, Stats). Mobile : raccourci « Espace vendeur » dans l'en-tête de l'espace client.
+
+## 29/12 (corrections après retour utilisateur)
+- Compte vendeur : /pro/compte et /pro/aide restent dans l'espace vendeur ; barre vendeur = Boutique, Stats, Compte.
+- Client vendeur sur mobile : un seul accès « Vendeur » dans la barre du bas (bouton flottant de l'accueil supprimé).
+- Stats : carte « Ta boutique » supprimée. Mes plats : mêmes cartes que la boutique publique.
+- Aide : les cartes support « Non configuré » sont masquées tant que VITE_SUPPORT_* est vide.
+- En attente de l'utilisateur : photos babenda, dégué, foutou, bissap, sauces feuilles (Tô, haricots, riz arachide réutilisent des photos d'autres plats).

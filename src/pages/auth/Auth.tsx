@@ -104,7 +104,7 @@ export function Signup() {
         <p className="mt-2 text-muted">Vous êtes là pour…</p>
         <div className="mt-6 space-y-3">
           {[
-            { r: "client" as const, icon: UtensilsCrossed, title: "Trouver à manger", text: "Découvrir des plats, enregistrer mes favoris, donner mon avis." },
+            { r: "client" as const, icon: UtensilsCrossed, title: "Trouver à manger", text: "Découvrir des plats, enregistrer mes favoris, noter les plats." },
             { r: "vendor" as const, icon: Store, title: "Vendre mes plats", text: "Présenter mon commerce, gérer mon menu et suivre ma visibilité." },
           ].map(({ r, icon: Icon, title, text }) => (
             <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4 text-left transition-colors hover:border-piment">

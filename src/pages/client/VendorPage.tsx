@@ -89,8 +89,8 @@ export default function VendorPage({ id }: { id: string }) {
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {rating.count > 0 ? (
-                <a href="#avis" onClick={(e) => { e.preventDefault(); document.getElementById("avis")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
-                  <Stars value={rating.avg} /> {rating.avg.toFixed(1).replace(".", ",")} <span className="font-normal text-muted">({rating.count} avis)</span>
+                <a href="#notes" onClick={(e) => { e.preventDefault(); document.getElementById("notes")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
+                  <Stars value={rating.avg} /> {rating.avg.toFixed(1).replace(".", ",")} <span className="font-normal text-muted">({rating.count} note{rating.count > 1 ? "s" : ""})</span>
                 </a>
               ) : <Tag tone="orange">Nouveau sur 123go</Tag>}
               <span className="inline-flex items-center gap-1 text-muted"><MapPin size={14} />{vendor.quartier}{km !== null && ` · ${distanceLabel(km)}`}</span>
@@ -147,8 +147,8 @@ export default function VendorPage({ id }: { id: string }) {
               )}
             </section>
 
-            {/* Avis */}
-            <section id="avis" className="mt-10 scroll-mt-4">
+            {/* Notes */}
+            <section id="notes" className="mt-10 scroll-mt-4">
               {/* Une seule action « Noter » par écran : le bloc ci-dessous la porte (évite le choix double, loi de Hick). */}
               <SectionTitle>Notes ({reviews.length})</SectionTitle>
               {!isOwner && (

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
+import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
@@ -92,7 +92,7 @@ export default function Dishes() {
       {dishes.length === 0 ? (
         <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoute ton premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
       ) : (
-        <ul className="mt-5 grid grid-cols-2 gap-3" aria-label="Liste de vos plats, glissez pour réordonner">
+        <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Liste de vos plats, glissez pour réordonner">
 
           {dishes.map((d) => {
             const isSig = d.id === sigId;
@@ -121,34 +121,28 @@ export default function Dishes() {
                   setOverId(null);
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`relative flex min-w-0 flex-col gap-2.5 rounded-[24px] border border-line bg-surface p-2.5 transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-inset ring-piment" : ""}`}
+                className={`relative min-w-0 rounded-[16px] transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-piment" : ""}`}
               >
-                <div className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-sand">
-                  <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
-                </div>
-                <div className="min-w-0 w-full">
-                  <div className="flex items-center gap-2">
-                    <p className="line-clamp-2 text-[15px] font-bold leading-snug text-ink">{d.name}</p>
+                <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="group block w-full text-left">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
+                    <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
+                    {isSig && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
                   </div>
-                  <p className="tabular mt-0.5 text-[15px] font-extrabold text-piment">{fcfa(d.price)}</p>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    {isSig && <Tag tone="orange">Signature</Tag>}
-                  </div>
-                </div>
-                <div className="flex w-full items-center gap-2 border-t border-line pt-2">
+                  <p className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug text-ink">{d.name}</p>
+                  <p className="tabular mt-0.5 text-[15px] font-bold text-piment">{fcfa(d.price)}</p>
+                </button>
+                <button
+                  type="button"
+                  aria-label={`Actions pour ${d.name}`}
+                  aria-expanded={menuId === d.id}
+                  onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
+                  className="goutte absolute right-2 top-2 flex size-11 items-center justify-center bg-[#0A0806]/80 text-white"
+                >
+                  <MoreVertical size={20} />
+                </button>
+                <div className="mt-1 flex min-h-11 items-center gap-2">
                   <Switch checked={d.available} onChange={() => { toggleDish(d.id); toast(d.available ? "Plat marqué épuisé" : "Plat disponible"); }} label={`Disponibilité : ${d.name}`} />
-                  <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="ml-auto flex size-12 items-center justify-center rounded-full bg-piment/15 text-piment active:scale-95">
-                    <Pencil size={18} aria-hidden />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={`Actions pour ${d.name}`}
-                    aria-expanded={menuId === d.id}
-                    onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
-                    className="goutte flex size-12 items-center justify-center bg-sand text-ink"
-                  >
-                    <MoreVertical size={20} />
-                  </button>
+                  <span className={`text-[13px] font-bold ${d.available ? "text-gombo" : "text-muted"}`}>{d.available ? "Disponible" : "Épuisé"}</span>
                 </div>
                 <div className="relative shrink-0">
                   {menuId === d.id && (
@@ -292,7 +286,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             <p className="text-[13px] font-semibold text-muted">{existing ? "Plat existant" : "Nouveau plat"}</p>
             <h2 className="font-display truncate text-[24px] font-extrabold leading-tight text-ink">{existing ? existing.name || "Modifier le plat" : "Ajouter à mon menu"}</h2>
           </div>
-          <button type="button" onClick={onClose} aria-label="Fermer" className="flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink hover:bg-sand">×</button>
+          <button type="button" onClick={onClose} aria-label="Fermer" className="goutte flex size-11 items-center justify-center bg-sand text-ink"><X size={18} /></button>
         </div>
         <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col" noValidate>
           {/* Règle 39 : 16 px entre deux champs de formulaire. */}

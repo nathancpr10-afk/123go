@@ -153,3 +153,5 @@
 /* Aucune page active (abonnement, aide) : le quai affiche tous les noms. */
 .quai:not(:has([aria-current="page"])) > a { flex-direction: column; gap: 2px; font-size: 11px; }
 .quai:not(:has([aria-current="page"])) > a > span { position: static; width: auto; height: auto; clip-path: none; }
+/* Raccourci vers l'espace vendeur, toujours à portée dans le quai client. */
+.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 68px; height: 48px; border-radius: 999px; border: 1px solid rgb(255 122 51 / 0.55); background: rgb(255 122 51 / 0.12); color: #ff7a33; font-size: 10px; font-weight: 800; line-height: 1.1; }
