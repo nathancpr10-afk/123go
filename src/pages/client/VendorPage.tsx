@@ -5,7 +5,7 @@ import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
 import { DAY_ORDER, DAYS_LONG, fmtTime, openStatus } from "../../lib/hours";
 import { directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
-import { distanceLabel, fcfa, relativeDay } from "../../lib/format";
+import { distanceLabel, fcfa } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, Field, SectionTitle, Sheet, StarInput, Stars, Tag, useToast } from "../../components/ui";

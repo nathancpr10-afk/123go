@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
+import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";

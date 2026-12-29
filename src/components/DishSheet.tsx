@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Flag, Heart, MapPin, Share2, MessageCircle, Navigation, Star, X } from "./icons";
+import { ArrowLeft, ArrowRight, Flag, Heart, MapPin, Share2, MessageCircle, Navigation, Star } from "./icons";
 import { useCatalog } from "../lib/catalog";
 import { useRoute, setQuery, navigate } from "../lib/router";
 import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
 import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
-import { Button, Img, Sheet, Tag, useToast } from "./ui";
-import { shareOrCopy, useBackClose, vibrate } from "../lib/ux";
+import { Button, Sheet, Tag, useToast } from "./ui";
+import { shareOrCopy, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar, Verified } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
 
