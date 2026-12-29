@@ -1,22 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { Copy, ExternalLink, MessageCircle, Pencil, Power, UtensilsCrossed } from "../../components/icons";
-import clsx from "clsx";
+import { ArrowLeft, ChevronRight, Copy, Eye, MessageCircle, Pencil, UtensilsCrossed } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
-import { Button, Tag, useToast } from "../../components/ui";
+import { Switch, Tag, useToast } from "../../components/ui";
 import { Link } from "../../lib/router";
-
-const ACTION_BASE =
-  "flex min-h-14 w-full items-center gap-3 rounded-full border px-3 text-left transition-colors active:scale-[0.99]";
-const ACTION_QUIET = `${ACTION_BASE} border-line bg-surface text-ink hover:border-piment/50`;
+import { useBackClose } from "../../lib/ux";
 
 export default function Storefront() {
   const { myVendor, updateVendor } = useStore();
   const toast = useToast();
   const v = myVendor!;
   const [editing, setEditing] = useState(false);
+  useBackClose(editing, () => setEditing(false));
+  useEffect(() => { window.scrollTo(0, 0); }, [editing]);
   const link = `${location.origin}${location.pathname}#/vendeur/${v.id}`;
   const status = openStatus(v);
 
@@ -29,105 +27,43 @@ export default function Storefront() {
     }
   };
 
-  const toggleOpen = () => {
-    if (status.open) {
-      updateVendor({ forceClosed: true, forceOpen: false });
-      toast("Boutique fermée manuellement");
-    } else {
-      updateVendor({ forceClosed: false, forceOpen: true });
-      toast("Boutique ouverte manuellement (prioritaire sur l'horaire auto)");
-    }
+  const scheduled = openStatus({ hours: v.hours, forceClosed: false, forceOpen: false }).open;
+  const manual = v.forceClosed || v.forceOpen;
+
+  // Si le choix du vendeur correspond à ses horaires, ils reprennent la main.
+  const toggleOpen = (open: boolean) => {
+    updateVendor({ forceClosed: !open && scheduled, forceOpen: open && !scheduled });
+    toast(open ? "Boutique ouverte" : "Boutique fermée");
   };
 
-  return (
-    <div className="anim-rise space-y-7">
-      <header className="flex items-center gap-4 rounded-[20px] border border-line bg-surface p-4">
-        <VendorAvatar vendor={{ name: v.name, avatar: v.avatar, color: "#173D32" }} size={64} />
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-display truncate text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
-            {v.verified && <Tag tone="orange">Vérifié</Tag>}
-          </div>
-          <p className="mt-1 flex items-center gap-1.5 text-[13px] font-semibold">
-            <span className={clsx("inline-block size-2 rounded-full", status.open ? "bg-gombo" : "bg-closed-ink")} aria-hidden />
-            <span className={status.open ? "text-gombo" : "text-closed-ink"}>{status.open ? "Ouverte" : "Fermée"}</span>
-            <span className="text-muted">· {status.label.split(" · ")[1] ?? (status.label.endsWith("manuellement") ? "manuellement" : status.label)}</span>
-          </p>
+  if (editing) {
+    return (
+      <div className="anim-rise space-y-4">
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => setEditing(false)} aria-label="Retour" className="goutte flex size-11 shrink-0 items-center justify-center bg-sand text-ink">
+            <ArrowLeft size={20} />
+          </button>
+          <h1 className="font-display text-2xl font-extrabold text-ink">Mon profil</h1>
         </div>
-      </header>
 
-      <section aria-labelledby="partage-titre" className="space-y-3">
-        <h2 id="partage-titre" className="font-display text-[16px] font-bold text-ink">Partager</h2>
-        <div className="grid grid-cols-3 gap-2.5">
-          <Link
-            to={`/vendeur/${v.id}`}
-            className="bulle flex flex-col items-center gap-1.5 text-center text-[12px] font-bold text-ink"
-          >
-            <i><ExternalLink size={24} aria-hidden /></i>
-            Voir la page
-          </Link>
-          <button
-            type="button"
-            onClick={copyLink}
-            className="bulle flex flex-col items-center gap-1.5 text-center text-[12px] font-bold text-ink"
-          >
-            <i><Copy size={24} aria-hidden /></i>
-            Copier le lien
+        {/* Liens à partager : tout en haut du profil. */}
+        <section aria-label="Liens de ma boutique" className="grid grid-cols-2 gap-2.5">
+          <button type="button" onClick={copyLink} className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-piment/45 bg-piment/10 px-3 text-[14px] font-bold text-ink active:scale-95">
+            <Copy size={20} className="text-piment" aria-hidden />Copier le lien
           </button>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ma boutique "${v.name}" sur 123go : ${link}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="bulle flex flex-col items-center gap-1.5 text-center text-[12px] font-bold text-ink"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-piment/45 bg-piment/10 px-3 text-[14px] font-bold text-ink active:scale-95"
           >
-            <i><MessageCircle size={24} aria-hidden /></i>
-            WhatsApp
+            <MessageCircle size={20} className="text-piment" aria-hidden />Envoyer sur WhatsApp
           </a>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="gestion-titre" className="space-y-2.5">
-        <h2 id="gestion-titre" className="font-display text-[16px] font-bold text-ink">Gérer</h2>
-
-        <button
-          type="button"
-          onClick={toggleOpen}
-          aria-pressed={status.open}
-          className={ACTION_QUIET}
-        >
-          <span className={`flex size-10 shrink-0 items-center justify-center rounded-[50%_50%_50%_18%] ${status.open ? "bg-gombo-bg text-gombo" : "bg-closed-bg text-closed-ink"}`}>
-            <Power size={18} aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-bold">{status.open ? "Fermer la boutique" : "Ouvrir la boutique"}</span>
-            <span className="block text-[12px] text-muted">{status.open ? "Actuellement ouverte" : "Actuellement fermée"}</span>
-          </span>
-        </button>
-
-        <Link
-          to="/pro/plats"
-          className="flex min-h-14 w-full items-center justify-center gap-2 jeton rounded-full bg-piment px-4 text-[15px] font-extrabold text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
-        >
-          <UtensilsCrossed size={18} aria-hidden />
-          Gérer mes plats
-        </Link>
-
-        <Button
-          variant="outline"
-          className="h-14 w-full justify-center"
-          onClick={() => setEditing((e) => !e)}
-          aria-expanded={editing}
-        >
-          <Pencil size={16} aria-hidden />
-          {editing ? "Masquer les informations" : "Modifier les informations"}
-        </Button>
-      </section>
-
-      {editing && (
-        <section aria-labelledby="infos-titre">
-          <h2 id="infos-titre" className="font-display mb-3 text-[16px] font-bold text-ink">Informations du commerce</h2>
           <CommerceForm
             key={v.id}
+            contactFirst
             initial={{
               name: v.name,
               category: v.category,
@@ -149,8 +85,50 @@ export default function Storefront() {
               return r;
             }}
           />
-        </section>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="anim-rise space-y-4">
+      {/* Geste quotidien, en premier : ouvrir ou fermer la boutique. */}
+      <section className="flex min-h-20 items-center gap-3 rounded-[28px_28px_28px_8px] border border-line bg-surface px-5 py-3">
+        <div className="min-w-0 flex-1">
+          <p className={`font-display text-[20px] font-extrabold leading-tight ${status.open ? "text-gombo" : "text-closed-ink"}`}>
+            {status.open ? "Boutique ouverte" : "Boutique fermée"}
+          </p>
+          <p className="text-[12px] text-muted">{manual ? "Réglée à la main" : status.label.split(" · ")[1] ?? status.label}</p>
+        </div>
+        <div className="origin-right scale-125">
+          <Switch checked={status.open} onChange={toggleOpen} label="Boutique ouverte" />
+        </div>
+      </section>
+
+      <header className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
+        <VendorAvatar vendor={{ name: v.name, avatar: v.avatar, color: "#173D32" }} size={60} />
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
+          {v.verified && <Tag tone="orange" className="mt-1">Vérifié</Tag>}
+        </div>
+        <button type="button" onClick={() => setEditing(true)} aria-label="Modifier le profil" className="goutte flex size-12 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90">
+          <Pencil size={21} aria-hidden />
+        </button>
+      </header>
+
+      <Link
+        to="/pro/plats"
+        className="jeton flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-piment px-4 text-[17px] font-extrabold text-white active:scale-[0.99]"
+      >
+        <UtensilsCrossed size={18} aria-hidden />
+        Mes plats
+      </Link>
+
+      {/* Consultation occasionnelle : discrète et à l'écart. */}
+      <Link to={`/vendeur/${v.id}`} className="!mt-12 flex min-h-12 items-center gap-3 px-2 text-[14px] font-semibold text-muted hover:text-ink">
+        <Eye size={20} aria-hidden />
+        <span className="flex-1">Aperçu de ma vitrine</span>
+        <ChevronRight size={18} aria-hidden />
+      </Link>
     </div>
   );
 }

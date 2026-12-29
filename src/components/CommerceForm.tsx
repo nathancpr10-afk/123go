@@ -14,11 +14,12 @@ const CARD = "rounded-[20px] border border-line bg-surface p-5";
 const SECTION_TITLE = "font-display text-[16px] font-bold text-ink";
 
 export function CommerceForm({
-  initial, submitLabel, onSubmit,
+  initial, submitLabel, onSubmit, contactFirst,
 }: {
   initial?: Partial<VendorProfileInput> & { preciseLocation?: boolean };
   submitLabel: string;
   onSubmit: (v: VendorProfileInput) => Result<unknown>;
+  contactFirst?: boolean;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? "riz");
@@ -58,9 +59,7 @@ export function CommerceForm({
     if (!r.ok) setFormError(r.error);
   };
 
-  return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
-      {/* Bloc 1 : identité du commerce */}
+  const identite = (
       <section aria-labelledby="f-identite" className={CARD}>
         <h3 id="f-identite" className={SECTION_TITLE}>Votre commerce</h3>
         <div className="mt-4 flex items-center gap-4">
@@ -92,8 +91,9 @@ export function CommerceForm({
           </Field>
         </div>
       </section>
+  );
 
-      {/* Bloc 2 : comment vous joindre et vous trouver */}
+  const contact = (
       <section aria-labelledby="f-contact" className={CARD}>
         <h3 id="f-contact" className={SECTION_TITLE}>Contact et adresse</h3>
         <div className="mt-4 space-y-4">
@@ -102,7 +102,7 @@ export function CommerceForm({
               <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
               <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
             </Field>
-            <Field label="Téléphone" error={errors.phone} hint="Affiché aux clients pour vous joindre." htmlFor="c-phone">
+            <Field label="Numéro WhatsApp" error={errors.phone} hint="Vos clients vous écrivent sur ce numéro." htmlFor="c-phone">
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted tabular">+226</span>
                 <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
@@ -131,6 +131,11 @@ export function CommerceForm({
           </div>
         </div>
       </section>
+  );
+
+  return (
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      {contactFirst ? <>{contact}{identite}</> : <>{identite}{contact}</>}
 
       {/* Bloc 3 : horaires */}
       <section aria-labelledby="f-horaires" className={CARD}>
