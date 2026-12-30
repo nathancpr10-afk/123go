@@ -22,17 +22,18 @@ export function subscriptionStatus(sub: Subscription, now = Date.now()): { statu
 /** Un vendeur n'est visible des clients que si son abonnement n'est pas expiré. */
 export const isPublic = (v: Vendor) => subscriptionStatus(v.subscription).status !== "expired";
 
-export type Metric = "views" | "visits" | "directions" | "favorites";
+export type Metric = "views" | "visits" | "directions" | "favorites" | "whatsapp";
 
 export const METRICS: { id: Metric; label: string; hint: string }[] = [
   { id: "views", label: "Vues des plats", hint: "Fois où la fiche d'un de vos plats a été ouverte" },
   { id: "visits", label: "Visites du profil", hint: "Ouvertures de votre vitrine" },
   { id: "directions", label: "Clics itinéraire", hint: "Clients ayant ouvert l'itinéraire vers vous" },
   { id: "favorites", label: "Ajouts aux favoris", hint: "Plats ou vitrine ajoutés en favoris" },
+  { id: "whatsapp", label: "Clics WhatsApp", hint: "Clients ayant ouvert WhatsApp vers vous" },
 ];
 
 const EVENT_METRIC: Record<EventType, Metric> = {
-  dish_view: "views", profile_visit: "visits", directions: "directions", favorite: "favorites",
+  dish_view: "views", profile_visit: "visits", directions: "directions", favorite: "favorites", whatsapp: "whatsapp",
 };
 
 export interface MonthPoint {
@@ -47,7 +48,7 @@ export function monthlySeries(db: DB, vendor: Vendor, months = 6, now = new Date
   for (let i = months - 1; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const key = `${d.getFullYear()}-${d.getMonth()}`;
-    const values: Record<Metric, number> = { views: 0, visits: 0, directions: 0, favorites: 0 };
+    const values: Record<Metric, number> = { views: 0, visits: 0, directions: 0, favorites: 0, whatsapp: 0 };
     if (vendor.isDemo && vendor.id === "v1") {
       const idx = months - 1 - i;
       (Object.keys(values) as Metric[]).forEach((m) => (values[m] = DEMO_MONTHLY[m][idx] ?? 0));

@@ -119,4 +119,5 @@ export const DEMO_MONTHLY = {
   visits: [96, 121, 140, 163, 190, 214],
   directions: [31, 40, 52, 61, 74, 83],
   favorites: [18, 24, 29, 35, 41, 52],
+  whatsapp: [22, 29, 34, 40, 47, 55],
 };

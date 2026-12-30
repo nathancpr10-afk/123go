@@ -51,7 +51,7 @@ create table favorites (
 create table events (   -- visibilité uniquement (pas des ventes)
   id bigint generated always as identity primary key,
   vendor_id uuid not null references vendors(id) on delete cascade,
-  type text not null check (type in ('dish_view','profile_visit','directions','favorite','qr_scan')),
+  type text not null check (type in ('dish_view','profile_visit','directions','favorite','whatsapp','qr_scan')),
   dish_id uuid, created_at timestamptz default now()
 );
 

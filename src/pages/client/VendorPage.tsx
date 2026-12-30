@@ -132,7 +132,7 @@ export default function VendorPage({ id }: { id: string }) {
           <div className="mt-4 flex items-center gap-3 md:mt-1 md:w-80">
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
-              target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+              target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(vendor.id, "whatsapp")}
               className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
             ><MessageCircle size={18} />WhatsApp</a>
             <a

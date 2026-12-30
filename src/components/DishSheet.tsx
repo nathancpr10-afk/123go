@@ -239,7 +239,7 @@ export function DishSheet() {
               <div className="sticky bottom-0 -mx-4 -mb-4 mt-2 flex items-center gap-3 bg-bg px-4 py-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
                   className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
                 ><MessageCircle size={18} />WhatsApp</a>
                 <a
@@ -286,7 +286,7 @@ export function DishSheet() {
               <div className="flex items-center gap-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
                   className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
                 ><MessageCircle size={18} />WhatsApp</a>
                 <a

@@ -12,6 +12,7 @@ const PERF_TABS: { id: Metric; label: string }[] = [
   { id: "views", label: "Vues" },
   { id: "visits", label: "Visites" },
   { id: "directions", label: "Itinéraires" },
+  { id: "whatsapp", label: "WhatsApp" },
 ];
 
 export default function Dashboard() {
@@ -27,7 +28,7 @@ export default function Dashboard() {
   const curVal = cur.values[metric];
   const prevVal = prev ? prev.values[metric] : 0;
   const max = Math.max(1, ...series.map((s) => s.values[metric]));
-  const totalAll = cur.values.views + cur.values.visits + cur.values.directions;
+  const totalAll = cur.values.views + cur.values.visits + cur.values.directions + cur.values.whatsapp;
 
   const pctLabel =
     prevVal > 0
@@ -38,8 +39,8 @@ export default function Dashboard() {
     <div className="anim-rise space-y-4">
       {query.get("bienvenue") && (
         <div className="rounded-[24px] border border-brand/40 bg-surface p-4 text-ink">
-          <p className="font-display text-lg font-bold">Ta boutique est en ligne.</p>
-          <p className="mt-0.5 text-[13px] text-muted">Ajoute ton premier plat maintenant.</p>
+          <p className="font-display text-lg font-bold">Votre boutique est en ligne.</p>
+          <p className="mt-0.5 text-[13px] text-muted">Ajoutez votre premier plat maintenant.</p>
           <Button className="mt-3" size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}><Plus size={16} />Ajouter un plat</Button>
         </div>
       )}
@@ -59,7 +60,7 @@ export default function Dashboard() {
               .map((d) => ({ dish: d, views: counts.get(d.id) ?? 0 }))
               .sort((a, b) => b.views - a.views)
               .slice(0, 3);
-            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour suivre les plus consultés.</p>;
+            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoutez des plats pour suivre les plus consultés.</p>;
             if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucune fiche de plat consultée pour l'instant sur cet appareil.</p>;
             return (
               <ul className="mt-4 space-y-3.5">
@@ -97,7 +98,8 @@ export default function Dashboard() {
               }
             });
             const best = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0];
-            if (!best) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
+            // Seuil minimal : un créneau fort ne se lit pas sur deux ou trois passages.
+            if (!best || best[1] < 10) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
             const [hour, count] = best;
             return (
               <div className="mt-4">
@@ -123,8 +125,8 @@ export default function Dashboard() {
         <div className="flex items-center gap-3 rounded-[24px] border border-brand/30 bg-gombo-bg p-3.5">
           <ChefHat size={22} className="shrink-0 text-brand-ink" />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-ink">Ton menu est vide</p>
-            <p className="text-[12px] text-muted">Ajoute un plat pour apparaître dans la découverte.</p>
+            <p className="text-[14px] font-bold text-ink">Votre menu est vide</p>
+            <p className="text-[12px] text-muted">Ajoutez un plat pour apparaître dans la découverte.</p>
           </div>
           <Button size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}>Ajouter</Button>
         </div>
@@ -155,6 +157,13 @@ export default function Dashboard() {
           </div>
         </div>
 
+        {v.isDemo && (
+          <p className="mx-5 mt-1 flex items-start gap-2 rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] font-medium text-warn-ink">
+            <TriangleAlert size={15} className="mt-px shrink-0" aria-hidden />
+            Chiffres de démonstration : ils illustrent l'écran et ne viennent pas de vraies visites.
+          </p>
+        )}
+
         <div className="px-5 pb-5 pt-3">
           <div className="flex flex-wrap items-end gap-3">
             <p className="text-[44px] font-bold leading-none tracking-[-0.03em] tabular text-ink">{num(curVal)}</p>
@@ -173,7 +182,7 @@ export default function Dashboard() {
           </div>
 
           {totalAll === 0 ? (
-            <p className="mt-3 text-[13px] text-muted">Pas encore d'activité enregistrée. Partage le lien de ta boutique pour démarrer.</p>
+            <p className="mt-3 text-[13px] text-muted">Pas encore d'activité enregistrée. Partagez le lien de votre boutique pour démarrer.</p>
           ) : (
             <div className="mt-6 flex h-44 items-end gap-2.5" role="img" aria-label={`Évolution mensuelle : ${metric}`}>
               {series.map((p) => {

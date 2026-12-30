@@ -78,7 +78,7 @@ export interface Account {
   vendorId?: string;
 }
 
-export type EventType = "dish_view" | "profile_visit" | "directions" | "favorite";
+export type EventType = "dish_view" | "profile_visit" | "directions" | "favorite" | "whatsapp";
 
 export interface AnalyticsEvent {
   vendorId: string;
