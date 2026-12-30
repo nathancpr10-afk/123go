@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { ArrowLeft, Map, Navigation, Store } from "../../components/icons";
+import { ArrowLeft, Navigation, Store } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate } from "../../lib/router";
@@ -15,14 +15,14 @@ import clsx from "clsx";
 
 /**
  * Carte de Ouagadougou : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
- * Carte OpenStreetMap chargée à la demande (économie de données), liste des boutiques synchronisée,
- * fiche de la boutique sélectionnée épinglée en bas.
+ * La carte se charge dès l'ouverture avec tous les vendeurs filtrés comme repères ; elle se déplace
+ * et se zoome librement pour voir les autres zones. Liste synchronisée (triée par distance quand la
+ * position est connue), fiche de la boutique sélectionnée épinglée en bas.
  */
 export default function MapPage() {
   const { db, track } = useStore();
   const geo = useGeo();
   const toast = useToast();
-  const [mapOn, setMapOn] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [openOnly, setOpenOnly] = useState(false);
   const [nearOnly, setNearOnly] = useState(false);
@@ -43,18 +43,27 @@ export default function MapPage() {
 
   const selected = filtered.find((v) => v.id === selectedId) ?? filtered[0] ?? null;
 
-  const bboxUrl = useMemo(() => {
+  // Vue d'ensemble : tous les vendeurs filtrés en repères, dans un cadre qui les contient tous
+  // (et le point de l'utilisateur quand la position est connue).
+  const overviewUrl = useMemo(() => {
     if (!filtered.length) return osmEmbedUrl(OUAGA_CENTER);
     const lats = filtered.map((v) => v.lat);
     const lngs = filtered.map((v) => v.lng);
+    if (geo.pos) { lats.push(geo.pos.lat); lngs.push(geo.pos.lng); }
     const pad = (min: number, max: number) => {
       const p = Math.max((max - min) * 0.25, 0.012);
       return [min - p, max + p] as const;
     };
     const [minLat, maxLat] = pad(Math.min(...lats), Math.max(...lats));
     const [minLng, maxLng] = pad(Math.min(...lngs), Math.max(...lngs));
-    return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng},${minLat},${maxLng},${maxLat}&layer=mapnik`;
-  }, [filtered]);
+    const markers = filtered.map((v) => `&marker=${v.lat},${v.lng}`).join("");
+    return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng},${minLat},${maxLng},${maxLat}&layer=mapnik${markers}`;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filtered, geo.pos]);
+
+  // Après un toucher sur la liste, la carte se recentre sur cette boutique-là.
+  const chosenVendor = selectedId ? filtered.find((v) => v.id === selectedId) ?? null : null;
+  const mapSrc = chosenVendor ? osmEmbedUrl(chosenVendor) : overviewUrl;
 
   const minPrice = (vendorId: string) => {
     const prices = db.dishes.filter((d) => d.vendorId === vendorId && d.available && !d.archived).map((d) => d.price);
@@ -70,7 +79,7 @@ export default function MapPage() {
     }
   };
 
-  const reset = () => { setOpenOnly(false); setNearOnly(false); setCat("all"); };
+  const reset = () => { setOpenOnly(false); setNearOnly(false); setCat("all"); setSelectedId(null); };
   const selKm = selected && geo.pos ? haversineKm(geo.pos, selected) : null;
 
   return (
@@ -86,7 +95,7 @@ export default function MapPage() {
         </button>
         <div className="min-w-0">
           <h1 className="font-display truncate text-[22px] font-extrabold leading-tight">Carte de Ouagadougou</h1>
-          <p className="text-[13px] text-muted">{filtered.length} boutique{filtered.length > 1 ? "s" : ""} sur la carte</p>
+          <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} à Ouagadougou</p>
         </div>
       </header>
 
@@ -100,17 +109,10 @@ export default function MapPage() {
         ))}
       </div>
 
-      <div className="relative mt-3 h-[44dvh] min-h-[300px] overflow-hidden rounded-[16px] border border-line bg-sand">
-        {mapOn ? (
-          <iframe title="Carte des boutiques à Ouagadougou" src={selected ? osmEmbedUrl(selected) : bboxUrl} loading="lazy" className="size-full border-0" />
-        ) : (
-          <button type="button" onClick={() => setMapOn(true)} className="flex size-full flex-col items-center justify-center gap-1.5 px-4 text-center text-sm font-semibold transition-colors hover:bg-sand">
-            <Map size={26} className="text-brand-ink" aria-hidden />
-            Afficher la carte
-            <span className="text-xs font-normal text-muted">Chargée à la demande pour économiser vos données</span>
-          </button>
-        )}
+      <div id="carte-osm" className="relative mt-3 h-[52dvh] min-h-[340px] scroll-mt-4 overflow-hidden rounded-[16px] border border-line bg-sand">
+        <iframe title="Carte des vendeurs à Ouagadougou" src={mapSrc} loading="lazy" className="size-full border-0" />
       </div>
+      <p className="mt-2 text-[12px] text-muted">Déplacez la carte librement pour voir les autres zones de la ville ; la liste ci-dessous suit vos filtres.</p>
 
       {selected && (
         <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 mt-3 md:bottom-4">
@@ -157,7 +159,7 @@ export default function MapPage() {
                   <button
                     type="button"
                     aria-pressed={isSel}
-                    onClick={() => setSelectedId(v.id)}
+                    onClick={() => { setSelectedId(v.id); document.getElementById("carte-osm")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                     className={clsx(
                       "flex min-h-[68px] w-full items-center gap-3 rounded-[14px] border bg-surface p-3 text-left transition-colors active:scale-[0.99]",
                       isSel ? "border-brand" : "border-line hover:border-brand/50"
