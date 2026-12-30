@@ -187,3 +187,11 @@ Reste à faire / en attente :
 - Badges « Signature » / « Nouveau sur 123go » conservés : ce sont des demandes/utilisations postérieures à l'audit, tranchées dans le code publié.
 - Supabase non connecté, RLS `events` toujours permissive, photos de plats réelles en attente, dossier `uploads/` public : inchangés.
 - Rien n'est publié : attendre le « maj » explicite de l'utilisateur avant tout `git push`.
+
+## 30/12/2026 (suite) — demandes utilisateur après la passe audit
+
+- Quai mobile : l'onglet Recherche est retiré de la barre du bas (demande explicite, déroge à la navigation visée de l'audit). Barre du bas = Accueil · Favoris · Profil (+ raccourci Vendeur). La recherche reste accessible par la loupe de l'accueil ; en-tête bureau, tiroir et route `/recherche` conservent les quatre destinations.
+- Fiche plat : la carte qui emmenait à la page boutique est remplacée, dans la fiche même, par les informations du vendeur (avatar, nom, quartier/distance, note et avis, statut, présentation courte), suivies du menu complet du vendeur (ordre de sa boutique, épuisés marqués) ; un toucher change de plat dans la fiche. WhatsApp nommé / Itinéraire restent épinglés en bas.
+- Carte : l'intégration OpenStreetMap ne montrait qu'un repère ; elle est remplacée par des tuiles OSM interactives maison — un repère par vendeur filtré, glisser pour déplacer, zoom +/−, point bleu de l'utilisateur avec recentrage, toucher un repère ou une ligne de la liste = sélection + recentrage sur la boutique.
+- Espace vendeur : « Aperçu de ma vitrine » supprimé (bas de la vitrine et en-tête bureau) ; bouton « Envoyer sur WhatsApp » de l'édition du profil supprimé (seul « Copier le lien » subsiste). « Vue client » conservé.
+- Vérifié par captures (`captures-123go/`, navigateur sans tête 390×844, scripts `shoot.mjs`/`shoot2.mjs`/`mapshot.mjs`) : quai à trois onglets, fiche avec infos + menu, carte à repères multiples, vitrine et édition nettoyées. Non poussé : attendre le « maj ».
