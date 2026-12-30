@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { ArrowLeft, Copy, Pencil, UtensilsCrossed } from "../../components/icons";
+import { ArrowLeft, ChevronRight, Copy, UtensilsCrossed } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
@@ -84,7 +84,18 @@ export default function Storefront() {
 
   return (
     <div className="anim-rise space-y-4">
-      {/* Geste quotidien, en premier : ouvrir ou fermer la boutique. */}
+      {/* Ma boutique, en premier et entièrement cliquable : tout l'encadré ouvre l'édition (plus de crayon). */}
+      <button type="button" onClick={() => setEditing(true)} aria-label="Ma boutique : modifier le profil" className="flex min-h-20 w-full items-center gap-3 rounded-[20px] border border-line bg-surface p-4 text-left transition-transform duration-200 active:scale-[0.99]">
+        <VendorAvatar vendor={v} size={60} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold uppercase tracking-wide text-brand-ink">Ma boutique</span>
+          <span className="mt-0.5 block truncate font-display text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</span>
+          <span className="mt-0.5 block text-[12.5px] text-muted">{v.quartier} · touchez pour modifier</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
+      </button>
+
+      {/* Geste quotidien, juste en dessous : ouvrir ou fermer la boutique. */}
       <section className="flex min-h-20 items-center gap-3 rounded-[28px_28px_28px_8px] border border-line bg-surface px-5 py-3">
         <div className="min-w-0 flex-1">
           <p className={`font-display text-[20px] font-extrabold leading-tight ${status.open ? "text-gombo" : "text-closed-ink"}`}>
@@ -96,16 +107,6 @@ export default function Storefront() {
           <Switch checked={status.open} onChange={toggleOpen} label="Boutique ouverte" />
         </div>
       </section>
-
-      <header className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
-        <VendorAvatar vendor={v} size={60} />
-        <div className="min-w-0 flex-1">
-          <h1 className="font-display truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
-        </div>
-        <button type="button" onClick={() => setEditing(true)} aria-label="Modifier le profil" className="goutte flex size-12 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90">
-          <Pencil size={21} aria-hidden />
-        </button>
-      </header>
 
       <Link
         to="/pro/plats"
