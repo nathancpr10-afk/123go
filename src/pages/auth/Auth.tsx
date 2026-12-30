@@ -147,14 +147,15 @@ export function CommerceSetup() {
   if (myVendor) return null;
   return (
     <Shell>
-      <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · étape 2 sur 2</p>
+      <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · votre boutique</p>
       <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
-      <p className="mb-6 mt-2 text-muted">Ces informations composent votre boutique. Vous pourrez les modifier à tout moment.</p>
+      <p className="mb-6 mt-2 text-muted">Quelques étapes rapides : le nom, WhatsApp, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
       <CommerceForm
-        submitLabel="Accéder à mon espace vendeur"
+        stepped
+        submitLabel="Créer ma boutique"
         onSubmit={(v) => {
           const r = createVendor(v);
-          if (r.ok) { toast("Votre boutique est créée"); navigate("/pro?bienvenue=1", { replace: true }); }
+          if (r.ok) { toast("Votre boutique est créée"); navigate("/pro/plats?ajouter=1", { replace: true }); }
           return r;
         }}
       />

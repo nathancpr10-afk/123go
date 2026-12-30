@@ -14,12 +14,14 @@ const CARD = "rounded-[20px] border border-line bg-surface p-5";
 const SECTION_TITLE = "font-display text-[16px] font-bold text-ink";
 
 export function CommerceForm({
-  initial, submitLabel, onSubmit, contactFirst,
+  initial, submitLabel, onSubmit, contactFirst, stepped,
 }: {
   initial?: Partial<VendorProfileInput> & { preciseLocation?: boolean };
   submitLabel: string;
   onSubmit: (v: VendorProfileInput) => Result<unknown>;
   contactFirst?: boolean;
+  /** Création de boutique : nom + WhatsApp, lieu, puis le reste (photo, présentation, horaires). */
+  stepped?: boolean;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? "riz");
@@ -33,6 +35,7 @@ export function CommerceForm({
   const [gpsState, setGpsState] = useState<"idle" | "loading" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
+  const [step, setStep] = useState(0);
 
   const toggleDay = (d: number) =>
     setHours((h) => ({ ...h, days: h.days.includes(d) ? h.days.filter((x) => x !== d) : [...h.days, d] }));
@@ -42,12 +45,14 @@ export function CommerceForm({
     try { setGps(await getPosition(10000)); setGpsState("idle"); } catch { setGpsState("error"); }
   };
 
+  const phoneDigits = () => phone.replace(/\D/g, "").replace(/^226/, "");
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const er: Record<string, string> = {};
     if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
     if (!quartier.trim()) er.quartier = "Indiquez votre quartier.";
-    const digits = phone.replace(/\D/g, "").replace(/^226/, "");
+    const digits = phoneDigits();
     if (digits.length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
     if (hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
     setErrors(er);
@@ -59,10 +64,22 @@ export function CommerceForm({
     if (!r.ok) setFormError(r.error);
   };
 
-  const identite = (
-      <section aria-labelledby="f-identite" className={CARD}>
-        <h3 id="f-identite" className={SECTION_TITLE}>Votre commerce</h3>
-        <div className="mt-4 flex items-center gap-4">
+  /** Validation de l'étape courante du parcours de création, avant d'avancer. */
+  const stepValid = (s: number): boolean => {
+    const er: Record<string, string> = {};
+    if (s === 0) {
+      if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
+      if (phoneDigits().length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
+    }
+    if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier.";
+    if (s === 2 && hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
+    setErrors(er);
+    return Object.keys(er).length === 0;
+  };
+  const nextStep = () => { if (stepValid(step)) setStep((s) => Math.min(2, s + 1)); };
+
+  const avatarBlock = (
+        <div className="flex items-center gap-4">
           <VendorAvatar vendor={{ name: name || "?", avatar, color: "#173D32" }} size={72} />
           <div className="min-w-0 flex-1">
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-sand px-3.5 text-[13px] font-bold text-ink hover:border-brand">
@@ -76,44 +93,49 @@ export function CommerceForm({
             )}
           </div>
         </div>
+  );
 
-        <div className="mt-5 space-y-4">
+  const nameField = (
           <Field label="Nom du commerce" error={errors.name} htmlFor="c-name"><TextInput id="c-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Chez Mariam" autoComplete="organization" /></Field>
+  );
 
+  const categoryField = (
           <Field label="Spécialité principale" htmlFor="c-cat">
             <Select id="c-cat" value={category} onChange={(e) => setCategory(e.target.value as CategoryId)}>
               {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
             </Select>
           </Field>
+  );
 
+  const descField = (
           <Field label="Présentation" hint={`${description.length}/280 · quelques phrases pour donner envie`} htmlFor="c-desc">
             <TextArea id="c-desc" value={description} maxLength={280} onChange={(e) => setDescription(e.target.value)} placeholder="Vos spécialités, votre histoire, ce qui rend vos plats uniques…" />
           </Field>
-        </div>
-      </section>
   );
 
-  const contact = (
-      <section aria-labelledby="f-contact" className={CARD}>
-        <h3 id="f-contact" className={SECTION_TITLE}>Contact et adresse</h3>
-        <div className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
+  const quartierField = (
             <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
               <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
               <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
             </Field>
+  );
+
+  const phoneField = (
             <Field label="Numéro WhatsApp" error={errors.phone} hint="Vos clients vous écrivent sur ce numéro." htmlFor="c-phone">
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted tabular">+226</span>
                 <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
               </div>
             </Field>
-          </div>
+  );
 
+  const landmarkField = (
           <Field label="Repère pour vous trouver" hint="Ex. « À côté de la pharmacie, derrière le marché »" htmlFor="c-land">
             <TextInput id="c-land" value={landmark} onChange={(e) => setLandmark(e.target.value)} />
           </Field>
+  );
 
+  const gpsBlock = (
           <div className="rounded-[16px] border border-line bg-sand/50 p-4">
             <p className="text-[14px] font-bold text-ink">Position sur la carte</p>
             <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">Pour que l'itinéraire mène au bon endroit, enregistrez votre position depuis votre point de vente.</p>
@@ -129,15 +151,38 @@ export function CommerceForm({
             {!gps && <p className="mt-2.5 text-[12.5px] text-muted">Sans position précise, le centre du quartier est utilisé.</p>}
             {gpsState === "error" && <p role="alert" className="mt-2.5 text-[12.5px] font-medium text-closed-ink">Position indisponible. Autorisez la localisation dans votre navigateur.</p>}
           </div>
+  );
+
+  const identite = (
+      <section aria-labelledby="f-identite" className={CARD}>
+        <h3 id="f-identite" className={SECTION_TITLE}>Votre commerce</h3>
+        {avatarBlock}
+
+        <div className="mt-5 space-y-4">
+          {nameField}
+          {categoryField}
+          {descField}
         </div>
       </section>
   );
 
-  return (
-    <form onSubmit={submit} className="space-y-5" noValidate>
-      {contactFirst ? <>{contact}{identite}</> : <>{identite}{contact}</>}
+  const contact = (
+      <section aria-labelledby="f-contact" className={CARD}>
+        <h3 id="f-contact" className={SECTION_TITLE}>Contact et adresse</h3>
+        <div className="mt-4 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            {quartierField}
+            {phoneField}
+          </div>
 
-      {/* Bloc 3 : horaires */}
+          {landmarkField}
+
+          {gpsBlock}
+        </div>
+      </section>
+  );
+
+  const horairesBlock = (
       <section aria-labelledby="f-horaires" className={CARD}>
         <h3 id="f-horaires" className={SECTION_TITLE}>Horaires d'ouverture</h3>
         <fieldset className="mt-4">
@@ -160,6 +205,75 @@ export function CommerceForm({
           </div>
         </fieldset>
       </section>
+  );
+
+  if (stepped) {
+    return (
+      <form onSubmit={submit} className="space-y-5" noValidate>
+        <div>
+          <p className="text-[13px] font-semibold text-brand-ink">Étape {step + 1} sur 3</p>
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+            <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${((step + 1) / 3) * 100}%` }} />
+          </div>
+        </div>
+
+        {step === 0 && (
+          <section aria-labelledby="f-etape1" className={CARD}>
+            <h3 id="f-etape1" className={SECTION_TITLE}>Votre commerce et WhatsApp</h3>
+            <p className="mt-1 text-[13px] text-muted">Le nom que vos clients verront et le numéro où ils vous écriront.</p>
+            <div className="mt-4 space-y-4">
+              {nameField}
+              {categoryField}
+              {phoneField}
+            </div>
+          </section>
+        )}
+
+        {step === 1 && (
+          <section aria-labelledby="f-etape2" className={CARD}>
+            <h3 id="f-etape2" className={SECTION_TITLE}>Où vous trouver</h3>
+            <p className="mt-1 text-[13px] text-muted">Votre quartier et un repère simple pour vous retrouver.</p>
+            <div className="mt-4 space-y-4">
+              {quartierField}
+              {landmarkField}
+              {gpsBlock}
+            </div>
+          </section>
+        )}
+
+        {step === 2 && (
+          <>
+            <section aria-labelledby="f-etape3" className={CARD}>
+              <h3 id="f-etape3" className={SECTION_TITLE}>Le reste, quand vous voulez</h3>
+              <p className="mt-1 text-[13px] text-muted">Photo, présentation et horaires se modifient à tout moment. Des horaires sont déjà proposés.</p>
+              <div className="mt-4">{avatarBlock}</div>
+              <div className="mt-5 space-y-4">{descField}</div>
+            </section>
+            {horairesBlock}
+          </>
+        )}
+
+        {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
+        <div className="flex items-center gap-2.5">
+          {step > 0 && (
+            <Button type="button" variant="ghost" onClick={() => setStep((s) => s - 1)}>Retour</Button>
+          )}
+          {step < 2 ? (
+            <Button type="button" className="flex-1" onClick={nextStep}>Suivant</Button>
+          ) : (
+            <Button type="submit" className="h-12 flex-1 text-[15px]">{submitLabel}</Button>
+          )}
+        </div>
+      </form>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="space-y-5" noValidate>
+      {contactFirst ? <>{contact}{identite}</> : <>{identite}{contact}</>}
+
+      {/* Bloc 3 : horaires */}
+      {horairesBlock}
 
       {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
       <Button type="submit" full className="h-14 rounded-[16px] text-[15px]">{submitLabel}</Button>
