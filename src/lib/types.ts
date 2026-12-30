@@ -21,6 +21,8 @@ export interface Vendor {
   ownerId: string;
   name: string;
   description: string;
+  /** Annonce temporaire affichée aux clients (fermeture, rupture, nouveauté). */
+  announcement?: string;
   category: CategoryId;
   quartier: string;
   city: string;

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Clock, Flag, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
+import { ArrowLeft, Clock, Flag, Map, MapPin, Megaphone, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
@@ -141,6 +141,13 @@ export default function VendorPage({ id }: { id: string }) {
             ><Navigation size={18} />Itinéraire</a>
           </div>
         </div>
+
+        {vendor.announcement && (
+          <p className="mt-4 flex items-start gap-2 rounded-[14px] border border-brand/30 bg-brand-soft px-3.5 py-2.5 text-[14px] font-medium text-ink">
+            <Megaphone size={16} className="mt-0.5 shrink-0 text-brand-ink" aria-hidden />
+            {vendor.announcement}
+          </p>
+        )}
 
         <div className="mt-8 grid gap-10 md:grid-cols-5 md:gap-12">
           <div className="md:col-span-3">

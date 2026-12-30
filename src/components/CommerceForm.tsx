@@ -26,6 +26,7 @@ export function CommerceForm({
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState<CategoryId>(initial?.category ?? "riz");
   const [description, setDescription] = useState(initial?.description ?? "");
+  const [announcement, setAnnouncement] = useState(initial?.announcement ?? "");
   const [quartier, setQuartier] = useState(initial?.quartier ?? "");
   const [landmark, setLandmark] = useState(initial?.landmark ?? "");
   const [phone, setPhone] = useState(initial?.phone ?? "");
@@ -58,7 +59,7 @@ export function CommerceForm({
     setErrors(er);
     if (Object.keys(er).length) return;
     const r = onSubmit({
-      name, category, description, quartier, landmark, phone: digits, hours, avatar,
+      name, category, description, announcement: announcement.trim(), quartier, landmark, phone: digits, hours, avatar,
       ...(gps ? { lat: gps.lat, lng: gps.lng, preciseLocation: true } : { preciseLocation: false }),
     });
     if (!r.ok) setFormError(r.error);
@@ -113,6 +114,12 @@ export function CommerceForm({
           </Field>
   );
 
+  const announceField = (
+          <Field label="Annonce aux clients (optionnel)" hint="Ex. « Fermé dimanche pour les fêtes » ou « Plus de poisson aujourd'hui ». Laissez vide pour retirer." htmlFor="c-ann">
+            <TextInput id="c-ann" value={announcement} onChange={(e) => setAnnouncement(e.target.value)} maxLength={120} placeholder="Annonce temporaire visible par vos clients" />
+          </Field>
+  );
+
   const quartierField = (
             <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
               <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
@@ -162,6 +169,7 @@ export function CommerceForm({
           {nameField}
           {categoryField}
           {descField}
+          {announceField}
         </div>
       </section>
   );
@@ -247,7 +255,7 @@ export function CommerceForm({
               <h3 id="f-etape3" className={SECTION_TITLE}>Le reste, quand vous voulez</h3>
               <p className="mt-1 text-[13px] text-muted">Photo, présentation et horaires se modifient à tout moment. Des horaires sont déjà proposés.</p>
               <div className="mt-4">{avatarBlock}</div>
-              <div className="mt-5 space-y-4">{descField}</div>
+              <div className="mt-5 space-y-4">{descField}{announceField}</div>
             </section>
             {horairesBlock}
           </>

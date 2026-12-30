@@ -68,6 +68,7 @@ export default function Storefront() {
               name: v.name,
               category: v.category,
               description: v.description,
+              announcement: v.announcement,
               quartier: v.quartier,
               landmark: v.landmark,
               phone: v.phone,

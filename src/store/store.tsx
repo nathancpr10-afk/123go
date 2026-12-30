@@ -47,7 +47,7 @@ function load(): { db: DB; state: LoadState } {
 
 export interface VendorProfileInput {
   name: string; category: CategoryId; description: string; quartier: string; landmark: string; phone: string;
-  hours: Hours; lat?: number; lng?: number; preciseLocation?: boolean; avatar?: string;
+  hours: Hours; lat?: number; lng?: number; preciseLocation?: boolean; avatar?: string; announcement?: string;
 }
 export interface DishInput { name: string; description: string; price: number; category: CategoryId; photo?: string; photos?: string[]; available: boolean }
 export interface ReviewInput { vendorId: string; rating: number; comment: string; quartier: string; photo?: string }
@@ -164,7 +164,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (localPhone(i.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     const base = QUARTIERS[i.quartier] ?? QUARTIERS["Centre-ville"];
     const v: Vendor = {
-      id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), category: i.category,
+      id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), announcement: i.announcement?.trim() || undefined, category: i.category,
       quartier: i.quartier.trim(), city: "Ouagadougou", landmark: i.landmark.trim(),
       lat: i.lat ?? base.lat, lng: i.lng ?? base.lng, preciseLocation: !!i.preciseLocation,
       phone: localPhone(i.phone), hours: i.hours, forceClosed: false, verified: false,
