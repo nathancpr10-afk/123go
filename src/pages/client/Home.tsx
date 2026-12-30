@@ -7,14 +7,14 @@ import { fcfa, norm, num } from "../../lib/format";
 import { CATEGORIES, categoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
 import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components/ui";
-import { OUAGA_CENTER, haversineKm } from "../../lib/geo";
+import { OUAGA_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { Heart } from "../../components/icons";
 import clsx from "clsx";
 import { useBackClose, vibrate } from "../../lib/ux";
 
-type FilterId = "near" | "open" | "cheap";
+type FilterId = "near" | "open" | "cheap" | "available";
 
 function editDistance(a: string, b: string): number {
   const m = a.length, n = b.length;
@@ -103,6 +103,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
   { id: "open", label: "Ouvert", icon: Clock },
+  { id: "available", label: "Disponible", icon: Check },
   { id: "near", label: "Près de moi", icon: LocateFixed },
   { id: "cheap", label: "Moins de 1 000 F", icon: TagIcon },
 ];
@@ -160,6 +161,20 @@ export default function Home() {
   // Critères compris dans la phrase tapée, retirés un par un depuis les puces de la liste
   // (clé : la phrase exacte qui les a produits).
   const [dismissed, setDismissed] = useState<{ price?: string; near?: string; open?: string }>({});
+  // Quartier choisi (en-tête sur ordinateur, panneau de filtres sur téléphone) : il filtre vraiment.
+  const [quartier, setQuartier] = useState(() => {
+    try { return localStorage.getItem("123go:quartier") ?? ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    const onQ = (e: Event) => setQuartier((e as CustomEvent<string>).detail ?? "");
+    window.addEventListener("123go:quartier", onQ);
+    return () => window.removeEventListener("123go:quartier", onQ);
+  }, []);
+  const applyQuartier = (val: string) => {
+    setQuartier(val);
+    try { localStorage.setItem("123go:quartier", val); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("123go:quartier", { detail: val }));
+  };
   useEffect(() => {
     try { sessionStorage.setItem("123go:feed", JSON.stringify({ q, filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
   }, [q, filters, cat, maxPriceInput]);
@@ -174,7 +189,7 @@ export default function Home() {
   const parsedOpenActive = parsed.open && dismissed.open !== nq;
   const openActive = filters.includes("open") || parsedOpenActive;
   const activeFilterCount = filters.length + (cat !== "all" ? 1 : 0) + (effMax !== null ? 1 : 0)
-    + (parsedNearActive && !filters.includes("near") ? 1 : 0) + (parsedOpenActive && !filters.includes("open") ? 1 : 0);
+    + (parsedNearActive && !filters.includes("near") ? 1 : 0) + (parsedOpenActive && !filters.includes("open") ? 1 : 0) + (quartier ? 1 : 0);
   // « Près de moi » compris dans la phrase : la position est demandée une seule fois.
   useEffect(() => {
     if (nearActive && !geo.pos && geo.status === "idle") void geo.request();
@@ -197,8 +212,10 @@ export default function Home() {
     return catalog
       .filter(({ dish, vendor, open }) => {
         if (cat !== "all" && dish.category !== cat) return false;
+        if (quartier && vendor.quartier !== quartier) return false;
         if (!textMatches(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${categoryLabel(dish.category)}`), parsed.text)) return false;
         if (openActive && !(open && dish.available)) return false;
+        if (filters.includes("available") && !dish.available) return false;
         if (filters.includes("cheap") && dish.price >= 1000) return false;
         if (effMax !== null && dish.price > effMax) return false;
         if (nearActive && haversineKm(ref, vendor) > 5) return false;
@@ -210,9 +227,9 @@ export default function Home() {
         const sb = (b.dish.available ? 2 : 0) + (b.open ? 1 : 0);
         return sb - sa || b.rating.avg - a.rating.avg;
       });
-  }, [catalog, parsed, filters, cat, geo.pos, effMax, nearActive, openActive]);
+  }, [catalog, parsed, filters, cat, geo.pos, effMax, nearActive, openActive, quartier]);
 
-  const pristine = !q && filters.length === 0 && cat === "all" && effMax === null;
+  const pristine = !q && filters.length === 0 && cat === "all" && effMax === null && !quartier;
   const feedList = useMemo(() => {
     if (!pristine) return results;
     const seen = new Map<string, number>();
@@ -224,7 +241,7 @@ export default function Home() {
     });
   }, [results, pristine]);
 
-  const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); };
+  const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); applyQuartier(""); };
 
   // Filtres actifs affichés en puces : on voit ce qui réduit la liste et on retire d'un toucher.
   const chips = [
@@ -234,6 +251,7 @@ export default function Home() {
     ...(openActive ? [{ key: "open", label: "Ouvert", remove: () => { if (filters.includes("open")) setFilters((f) => f.filter((i) => i !== "open")); if (parsedOpenActive) setDismissed((d) => ({ ...d, open: nq })); } }] : []),
     ...FILTERS.filter((x) => x.id === "cheap" && filters.includes("cheap")).map((x) => ({ key: x.id, label: x.label, remove: () => setFilters((f) => f.filter((i) => i !== x.id)) })),
     ...(cat !== "all" ? [{ key: "cat", label: categoryLabel(cat), remove: () => setCat("all") }] : []),
+    ...(quartier ? [{ key: "quartier", label: quartier, remove: () => applyQuartier("") }] : []),
   ];
 
   // Suggestions pendant la saisie : plats et boutiques qui correspondent.
@@ -635,6 +653,27 @@ export default function Home() {
             {maxPriceInput !== "" && manualMax === null && (
               <p className="mt-2 text-[12.5px] text-muted">Indiquez un montant entre 100 et 100 000 F.</p>
             )}
+          </fieldset>
+
+          <fieldset className="mt-5">
+            <legend className="mb-2.5 text-[14px] font-bold text-ink">Quartier</legend>
+            <div className="flex max-h-[24vh] flex-wrap gap-2 overflow-y-auto pr-0.5">
+              {[{ value: "", label: "Tout Ouagadougou" }, ...Object.keys(QUARTIERS).map((qq) => ({ value: qq, label: qq }))].map((o) => {
+                const selected = quartier === o.value;
+                return (
+                  <button
+                    key={o.label}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => applyQuartier(o.value)}
+                    className={clsx("inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors", selected ? "border-brand bg-brand/15 text-ink" : "border-line bg-sand text-ink hover:border-brand/50")}
+                  >
+                    {o.label}
+                    {selected && <Check size={16} className="text-brand-ink" aria-hidden />}
+                  </button>
+                );
+              })}
+            </div>
           </fieldset>
 
           <fieldset className="mt-5">

@@ -49,10 +49,18 @@ export function ClientShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Le quartier choisi dans le panneau de filtres (téléphone) remonte jusqu'ici.
+  useEffect(() => {
+    const onQ = (e: Event) => { if (typeof (e as CustomEvent<string>).detail === "string") setQuartier((e as CustomEvent<string>).detail ?? ""); };
+    window.addEventListener("123go:quartier", onQ);
+    return () => window.removeEventListener("123go:quartier", onQ);
+  }, []);
+
   const onQuartier = (val: string) => {
     setQuartier(val);
     setSheetOpen(false);
     try { localStorage.setItem("123go:quartier", val); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("123go:quartier", { detail: val }));
   };
   // Accueil couvre aussi la fiche boutique ; /aide n'allume aucun onglet (le quai affiche alors tous les noms).
   const isActive = (to: string) => (to === "/" ? path === "/" || path.startsWith("/vendeur") : path === to);
