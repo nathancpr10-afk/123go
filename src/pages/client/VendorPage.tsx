@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Clock, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
+import { ArrowLeft, Clock, Flag, Map, MapPin, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
 import { DAY_ORDER, DAYS_LONG, fmtTime, openStatus } from "../../lib/hours";
 import { directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
-import { distanceLabel, fcfa, relativeDay } from "../../lib/format";
+import { dateFr, distanceLabel, fcfa, relativeDay } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
@@ -19,6 +19,8 @@ export default function VendorPage({ id }: { id: string }) {
   const [showMap, setShowMap] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState("");
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reported, setReported] = useState<string | null>(null);
   const { addReview } = useStore();
 
   const vendor = db.vendors.find((v) => v.id === id);
@@ -67,6 +69,7 @@ export default function VendorPage({ id }: { id: string }) {
   const status = openStatus(vendor);
   const km = pos ? haversineKm(pos, vendor) : null;
   const cover = dishes.find((d) => d.photo)?.photo;
+  const lastUpdate = [vendor.createdAt, ...dishes.map((d) => d.createdAt)].sort().at(-1)!;
   const favV = favorites.vendors.includes(vendor.id);
   const hiddenNotice = isOwner && subscriptionStatus(vendor.subscription).status === "expired";
 
@@ -76,6 +79,16 @@ export default function VendorPage({ id }: { id: string }) {
       if (navigator.share) await navigator.share({ title: vendor.name, url });
       else { await navigator.clipboard.writeText(url); toast("Lien copié"); }
     } catch { /* annulé */ }
+  };
+
+  const submitReport = (reason: string) => {
+    try {
+      const prev = JSON.parse(localStorage.getItem("123go:reports") ?? "[]");
+      prev.unshift({ vendorId: vendor.id, reason, at: new Date().toISOString() });
+      localStorage.setItem("123go:reports", JSON.stringify(prev.slice(0, 50)));
+    } catch { /* ignore */ }
+    setReported(reason);
+    setReportOpen(false);
   };
 
   return (
@@ -120,8 +133,8 @@ export default function VendorPage({ id }: { id: string }) {
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
-              className="goutte flex size-14 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90"
-            ><MessageCircle size={26} /></a>
+              className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
+            ><MessageCircle size={18} />WhatsApp</a>
             <a
               href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
               className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
@@ -241,12 +254,23 @@ export default function VendorPage({ id }: { id: string }) {
                   </button>
                 )}
               </div>
-              <a
-                href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand/15 px-4 text-[15px] font-bold text-ink hover:bg-brand/25"
-              ><Navigation size={17} />Ouvrir dans Google Maps</a>
             </section>
             <p className="mt-3 px-1 text-xs text-muted">Click &amp; Collect : le vendeur ne livre pas. Récupérez votre plat sur place.</p>
+            <p className="mt-1.5 px-1 text-xs text-muted">Dernière mise à jour : {dateFr(lastUpdate)}</p>
+            <div className="mt-1 px-1">
+              {reported ? (
+                <p className="text-xs text-gombo">Signalement enregistré : « {reported} ». Merci.</p>
+              ) : reportOpen ? (
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {["Boutique fermée", "Lieu introuvable", "Infos erronées"].map((r) => (
+                    <button key={r} type="button" onClick={() => submitReport(r)} className="min-h-11 rounded-full border border-line bg-sand px-3 text-xs font-semibold text-ink/90 hover:border-brand">{r}</button>
+                  ))}
+                  <button type="button" onClick={() => setReportOpen(false)} className="min-h-11 px-2 text-xs text-muted hover:text-ink">Annuler</button>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setReportOpen(true)} className="inline-flex min-h-11 items-center gap-1.5 text-xs font-medium text-muted hover:text-ink"><Flag size={12} />Signaler un souci</button>
+              )}
+            </div>
           </aside>
         </div>
       </div>
