@@ -3,7 +3,8 @@ import { Clock, Heart, MapPin } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useCatalog } from "../../lib/catalog";
 import { DishCard } from "../../components/DishCard";
-import { Button, Chip, EmptyState } from "../../components/ui";
+import { Button, EmptyState } from "../../components/ui";
+import clsx from "clsx";
 import { navigate } from "../../lib/router";
 import { isPublic } from "../../lib/selectors";
 import { StatusDot, VendorAvatar } from "../../components/shared";
@@ -29,9 +30,19 @@ export default function Favorites() {
   return (
     <div className="anim-rise mx-auto max-w-6xl px-4 pb-10 pt-6 md:pt-10">
       <h1 className="font-display text-4xl font-extrabold tracking-[-0.02em]">Mes favoris</h1>
-      <div className="mt-4 flex gap-2">
-        <Chip active={tab === "dishes"} onClick={() => setTab("dishes")}>Plats ({dishes.length})</Chip>
-        <Chip active={tab === "vendors"} onClick={() => setTab("vendors")}>Vendeurs ({vendors.length})</Chip>
+      <div role="tablist" aria-label="Type de favoris" className="mt-4 grid max-w-sm grid-cols-2 gap-1 rounded-full bg-sand p-1">
+        {([["dishes", `Plats (${dishes.length})`], ["vendors", `Vendeurs (${vendors.length})`]] as const).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={clsx("flex h-11 items-center justify-center rounded-full text-[14px] font-bold transition-colors", tab === id ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink")}
+          >
+            {label}
+          </button>
+        ))}
       </div>
 
       <div className="mt-6">
@@ -71,14 +82,10 @@ export default function Favorites() {
           )}
         </div>
         {recent.length === 0 ? (
-          <EmptyState icon={<Clock size={20} />} title="Aucun plat consulté récemment" text="Ouvre la fiche d'un plat pour le retrouver ici." />
+          <EmptyState icon={<Clock size={20} />} title="Aucun plat consulté récemment" text="Ouvrez la fiche d'un plat pour le retrouver ici." />
         ) : (
-          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-            {recent.map((i) => (
-              <div key={i.dish.id} className="w-[46%] shrink-0 snap-start md:w-[30%] lg:w-[23%]">
-                <DishCard item={i} />
-              </div>
-            ))}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
+            {recent.map((i) => <DishCard key={i.dish.id} item={i} />)}
           </div>
         )}
       </section>
