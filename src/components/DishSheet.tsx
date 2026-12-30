@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Flag, Heart, MapPin, Share2, MessageCircle, Navigation, Star } from "./icons";
 import { useCatalog } from "../lib/catalog";
-import { useRoute, setQuery, navigate } from "../lib/router";
+import { useRoute, setQuery } from "../lib/router";
 import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
 import { distanceLabel, fcfa } from "../lib/format";
@@ -10,6 +10,7 @@ import { Button, Img, Sheet, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
+import { sortDishesForVendor } from "../lib/vendorPrefs";
 
 /** Fiche plat : s'ouvre via ?plat=ID, donc le bouton retour du téléphone la ferme. */
 export function DishSheet() {
@@ -40,20 +41,45 @@ export function DishSheet() {
   const photoList = item
     ? (item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [])
     : [];
-  const others = item
-    ? catalog.filter((c) => c.vendor.id === item.vendor.id && c.dish.id !== item.dish.id && c.dish.available).slice(0, 6)
+  // Menu complet du vendeur, dans le même ordre que sa boutique (signature et ordre choisis par le vendeur).
+  const menuDishes = item
+    ? sortDishesForVendor(item.vendor.id, catalog.filter((c) => c.vendor.id === item.vendor.id && c.dish.id !== item.dish.id).map((c) => c.dish))
     : [];
-  const othersBlock = others.length > 0 && (
-    <section className="mt-4" aria-label="Autres plats de cette boutique">
-      <h3 className="font-display text-[15px] font-bold text-ink">Autres plats de {item?.vendor.name}</h3>
+  // Informations du vendeur dans la fiche (demande de l'utilisateur : pas de détour par la page boutique).
+  const vendorInfo = item && (
+    <section aria-label="Informations du vendeur" className="mt-4 rounded-[14px] border border-line bg-surface p-3">
+      <div className="flex items-center gap-3">
+        <VendorAvatar vendor={item.vendor} size={44} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display text-[15px] font-bold text-ink">{item.vendor.name}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
+            <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}</span>
+            {item.rating.count > 0 && (
+              <span className="inline-flex items-center gap-0.5 font-semibold text-ink/85">
+                <Star size={11} className="fill-star text-star" aria-hidden />{item.rating.avg.toFixed(1).replace(".", ",")} ({item.rating.count} avis)
+              </span>
+            )}
+          </span>
+        </span>
+        <StatusDot vendor={item.vendor} short />
+      </div>
+      {item.vendor.description && <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug text-muted">{item.vendor.description}</p>}
+    </section>
+  );
+  const othersBlock = menuDishes.length > 0 && (
+    <section className="mt-4" aria-label={`Menu de ${item?.vendor.name}`}>
+      <h3 className="font-display text-[15px] font-bold text-ink">Menu de {item?.vendor.name}</h3>
       <ul className="mt-2 divide-y divide-line/70">
-        {others.map((o) => (
-          <li key={o.dish.id}>
-            <button type="button" onClick={() => setQuery("plat", o.dish.id)} className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left">
-              <span className="size-11 shrink-0 overflow-hidden rounded-[8px] bg-sand"><Img src={o.dish.photo} alt="" fallbackLabel="" className="size-full" /></span>
+        {menuDishes.map((d) => (
+          <li key={d.id}>
+            <button type="button" onClick={() => setQuery("plat", d.id)} className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left">
+              <span className="size-11 shrink-0 overflow-hidden rounded-[8px] bg-sand"><Img src={d.photo} alt="" fallbackLabel="" className={`size-full ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} /></span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold text-ink">{o.dish.name}</span>
-                <span className="block text-[13px] font-bold text-price tabular">{fcfa(o.dish.price)}</span>
+                <span className="block truncate text-[14px] font-semibold text-ink">{d.name}</span>
+                <span className="mt-0.5 flex items-center gap-2">
+                  <span className="text-[13px] font-bold text-price tabular">{fcfa(d.price)}</span>
+                  {!d.available && <Tag tone="brick">Épuisé</Tag>}
+                </span>
               </span>
               <ArrowRight size={16} className="shrink-0 text-muted" aria-hidden />
             </button>
@@ -215,23 +241,8 @@ export function DishSheet() {
                 <p className="text-[13px] leading-snug text-muted">{item.dish.description}</p>
               )}
 
-              {/* Carte boutique */}
-              <button
-                onClick={() => { navigate(`/vendeur/${item.vendor.id}`); }}
-                className="mt-3 flex w-full items-center gap-3 rounded-[14px] border border-line bg-surface p-2.5 text-left transition-colors hover:border-brand/40"
-              >
-                <VendorAvatar vendor={item.vendor} size={40} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 truncate text-[13px] font-bold text-ink">
-                    {item.vendor.name}
-                  </span>
-                  <span className="flex items-center gap-1 text-[11px] text-muted">
-                    <MapPin size={11} />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}
-                  </span>
-                </span>
-                <ArrowRight size={16} className="shrink-0 text-muted" aria-hidden />
-                <span className="sr-only">Voir la boutique</span>
-              </button>
+              {/* Informations du vendeur, sur place dans la fiche (menu juste en dessous). */}
+              {vendorInfo}
 
               {report}
               {othersBlock}
@@ -263,20 +274,8 @@ export function DishSheet() {
                 <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-muted">{item.dish.description}</p>
               )}
 
-              <button
-                onClick={() => { navigate(`/vendeur/${item.vendor.id}`); }}
-                className="mt-4 flex w-full items-center gap-3 rounded-[14px] border border-line bg-surface p-3 text-left transition-colors hover:border-brand/50"
-              >
-                <VendorAvatar vendor={item.vendor} size={44} />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 truncate text-[14px] font-bold text-ink">{item.vendor.name}</span>
-                  <span className="flex items-center gap-1.5 text-[12px] text-muted">
-                    <MapPin size={12} />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}
-                    {item.rating.count > 0 && <span className="inline-flex items-center gap-0.5 font-semibold text-ink/85"><Star size={11} className="fill-star text-star" />{item.rating.avg.toFixed(1).replace(".", ",")}</span>}
-                  </span>
-                </span>
-                <ArrowRight size={16} className="shrink-0 text-muted" />
-              </button>
+              {/* Informations du vendeur, sur place dans la fiche (menu juste en dessous). */}
+              {vendorInfo}
 
               {report}
               {othersBlock}
