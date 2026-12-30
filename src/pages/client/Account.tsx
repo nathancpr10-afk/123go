@@ -5,6 +5,7 @@ import { navigate, useRoute } from "../../lib/router";
 import { Button, Logo, useToast } from "../../components/ui";
 import { formatPhone } from "../../lib/format";
 import { useInstall } from "../../lib/pwa";
+import { Appearance } from "../../components/Appearance";
 
 function Row({ icon, title, text, onClick, trailing }: { icon: ReactNode; title: string; text: string; onClick: () => void; trailing?: ReactNode }) {
   return (
@@ -13,7 +14,7 @@ function Row({ icon, title, text, onClick, trailing }: { icon: ReactNode; title:
       onClick={onClick}
       className="flex min-h-16 w-full items-center gap-3.5 rounded-[28px_28px_28px_8px] bg-surface p-4 text-left transition-colors hover:bg-sand active:scale-[0.99]"
     >
-      <span className="flex size-11 shrink-0 items-center justify-center rounded-[50%_50%_50%_18%] bg-piment/15 text-piment">{icon}</span>
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-[50%_50%_50%_18%] bg-brand/15 text-brand-ink">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block font-display text-[15px] font-bold text-ink">{title}</span>
         <span className="mt-0.5 block text-[13px] leading-snug text-muted">{text}</span>
@@ -38,7 +39,7 @@ export default function Account() {
 
       {!account ? (
         <section className="mt-6 overflow-hidden rounded-[20px] border border-line bg-surface p-5">
-          <span className="flex size-12 items-center justify-center rounded-[14px] bg-piment/15 text-piment">
+          <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand/15 text-brand-ink">
             <UserRound size={24} aria-hidden />
           </span>
           <h2 className="font-display mt-4 text-[22px] font-bold leading-tight text-ink">Rejoignez 123go.</h2>
@@ -51,7 +52,7 @@ export default function Account() {
       ) : (
         <section className="mt-6 rounded-[20px] border border-line bg-surface p-5">
           <div className="flex items-center gap-3.5">
-            <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-full bg-piment text-lg font-extrabold text-white" aria-hidden>
+            <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-extrabold text-white" aria-hidden>
               {account.name.trim().charAt(0).toUpperCase() || "?"}
             </span>
             <div className="min-w-0">
@@ -59,7 +60,7 @@ export default function Account() {
               <p className="tabular truncate text-[13px] text-muted">{account.identifier.includes("@") ? account.identifier : formatPhone(account.identifier)}</p>
             </div>
           </div>
-          <span className="mt-3 inline-flex items-center rounded-full border border-piment/40 bg-piment/10 px-3 py-1 text-[12px] font-bold text-piment">
+          <span className="mt-3 inline-flex items-center rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-[12px] font-bold text-brand-ink">
             {role === "vendor" ? "Compte vendeur" : "Compte client"}
           </span>
 
@@ -68,7 +69,7 @@ export default function Account() {
               {!inVendor && <button
                 type="button"
                 onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); }}
-                className="hidden min-h-14 w-full items-center gap-3 rounded-full bg-piment p-3.5 text-left md:flex text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
+                className="hidden min-h-14 w-full items-center gap-3 rounded-full bg-brand p-3.5 text-left md:flex text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
               >
                 <Store size={20} aria-hidden /><span className="flex-1 font-bold">Passer en espace vendeur</span><ChevronRight size={18} aria-hidden />
               </button>}
@@ -76,7 +77,7 @@ export default function Account() {
           )}
 
           <Button
-            className="mt-4 h-12 w-full !border-[#E5484D]/60 !text-[#E5484D] hover:bg-[#2A1214]"
+            className="mt-4 h-12 w-full !border-danger/60 !text-danger hover:bg-closed-bg"
             variant="outline"
             onClick={() => { signOut(); sessionStorage.removeItem("123go:clientMode"); toast("Vous êtes déconnecté"); navigate("/"); }}
           >
@@ -121,6 +122,8 @@ export default function Account() {
           onClick={() => navigate(inVendor ? "/pro/aide" : "/aide")}
         />
       </div>
+
+      <Appearance />
 
       <footer className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
         <Logo size="sm" />

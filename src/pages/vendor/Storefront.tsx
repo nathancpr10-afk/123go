@@ -48,16 +48,16 @@ export default function Storefront() {
 
         {/* Liens à partager : tout en haut du profil. */}
         <section aria-label="Liens de ma boutique" className="grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={copyLink} className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-piment/45 bg-piment/10 px-3 text-[14px] font-bold text-ink active:scale-95">
-            <Copy size={20} className="text-piment" aria-hidden />Copier le lien
+          <button type="button" onClick={copyLink} className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3 text-[14px] font-bold text-ink active:scale-95">
+            <Copy size={20} className="text-brand-ink" aria-hidden />Copier le lien
           </button>
           <a
             href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ma boutique "${v.name}" sur 123go : ${link}`)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-piment/45 bg-piment/10 px-3 text-[14px] font-bold text-ink active:scale-95"
+            className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3 text-[14px] font-bold text-ink active:scale-95"
           >
-            <MessageCircle size={20} className="text-piment" aria-hidden />Envoyer sur WhatsApp
+            <MessageCircle size={20} className="text-brand-ink" aria-hidden />Envoyer sur WhatsApp
           </a>
         </section>
 
@@ -110,14 +110,14 @@ export default function Storefront() {
           <h1 className="font-display truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
           {v.verified && <Tag tone="orange" className="mt-1">Vérifié</Tag>}
         </div>
-        <button type="button" onClick={() => setEditing(true)} aria-label="Modifier le profil" className="goutte flex size-12 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90">
+        <button type="button" onClick={() => setEditing(true)} aria-label="Modifier le profil" className="goutte flex size-12 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90">
           <Pencil size={21} aria-hidden />
         </button>
       </header>
 
       <Link
         to="/pro/plats"
-        className="jeton flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-piment px-4 text-[17px] font-extrabold text-white active:scale-[0.99]"
+        className="jeton flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-brand px-4 text-[17px] font-extrabold text-white active:scale-[0.99]"
       >
         <UtensilsCrossed size={18} aria-hidden />
         Mes plats

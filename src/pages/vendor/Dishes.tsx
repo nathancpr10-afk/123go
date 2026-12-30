@@ -87,7 +87,7 @@ export default function Dishes() {
         <Button onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
       </div>
 
-      {storageError && <p role="alert" className="mt-4 rounded-xl bg-brick/10 p-3 text-sm font-medium text-brick">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
+      {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
 
       {dishes.length === 0 ? (
         <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoute ton premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
@@ -121,7 +121,7 @@ export default function Dishes() {
                   setOverId(null);
                 }}
                 onDragEnd={() => { setDragId(null); setOverId(null); }}
-                className={`relative min-w-0 rounded-[16px] transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-piment" : ""}`}
+                className={`relative min-w-0 rounded-[16px] transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-brand" : ""}`}
               >
                 <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="group block w-full text-left">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
@@ -129,14 +129,14 @@ export default function Dishes() {
                     {isSig && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
                   </div>
                   <p className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug text-ink">{d.name}</p>
-                  <p className="tabular mt-0.5 text-[15px] font-bold text-piment">{fcfa(d.price)}</p>
+                  <p className="tabular mt-0.5 text-[15px] font-bold text-price">{fcfa(d.price)}</p>
                 </button>
                 <button
                   type="button"
                   aria-label={`Actions pour ${d.name}`}
                   aria-expanded={menuId === d.id}
                   onClick={() => setMenuId((cur) => (cur === d.id ? null : d.id))}
-                  className="goutte absolute right-2 top-2 flex size-11 items-center justify-center bg-[#0A0806]/80 text-white"
+                  className="goutte absolute right-2 top-2 flex size-11 items-center justify-center glass-photo text-white"
                 >
                   <MoreVertical size={20} />
                 </button>
@@ -166,7 +166,7 @@ export default function Dishes() {
                           onClick={() => { setMenuId(null); toggleSignature(d.id); }}
                           className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
                         >
-                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Star size={16} aria-hidden className={isSig ? "fill-sahel text-sahel" : ""} /></span>
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Star size={16} aria-hidden className={isSig ? "fill-star text-star" : ""} /></span>
                           {isSig ? "Retirer la référence" : "Mettre en référence"}
                         </button>
                         {dishes[0]?.id !== d.id && (
@@ -184,9 +184,9 @@ export default function Dishes() {
                           type="button"
                           role="menuitem"
                           onClick={() => { setMenuId(null); setDeleting(d); }}
-                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-[#E5484D] hover:bg-[#2A1214]"
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-danger hover:bg-closed-bg"
                         >
-                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-[#2A1214] text-[#E5484D]"><Trash2 size={16} aria-hidden /></span>
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-closed-bg text-danger"><Trash2 size={16} aria-hidden /></span>
                           Supprimer le plat
                         </button>
                       </div>
@@ -207,7 +207,7 @@ export default function Dishes() {
           <div className="mt-5 grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={() => setDeleting(null)}>Annuler</Button>
             {/* Règle 98 : action destructive en contour rouge, jamais pleine. */}
-            <Button variant="outline" className="!border-[#E5484D]/60 !text-[#E5484D] hover:bg-[#2A1214]" onClick={() => { if (deleting) remove(deleting); setDeleting(null); }}>Supprimer</Button>
+            <Button variant="outline" className="!border-danger/60 !text-danger hover:bg-closed-bg" onClick={() => { if (deleting) remove(deleting); setDeleting(null); }}>Supprimer</Button>
           </div>
         </div>
       </Sheet>
@@ -320,8 +320,8 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             </div>
           </div>
         ) : (
-          <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-piment/40 bg-piment/5 px-4 py-6 text-center transition-colors hover:bg-piment/10">
-            <span className="flex size-12 items-center justify-center rounded-[14px] bg-piment/15 text-piment">
+          <label className="flex min-h-36 cursor-pointer flex-col items-center justify-center gap-3 rounded-[20px] border-[1.5px] border-dashed border-brand/40 bg-brand/5 px-4 py-6 text-center transition-colors hover:bg-brand/10">
+            <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand/15 text-brand-ink">
               <ImagePlus size={24} aria-hidden />
             </span>
             <div className="min-w-0">
@@ -349,7 +349,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
                   type="button"
                   aria-pressed={selected}
                   onClick={() => setPrice(String(v))}
-                  className={`h-11 rounded-full border text-[13px] font-bold tabular transition-colors ${selected ? "border-piment bg-piment text-white" : "border-line bg-surface text-ink hover:border-piment/50"}`}
+                  className={`h-11 rounded-full border text-[13px] font-bold tabular transition-colors ${selected ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink hover:border-brand/50"}`}
                 >
                   {v.toLocaleString("fr-FR")}
                 </button>

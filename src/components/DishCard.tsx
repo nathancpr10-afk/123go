@@ -46,7 +46,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-sand">
           <Img src={dish.photo} alt={dish.name} className="size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.02]" />
-          <span className="absolute left-2.5 top-2.5 rounded-[10px] bg-[#0A0806]/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+          <span className="absolute left-2.5 top-2.5 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">
             {catText}
           </span>
           <FavButton active={fav} label={dish.name} onClick={() => toggleFavDish(dish.id)} className="absolute right-2.5 top-2.5 size-8" />
@@ -54,13 +54,13 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
         <div className="px-3 py-2.5">
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="font-display truncate text-[17px] font-bold leading-tight tracking-[-0.02em] text-ink">
-              <button className="text-left decoration-piment underline-offset-2 group-hover:underline" onClick={open}>
+              <button className="text-left decoration-brand underline-offset-2 group-hover:underline" onClick={open}>
                 {dish.name}
               </button>
             </h3>
           </div>
           {/* Règle 109 : prix en accent, sous le titre, jamais à droite. */}
-          <p className="mt-0.5 text-[16px] font-bold text-piment tabular">{fcfa(dish.price)}</p>
+          <p className="mt-0.5 text-[16px] font-bold text-price tabular">{fcfa(dish.price)}</p>
           <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-line pt-1.5 text-[11.5px]">
             <span className="inline-flex min-w-0 items-center gap-1 truncate font-semibold text-ink">
               <span className="truncate">{vendor.name}</span>
@@ -70,7 +70,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
             <span className="flex shrink-0 items-center gap-1.5">
               {rating.count > 0 && (
                 <span className="inline-flex items-center gap-0.5 font-semibold text-ink tabular">
-                  <Star size={11} className="fill-sahel text-sahel" />
+                  <Star size={11} className="fill-star text-star" />
                   {rating.avg.toFixed(1)}
                 </span>
               )}
@@ -95,7 +95,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
             className={clsx("size-full min-h-[112px] [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03]", dim && "[&_img]:grayscale-[0.7]")}
             fallbackLabel="Photo"
           />
-          <span className="absolute left-2 top-2 rounded-[10px] bg-[#0A0806]/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+          <span className="absolute left-2 top-2 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">
             {catText.split(" ")[0]}
           </span>
         </div>
@@ -107,7 +107,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
               </h3>
               <FavButton active={fav} label={dish.name} onClick={() => toggleFavDish(dish.id)} className="size-7 shrink-0" />
             </div>
-            <p className="mt-1 text-[16px] font-bold text-piment tabular">{fcfa(dish.price)}</p>
+            <p className="mt-1 text-[16px] font-bold text-price tabular">{fcfa(dish.price)}</p>
           </div>
           <div className="mt-2 flex items-center justify-between gap-2 border-t border-line pt-1.5 text-[11px]">
             <p className="truncate font-medium text-muted">
@@ -116,7 +116,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
             <span className="flex shrink-0 items-center gap-1">
               {rating.count > 0 && (
                 <span className="inline-flex items-center gap-0.5 font-semibold text-ink tabular">
-                  <Star size={10} className="fill-sahel text-sahel" />
+                  <Star size={10} className="fill-star text-star" />
                   {rating.avg.toFixed(1)}
                 </span>
               )}
@@ -140,7 +140,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
           className={clsx("size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03]", dim && "[&_img]:grayscale-[0.7]")}
           fallbackLabel="Photo"
         />
-        <span className="absolute left-2 top-2 rounded-[10px] bg-[#0A0806]/80 px-2 py-0.5 text-[11px] font-semibold text-white">
+        <span className="absolute left-2 top-2 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">
           {catText.split(" ")[0]}
         </span>
         <FavButton active={fav} label={dish.name} onClick={() => toggleFavDish(dish.id)} className="absolute right-2 top-2 size-8" />
@@ -150,7 +150,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
           <h3 className="truncate text-[13.5px] font-bold leading-tight text-ink">
             <button className="text-left" onClick={open}>{dish.name}</button>
           </h3>
-          <p className="shrink-0 text-[13.5px] font-bold text-piment tabular">{fcfa(dish.price)}</p>
+          <p className="shrink-0 text-[13.5px] font-bold text-price tabular">{fcfa(dish.price)}</p>
         </div>
         <div className="flex items-center justify-between gap-1.5 text-[11px]">
           <p className="truncate font-medium text-muted">
@@ -159,7 +159,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
           <span className="flex shrink-0 items-center gap-1">
             {rating.count > 0 && (
               <span className="inline-flex items-center gap-0.5 font-semibold text-ink tabular">
-                <Star size={10} className="fill-sahel text-sahel" />
+                <Star size={10} className="fill-star text-star" />
                 {rating.avg.toFixed(1)}
               </span>
             )}

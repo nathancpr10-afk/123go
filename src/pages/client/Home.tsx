@@ -43,7 +43,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   // norm() peut changer la longueur : on ne surligne que si les positions correspondent.
   if (at < 0 || norm(text).length !== text.length) return <>{text}</>;
   const end = at + norm(query).length;
-  return <>{text.slice(0, at)}<mark className="rounded-[3px] bg-piment/30 text-ink">{text.slice(at, end)}</mark>{text.slice(end)}</>;
+  return <>{text.slice(0, at)}<mark className="rounded-[3px] bg-brand/30 text-ink">{text.slice(at, end)}</mark>{text.slice(end)}</>;
 }
 
 const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
@@ -171,28 +171,28 @@ export default function Home() {
 
   return (
     <div className="anim-rise relative">
-      <div className="bg-sahel" aria-hidden="true" />
+      <div className="bg-orange" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
         <h1 className="sr-only">Plats près de chez vous à Ouagadougou</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
           <div className="relative flex-1">
-            <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8A867E]" />
+            <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Rechercher un plat ou un maquis"
               placeholder="Plat, maquis, quartier..."
-              className="h-12 w-full rounded-[14px] border border-white/[0.07] bg-surface pl-11 pr-10 text-[15px] text-ink shadow-[0_4px_20px_rgba(0,0,0,0.3)] placeholder:text-[#6C6861] focus:border-piment focus:outline-none"
+              className="h-12 w-full rounded-[14px] border border-white/[0.07] bg-surface pl-11 pr-10 text-[15px] text-ink shadow-[0_4px_20px_rgba(0,0,0,0.3)] placeholder:text-muted focus:border-brand focus:outline-none"
             />
             {q && (
               <button
                 type="button"
                 aria-label="Effacer"
                 onClick={() => setQ("")}
-                className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-white/10 hover:text-ink"
+                className="absolute right-2 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
               >
                 <X size={16} />
               </button>
@@ -207,7 +207,7 @@ export default function Home() {
             className={clsx(
               "relative inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] border px-3.5 text-[14px] font-semibold transition active:scale-[0.98]",
               activeFilterCount > 0
-                ? "border-piment bg-piment text-white"
+                ? "border-brand bg-brand text-white"
                 : "border-white/[0.08] bg-surface text-ink hover:border-white/20"
             )}
           >
@@ -282,9 +282,9 @@ export default function Home() {
                           vibrate();
                           toggleFavDish(item.dish.id);
                         }}
-                        className="goutte absolute bottom-3.5 right-3.5 flex size-12 items-center justify-center rounded-full border border-white/[0.18] bg-[#0F0E0C]/65 text-white transition active:scale-90"
+                        className="goutte absolute bottom-3.5 right-3.5 flex size-12 items-center justify-center rounded-full border border-white/[0.18] glass-photo text-white transition active:scale-90"
                       >
-                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-piment stroke-piment" : "stroke-white"} strokeWidth={2.2} />
+                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-mango stroke-mango" : "stroke-white"} strokeWidth={2.2} />
                       </button>
                     </div>
 
@@ -294,7 +294,7 @@ export default function Home() {
                         {/* Accès clavier : le clic remonte à la carte, qui ouvre la fiche. */}
                         <button type="button" className="block w-full truncate text-left">{item.dish.name}</button>
                       </h3>
-                      <p className="mt-0.5 text-[16px] font-bold text-piment tabular">
+                      <p className="mt-0.5 text-[16px] font-bold text-price tabular">
                         {num(item.dish.price)}
                         <span className="ml-1 text-[11px] font-semibold text-muted">FCFA</span>
                       </p>
@@ -312,7 +312,7 @@ export default function Home() {
       {/* Boutons flottants : toujours au-dessus du fil, même pendant le défilement. */}
       <div className="fixed right-3 top-3 z-40 flex items-center gap-2 md:hidden">
         {/* Recherche et filtre réunis : une seule capsule à deux cases. */}
-        <div className="flex items-center gap-0.5 rounded-full border border-white/20 bg-[#0A0806]/75 p-1 text-white">
+        <div className="flex items-center gap-0.5 rounded-full border border-white/20 glass-photo p-1 text-white">
           <button
             type="button"
             onClick={() => setSearchOpen(true)}
@@ -326,7 +326,7 @@ export default function Home() {
             type="button"
             onClick={() => setFilterOpen(true)}
             aria-label="Filtrer"
-            className={clsx("flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 transition active:scale-90", activeFilterCount > 0 && "bg-piment")}
+            className={clsx("flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 transition active:scale-90", activeFilterCount > 0 && "bg-brand")}
           >
             <SlidersHorizontal size={20} />
             {activeFilterCount > 0 && <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>}
@@ -336,7 +336,7 @@ export default function Home() {
 
       {/* Page de recherche plein écran avec historique (style screenshot) */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-[#0C0907]" role="dialog" aria-modal="true" aria-label="Recherche">
+        <div className="fixed inset-0 z-50 flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Recherche">
           <form
             onSubmit={(e) => { e.preventDefault(); saveSearch(q); }}
             className="flex items-center gap-2 border-b border-line px-3 py-2.5"
@@ -358,13 +358,13 @@ export default function Home() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Plat, maquis…"
-                className="h-11 w-full rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-piment"
+                className="h-11 w-full rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>
             <button
               type="submit"
               aria-label="Rechercher"
-              className="goutte flex size-11 shrink-0 items-center justify-center bg-piment text-white active:scale-90"
+              className="goutte flex size-11 shrink-0 items-center justify-center bg-brand text-white active:scale-90"
             >
               <ArrowRight size={20} />
             </button>
@@ -412,7 +412,7 @@ export default function Home() {
               /* Pas d'historique : on propose les rubriques pour démarrer une recherche. */
               <div className="pt-1">
                 {/* Rubriques collées en haut de la zone défilante, pour rester accessibles. */}
-                <div className="sticky top-0 z-10 -mx-4 bg-[#0C0907] px-4 pb-3 pt-1">
+                <div className="sticky top-0 z-10 -mx-4 bg-bg px-4 pb-3 pt-1">
                 <p className="mb-3 text-[13px] text-muted">Parcourir par type de plat</p>
                 <div className="flex flex-wrap gap-2">
                   {CATEGORIES.map((c) => (
@@ -420,7 +420,7 @@ export default function Home() {
                       key={c.id}
                       type="button"
                       onClick={() => saveSearch(c.short)}
-                      className="inline-flex h-11 items-center rounded-[12px] border border-line bg-surface px-3.5 text-[14px] font-semibold text-ink transition-colors hover:border-piment"
+                      className="inline-flex h-11 items-center rounded-[12px] border border-line bg-surface px-3.5 text-[14px] font-semibold text-ink transition-colors hover:border-brand"
                     >
                       {c.short}
                     </button>
@@ -473,14 +473,14 @@ export default function Home() {
                   onClick={() => toggle(id)}
                   className={clsx(
                     "inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors",
-                    checked ? "border-piment bg-piment/15 text-ink" : "border-line bg-sand text-ink hover:border-piment/50"
+                    checked ? "border-brand bg-brand/15 text-ink" : "border-line bg-sand text-ink hover:border-brand/50"
                   )}
                 >
                   <span className="flex items-center gap-3">
-                    {id === "near" && geo.status === "loading" ? <Loader2 size={16} className="animate-spin text-piment" /> : <Icon size={16} className={checked ? "text-piment" : "text-muted"} />}
+                    {id === "near" && geo.status === "loading" ? <Loader2 size={16} className="animate-spin text-brand-ink" /> : <Icon size={16} className={checked ? "text-brand-ink" : "text-muted"} />}
                     {label}
                   </span>
-                  {checked && <Check size={16} className="text-piment" aria-hidden />}
+                  {checked && <Check size={16} className="text-brand-ink" aria-hidden />}
                 </button>
               );
             })}
@@ -500,11 +500,11 @@ export default function Home() {
                     onClick={() => setCat(c.id)}
                     className={clsx(
                       "inline-flex h-11 items-center gap-2 rounded-full border px-4 text-[14px] font-semibold transition-colors",
-                      selected ? "border-piment bg-piment/15 text-ink" : "border-line bg-sand text-ink hover:border-piment/50"
+                      selected ? "border-brand bg-brand/15 text-ink" : "border-line bg-sand text-ink hover:border-brand/50"
                     )}
                   >
                     {c.short}
-                    {selected && <Check size={16} className="text-piment" aria-hidden />}
+                    {selected && <Check size={16} className="text-brand-ink" aria-hidden />}
                   </button>
                 );
               })}
@@ -522,7 +522,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setFilterOpen(false)}
-              className="inline-flex h-12 items-center justify-center rounded-full bg-piment px-4 text-[14px] font-bold text-white transition hover:bg-piment-deep active:scale-[0.98]"
+              className="inline-flex h-12 items-center justify-center rounded-full bg-brand px-4 text-[14px] font-bold text-white transition hover:bg-brand-deep active:scale-[0.98]"
             >
               Afficher les plats
             </button>

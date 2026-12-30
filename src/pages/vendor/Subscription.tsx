@@ -73,7 +73,7 @@ export default function Subscription() {
           </div>
           <div className="flex items-center justify-between py-2.5">
             <dt className="text-muted">{LAUNCH_FREE ? "Tarif" : "Tarif mensuel"}</dt>
-            <dd className="text-right font-bold text-piment tabular">{PRICE_DISPLAY}</dd>
+            <dd className="text-right font-bold text-price tabular">{PRICE_DISPLAY}</dd>
           </div>
           <div className="flex items-center justify-between py-2.5">
             <dt className="text-muted">Expiration</dt>
@@ -118,14 +118,14 @@ export default function Subscription() {
           <div className="space-y-3 rounded-[16px] border border-line bg-sand/60 p-4">
             <div className="flex items-center justify-between gap-3">
               <span className="text-[13px] text-muted">Montant</span>
-              <span className="font-display text-[20px] font-extrabold text-piment tabular">{PRICE_DISPLAY}</span>
+              <span className="font-display text-[20px] font-extrabold text-price tabular">{PRICE_DISPLAY}</span>
             </div>
             <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
               <span className="text-[13px] text-muted">Référence à indiquer</span>
               <button
                 type="button"
                 onClick={() => copy(ref, "Référence copiée")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-mono text-[13px] font-bold text-ink hover:border-piment"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-mono text-[13px] font-bold text-ink hover:border-brand"
               >
                 {ref} <Copy size={13} aria-hidden />
               </button>
@@ -136,7 +136,7 @@ export default function Subscription() {
                 <button
                   type="button"
                   onClick={() => copy(RECIPIENT.replace(/\s/g, ""), "Numéro copié")}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-bold text-ink tabular hover:border-piment"
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-bold text-ink tabular hover:border-brand"
                 >
                   {RECIPIENT} <Copy size={13} aria-hidden />
                 </button>
@@ -156,10 +156,10 @@ export default function Subscription() {
                     key={o}
                     className={clsx(
                       "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 text-[14px] font-bold transition-colors",
-                      selected ? "border-piment bg-piment/10 text-ink" : "border-line bg-surface text-ink hover:border-piment/50"
+                      selected ? "border-brand bg-brand/10 text-ink" : "border-line bg-surface text-ink hover:border-brand/50"
                     )}
                   >
-                    <input type="radio" name="op" checked={selected} onChange={() => setOp(o)} className="size-4 shrink-0 accent-[#FF7A33]" />
+                    <input type="radio" name="op" checked={selected} onChange={() => setOp(o)} className="size-4 shrink-0 accent-brand" />
                     {o}
                   </label>
                 );

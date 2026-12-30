@@ -1,62 +1,71 @@
 @import "tailwindcss";
 
+/*
+ * Mango Glass — jetons de couleur.
+ * Le clair est la valeur par défaut ; le sombre est dessiné à part (fonds verdis, trois profondeurs).
+ * Vert = marque et action ; mangue (rouge, orange, jaune) = accents ; jamais de couleur écrite dans un composant.
+ */
 @theme {
-  /* Thème unique — Braise & Safran (contrastes corrigés) */
-  --color-forest: #c23b06;
-  --color-forest-deep: #932601;
-  --color-ivory: #fff6ec;
-  --color-charcoal: #0c0907;
-  --color-sage: #f0b45c;
-  --color-muted-grey: #a99b8f;
-  --color-terracotta: #ff7a33;
+  --color-bg: #f6f7f2;
+  --color-surface: #ffffff;
+  --color-raised: #ffffff;
+  --color-sand: #eaeee4;
+  --color-line: #dce2d5;
+  --color-ink: #171a17;
+  --color-muted: #565e55;
 
-  /* Tokens sémantiques — Palette verrouillée Dark Mode */
-  --color-bg: #110E0C;
-  --color-surface: #1B1613;
-  --color-ink: #F7F2EA;
-  --color-muted: #A39A90;
-  --color-line: #332B25;
-  --color-piment: #E85D04;
-  --color-piment-deep: #C94A02;
-  --color-sahel: #f0b45c;
-  --color-gombo: #3FA774;
-  --color-gombo-bg: #12261D;
-  --color-closed-bg: #2A1214;
-  --color-closed-ink: #E5484D;
+  --color-brand: #315b35;
+  --color-brand-deep: #254729;
+  --color-brand-mid: #47733b;
+  --color-brand-ink: #315b35;
+  --color-brand-soft: #e1ecda;
 
-  /* Échelle d'espacement (base 4px) */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s6: 24px;
-  --s8: 32px;
-  --s12: 48px;
+  --color-mango: #c94f42;
+  --color-orange: #e98735;
+  --color-yellow: #e9c34a;
+  --color-price: #a8372c;
+  --color-star: #b07d0c;
 
-  /* Shape System v3 */
-  --shape-card: 18px;
-  --shape-card-inner: 14px;
-  --shape-btn-primary: 16px 16px 16px 4px;
-  --shape-btn-secondary: 12px;
-  --shape-icon: 14px 14px 14px 4px;
-  --shape-badge: 10px;
-  --shape-sheet: 24px 24px 0 0;
-  --shape-pill: 999px;
-  --color-charbon: #12100d;
+  --color-gombo: #256b39;
+  --color-gombo-bg: #dff0e2;
+  --color-closed-ink: #a8372c;
+  --color-closed-bg: #fae7e3;
+  --color-warn-ink: #7a4a00;
+  --color-warn-bg: #fcefc9;
+  --color-danger: #a8372c;
 
-  /* Alias de compatibilité */
-  --color-orange: #ff7a33;
-  --color-orange-deep: #c23b06;
-  --color-orange-soft: rgba(255, 122, 51, 0.14);
-  --color-cream: #0c0907;
-  --color-sand: #221b15;
-  --color-leaf: #48d49a;
-  --color-brick: #ff9989;
+  --radius-card: 18px;
 
-  /* Typographie unique cohérente */
   --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-logo: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --color-bg: #0f1511;
+  --color-surface: #172019;
+  --color-raised: #1f2a21;
+  --color-sand: #232e25;
+  --color-line: #324035;
+  --color-ink: #f1f4ec;
+  --color-muted: #abb6a8;
+
+  --color-brand: #47733b;
+  --color-brand-deep: #3a6131;
+  --color-brand-mid: #5a8a4c;
+  --color-brand-ink: #a8d693;
+  --color-brand-soft: #253a22;
+
+  --color-price: #f7a75e;
+  --color-star: #e9c34a;
+
+  --color-gombo: #83d79c;
+  --color-gombo-bg: #173221;
+  --color-closed-ink: #ff9d90;
+  --color-closed-bg: #38201d;
+  --color-warn-ink: #f3d479;
+  --color-warn-bg: #382f16;
+  --color-danger: #ff9d90;
 }
 
 @layer base {
@@ -64,8 +73,9 @@
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
     background: var(--color-bg);
-    color-scheme: dark;
+    color-scheme: light;
   }
+  html[data-theme="dark"] { color-scheme: dark; }
   body {
     background: var(--color-bg);
     color: var(--color-ink);
@@ -78,7 +88,7 @@
   }
   button, a, input, select, textarea { font: inherit; }
   button { cursor: pointer; }
-  :focus-visible { outline: 2px solid #ff7a33; outline-offset: 3px; border-radius: 6px; }
+  :focus-visible { outline: 2px solid var(--color-brand-ink); outline-offset: 3px; border-radius: 6px; }
   input, select, textarea { font-size: 16px; }
 }
 
@@ -89,21 +99,30 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .pb-safe { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
   .tabular { font-variant-numeric: tabular-nums; }
-  .glass-bar {
-    background: rgba(12, 9, 7, 0.94);
-  }
 }
 
-/* Fond décoratif — motif géométrique doré + halos braise */
-.bg-sahel {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='86' height='86' viewBox='0 0 86 86'%3E%3Cg fill='none' stroke='%23FFB26B' stroke-opacity='0.065' stroke-width='1'%3E%3Cpath d='M43 0L86 43L43 86L0 43Z'/%3E%3Cpath d='M43 13L73 43L43 73L13 43Z'/%3E%3Cpath d='M0 0L86 86M86 0L0 86'/%3E%3Ccircle cx='43' cy='43' r='2.2' fill='%23FFB26B' fill-opacity='0.12' stroke='none'/%3E%3C/g%3E%3C/svg%3E") center / 86px 86px repeat,
-    #0c0907;
+/* ---------- Verre : réservé aux couches flottantes ---------- */
+/* Barres et panneaux posés au-dessus du contenu. */
+.glass, .glass-bar {
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
+  backdrop-filter: blur(16px) saturate(1.4);
 }
+/* Commandes posées sur une photo : lisibles sur fond clair comme sombre. */
+.glass-photo {
+  color: #fff;
+  background: rgb(16 22 17 / 0.5);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* Repli : navigateur sans flou, ou appareil modeste / économie de données. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-bar { background: var(--color-surface); }
+  .glass-photo { background: rgb(16 22 17 / 0.82); }
+}
+:root[data-lite] .glass, :root[data-lite] .glass-bar { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-lite] .glass-photo { background: rgb(16 22 17 / 0.82); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -127,7 +146,7 @@
 @keyframes burst { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
 .anim-burst { animation: burst 0.7s ease-out both; }
 .skeleton {
-  background: linear-gradient(90deg, #191411 30%, #2c231c 50%, #191411 70%);
+  background: linear-gradient(90deg, var(--color-sand) 30%, var(--color-surface) 50%, var(--color-sand) 70%);
   background-size: 300% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -137,23 +156,23 @@
 }
 
 /* ---------- Silhouettes 123go ---------- */
-/* Goutte de braise : boutons ronds avec une pointe en bas à gauche. */
+/* Goutte de mangue : boutons ronds avec une pointe en bas à gauche. */
 .goutte { border-radius: 50% 50% 50% 18% !important; }
 /* Jeton : capsule dont l'icône est posée dans un disque. */
-.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 8px; border-radius: 999px; background: #fff; color: #c23b06; margin-left: -10px; }
-.jeton-doux > svg:first-child { background: rgb(255 122 51 / 0.18); color: #ff7a33; }
+.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c94f42; margin-left: -10px; }
+.jeton-doux > svg:first-child { background: var(--color-brand-soft); color: var(--color-brand-ink); --ic-accent: var(--color-mango); }
 /* Bulle : disque d'action avec son nom dessous. */
-.bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: rgb(255 122 51 / 0.14); color: #ff7a33; font-style: normal; transition: transform 0.15s; }
+.bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: var(--color-brand-soft); color: var(--color-brand-ink); font-style: normal; transition: transform 0.15s; }
 .bulle:active > i { transform: scale(0.92); }
 /* Quai : barre de navigation détachée, l'onglet actif s'étire et affiche son nom. */
-.quai { display: flex; align-items: center; justify-content: space-between; gap: 6px; width: min(340px, calc(100% - 32px)); margin: 0 auto; padding: 6px; border-radius: 999px; background: #211a15; border: 1px solid #3a2f27; box-shadow: 0 10px 30px rgb(0 0 0 / 0.55); pointer-events: auto; }
-.quai > a { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 64px; border-radius: 999px; color: #b9afa4; font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
-.quai > a[aria-current="page"] { flex-grow: 2.4; background: #e85d04; color: #fff; }
+.quai { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: min(372px, calc(100% - 24px)); margin: 0 auto; padding: 6px; border-radius: 999px; border: 1px solid var(--color-line); box-shadow: 0 10px 30px rgb(10 18 11 / 0.22); pointer-events: auto; }
+.quai > a { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 52px; border-radius: 999px; color: var(--color-muted); font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
+.quai > a[aria-current="page"] { flex-grow: 2.6; background: var(--color-brand); color: #fff; --ic-accent: var(--color-yellow); }
 .quai > a:not([aria-current="page"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Aucune page active (abonnement, aide) : le quai affiche tous les noms. */
 .quai:not(:has([aria-current="page"])) > a { flex-direction: column; gap: 2px; font-size: 11px; }
 .quai:not(:has([aria-current="page"])) > a > span { position: static; width: auto; height: auto; clip-path: none; }
 /* Raccourci vers l'espace vendeur, toujours à portée dans le quai client. */
-.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 68px; height: 48px; border-radius: 999px; border: 1px solid rgb(255 122 51 / 0.55); background: rgb(255 122 51 / 0.12); color: #ff7a33; font-size: 10px; font-weight: 800; line-height: 1.1; }
+.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 60px; height: 48px; border-radius: 999px; border: 1px solid var(--color-brand-ink); background: var(--color-brand-soft); color: var(--color-brand-ink); font-size: 10px; font-weight: 800; line-height: 1.1; }
 /* Les photos ne sont pas sélectionnables ni enregistrables par appui long. */
 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }

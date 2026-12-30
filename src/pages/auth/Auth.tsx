@@ -60,13 +60,13 @@ export function Login() {
       <form className="mt-7 space-y-4" onSubmit={(e) => { e.preventDefault(); go(id, pw); }} noValidate>
         <Field label="Téléphone ou e-mail" htmlFor="l-id"><TextInput id="l-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" htmlFor="l-pw"><PasswordInput id="l-pw" value={pw} onChange={setPw} autoComplete="current-password" /></Field>
-        {error && <p role="alert" className="text-sm font-medium text-brick">{error}</p>}
+        {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
         <Button type="submit" full loading={busy}>Se connecter</Button>
       </form>
-      <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-orange-deep underline underline-offset-2">Créer un compte</Link></p>
+      <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
-        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-orange-deep" />Essayer sans créer de compte</p>
+        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Essayer sans créer de compte</p>
         <p className="mt-1 text-[13px] text-muted">Compte vendeur de démonstration ({DEMO_ACCOUNT.label} / {DEMO_ACCOUNT.password}) avec plats et statistiques fictifs.</p>
         <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir l'espace vendeur démo</Button>
       </div>
@@ -107,27 +107,27 @@ export function Signup() {
             { r: "client" as const, icon: UtensilsCrossed, title: "Trouver à manger", text: "Découvrir des plats, enregistrer mes favoris, noter les plats." },
             { r: "vendor" as const, icon: Store, title: "Vendre mes plats", text: "Présenter mon commerce, gérer mon menu et suivre ma visibilité." },
           ].map(({ r, icon: Icon, title, text }) => (
-            <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4 text-left transition-colors hover:border-piment">
-              <span className="flex goutte size-12 shrink-0 items-center justify-center bg-orange-soft text-orange-deep"><Icon size={24} /></span>
+            <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4 text-left transition-colors hover:border-brand">
+              <span className="flex goutte size-12 shrink-0 items-center justify-center bg-brand-soft text-brand-ink"><Icon size={24} /></span>
               <span className="flex-1"><span className="block font-display text-xl font-bold">{title}</span><span className="text-sm text-muted">{text}</span></span>
               <ChevronRight className="text-muted" />
             </button>
           ))}
         </div>
-        <p className="mt-6 text-center text-[15px]">Déjà inscrit ? <Link to="/connexion" className="inline-flex min-h-11 items-center font-bold text-orange-deep underline underline-offset-2">Se connecter</Link></p>
+        <p className="mt-6 text-center text-[15px]">Déjà inscrit ? <Link to="/connexion" className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Se connecter</Link></p>
       </Shell>
     );
   }
 
   return (
     <Shell back={() => setRole(null)}>
-      <p className="text-[13px] font-semibold text-piment">{role === "vendor" ? "Compte vendeur · étape 1 sur 2" : "Compte client"}</p>
+      <p className="text-[13px] font-semibold text-brand-ink">{role === "vendor" ? "Compte vendeur · étape 1 sur 2" : "Compte client"}</p>
       <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Créer mon compte</h1>
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         <Field label="Votre nom" htmlFor="s-name"><TextInput id="s-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Prénom Nom" /></Field>
         <Field label="Téléphone ou e-mail" hint="Numéro burkinabè à 8 chiffres ou adresse e-mail." htmlFor="s-id"><TextInput id="s-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" hint="6 caractères minimum." htmlFor="s-pw"><PasswordInput id="s-pw" value={pw} onChange={setPw} autoComplete="new-password" /></Field>
-        {error && <p role="alert" className="text-sm font-medium text-brick">{error} {error.includes("Connectez") && <Link to="/connexion" className="underline">Connexion</Link>}</p>}
+        {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error} {error.includes("Connectez") && <Link to="/connexion" className="underline">Connexion</Link>}</p>}
         <Button type="submit" full loading={busy}>{role === "vendor" ? "Continuer" : "Créer mon compte"}</Button>
       </form>
     </Shell>
@@ -147,7 +147,7 @@ export function CommerceSetup() {
   if (myVendor) return null;
   return (
     <Shell>
-      <p className="text-[13px] font-semibold text-piment">Compte vendeur · étape 2 sur 2</p>
+      <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · étape 2 sur 2</p>
       <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
       <p className="mb-6 mt-2 text-muted">Ces informations composent votre boutique. Vous pourrez les modifier à tout moment.</p>
       <CommerceForm

@@ -11,7 +11,7 @@ export function Logo({ className, size = "md" }: { className?: string; size?: "s
   const s = size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-xl";
   return (
     <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="123go.">
-      123go<span className="text-piment">.</span>
+      123go<span className="text-brand-ink">.</span>
     </span>
   );
 }
@@ -25,11 +25,11 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 export function Button({ variant = "primary", size = "md", full, loading, className, children, disabled, ...rest }: BtnProps) {
   const v = {
-    primary: "jeton bg-piment text-white hover:bg-piment-deep",
+    primary: "jeton bg-brand text-white hover:bg-brand-deep",
     dark: "jeton jeton-doux bg-sand text-ink hover:bg-sand/80",
-    outline: "jeton jeton-doux border border-piment/45 bg-piment/10 text-ink hover:bg-piment/20",
+    outline: "jeton jeton-doux border border-brand/45 bg-brand/10 text-ink hover:bg-brand/20",
     ghost: "text-ink hover:bg-sand/70",
-    danger: "jeton bg-brick text-white hover:bg-[#6e2114]",
+    danger: "jeton bg-mango text-white hover:opacity-90",
   }[variant];
   return (
     <button
@@ -66,7 +66,7 @@ export function Chip({ active, children, className, ...rest }: ButtonHTMLAttribu
       {...rest}
       className={clsx(
         "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
-        active ? "border-piment bg-piment/15 text-ink" : "border-line bg-surface text-ink hover:border-piment/50",
+        active ? "border-brand bg-brand/15 text-ink" : "border-line bg-surface text-ink hover:border-brand/50",
         className
       )}
     >
@@ -99,7 +99,7 @@ export function Field({ label, hint, error, children, htmlFor }: { label: string
       <label htmlFor={htmlFor} className="block text-sm font-semibold">{label}</label>
       {children}
       {hint && !error && <p className="text-xs text-muted">{hint}</p>}
-      {error && <p className="text-xs font-medium text-brick" role="alert">{error}</p>}
+      {error && <p className="text-xs font-medium text-closed-ink" role="alert">{error}</p>}
     </div>
   );
 }
@@ -118,7 +118,7 @@ export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
     <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${value.toFixed(1)} sur 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} size={size} className={i <= Math.round(value) ? "fill-orange text-orange" : "text-ink/20"} />
+        <Star key={i} size={size} className={i <= Math.round(value) ? "fill-star text-star" : "text-ink/20"} />
       ))}
     </span>
   );
@@ -130,7 +130,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
       {[1, 2, 3, 4, 5].map((i) => (
         <button key={i} type="button" role="radio" aria-checked={value === i} aria-label={`${i} sur 5`} onClick={() => onChange(i)}
           className="flex size-11 items-center justify-center active:scale-90 transition-transform">
-          <Star size={30} className={i <= value ? "fill-orange text-orange" : "text-ink/25"} />
+          <Star size={30} className={i <= value ? "fill-star text-star" : "text-ink/25"} />
         </button>
       ))}
     </div>
@@ -177,7 +177,7 @@ export function EmptyState({ icon, title, text, action }: { icon: ReactNode; tit
 
 export function ErrorNotice({ title, text, onRetry }: { title: string; text: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-[8px] border border-brick/40 bg-closed-bg p-3.5">
+    <div role="alert" className="flex items-start gap-3 rounded-[8px] border border-closed-ink/40 bg-closed-bg p-3.5">
       <AlertTriangle className="mt-0.5 shrink-0 text-closed-ink" size={18} />
       <div className="flex-1 text-sm">
         <p className="font-semibold text-closed-ink">{title}</p>
@@ -277,7 +277,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => { t.action?.run(); setItems((l) => l.filter((x) => x.id !== t.id)); }}
-                className="-my-2 -mr-2 ml-1 h-11 shrink-0 rounded-[6px] px-2.5 text-[13px] font-extrabold text-piment underline underline-offset-2"
+                className="-my-2 -mr-2 ml-1 h-11 shrink-0 rounded-[6px] px-2.5 text-[13px] font-extrabold text-brand-ink underline underline-offset-2"
               >{t.action.label}</button>
             )}
           </div>
@@ -292,7 +292,7 @@ export function SectionTitle({ kicker, children, right }: { kicker?: string; chi
   return (
     <div className="mb-3 flex items-end justify-between gap-3">
       <div>
-        {kicker && <p className="mb-0.5 text-[12px] font-semibold text-piment">{kicker}</p>}
+        {kicker && <p className="mb-0.5 text-[12px] font-semibold text-brand-ink">{kicker}</p>}
         <h2 className="font-display text-xl font-bold leading-tight tracking-[-0.02em]">{children}</h2>
       </div>
       {right}
@@ -305,8 +305,8 @@ export function Tag({ children, tone = "neutral", className }: { children: React
     neutral: "bg-sand text-ink",
     leaf: "bg-gombo-bg text-gombo",
     brick: "bg-closed-bg text-closed-ink",
-    orange: "bg-[#3A2A14] text-sahel",
-    ink: "bg-[#1B1613] text-[#F7F2EA] border border-line",
+    orange: "bg-warn-bg text-warn-ink",
+    ink: "bg-[#1B1613] text-ink border border-line",
   }[tone];
   return <span className={clsx("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold", t, className)}>{children}</span>;
 }

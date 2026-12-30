@@ -84,16 +84,16 @@ export default function VendorPage({ id }: { id: string }) {
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
         <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
-          <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-cream/95"><ArrowLeft size={19} /></button>
+          <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
           <div className="flex gap-2">
-            <button onClick={share} aria-label="Partager" className="goutte flex size-11 items-center justify-center bg-cream/95"><Share2 size={17} /></button>
+            <button onClick={share} aria-label="Partager" className="goutte flex size-11 items-center justify-center glass-photo"><Share2 size={17} /></button>
             <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} />
           </div>
         </div>
       </div>
 
       <div className="mx-auto max-w-5xl px-4">
-        {hiddenNotice && <p className="mt-3 rounded-xl bg-brick/10 px-3.5 py-2.5 text-sm font-medium text-brick">Votre abonnement est expiré : cette boutique n'est plus visible des clients.</p>}
+        {hiddenNotice && <p className="mt-3 rounded-xl bg-closed-bg px-3.5 py-2.5 text-sm font-medium text-closed-ink">Votre abonnement est expiré : cette boutique n'est plus visible des clients.</p>}
 
         {/* Identité */}
         <header className="relative z-10 -mt-9 flex items-end gap-3.5 md:-mt-10">
@@ -101,7 +101,7 @@ export default function VendorPage({ id }: { id: string }) {
         </header>
         <div className="mt-3 md:flex md:items-start md:justify-between md:gap-8">
           <div>
-            <p className="text-[13px] font-semibold text-piment">{categoryLabel(vendor.category)}</p>
+            <p className="text-[13px] font-semibold text-brand-ink">{categoryLabel(vendor.category)}</p>
             <h1 className="font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
               {vendor.name}{vendor.verified && <Verified className="mt-1 size-6" />}
             </h1>
@@ -120,11 +120,11 @@ export default function VendorPage({ id }: { id: string }) {
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
-              className="goutte flex size-14 shrink-0 items-center justify-center bg-piment/15 text-piment active:scale-90"
+              className="goutte flex size-14 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90"
             ><MessageCircle size={26} /></a>
             <a
               href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-[#E85D04] px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
             ><Navigation size={18} />Itinéraire</a>
           </div>
         </div>
@@ -153,7 +153,7 @@ export default function VendorPage({ id }: { id: string }) {
                           {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
                         </div>
                         <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
-                        <p className="mt-0.5 flex items-center gap-2 text-[15px] font-bold text-piment tabular">
+                        <p className="mt-0.5 flex items-center gap-2 text-[15px] font-bold text-price tabular">
                           {fcfa(d.price)}
                           {!d.available && <Tag tone="brick">Épuisé</Tag>}
                         </p>
@@ -204,7 +204,7 @@ export default function VendorPage({ id }: { id: string }) {
 
               <div className="mt-4 space-y-4 text-[15px]">
                 <div className="flex gap-3">
-                  <MapPin size={18} className="mt-0.5 shrink-0 text-orange-deep" />
+                  <MapPin size={18} className="mt-0.5 shrink-0 text-brand-ink" />
                   <div>
                     <p className="font-semibold">{vendor.quartier}, {vendor.city}</p>
                     {vendor.landmark && <p className="text-muted">{vendor.landmark}</p>}
@@ -212,9 +212,9 @@ export default function VendorPage({ id }: { id: string }) {
                   </div>
                 </div>
                 <div className="flex gap-3">
-                  <Clock size={18} className="mt-0.5 shrink-0 text-orange-deep" />
+                  <Clock size={18} className="mt-0.5 shrink-0 text-brand-ink" />
                   <div className="flex-1">
-                    <p className={`font-semibold ${status.open ? "text-leaf" : "text-brick"}`}>{status.label}</p>
+                    <p className={`font-semibold ${status.open ? "text-gombo" : "text-closed-ink"}`}>{status.label}</p>
                     <dl className="mt-2 space-y-0.5 text-sm">
                       {DAY_ORDER.map((d) => {
                         const on = vendor.hours.days.includes(d);
@@ -243,7 +243,7 @@ export default function VendorPage({ id }: { id: string }) {
               </div>
               <a
                 href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-piment/15 px-4 text-[15px] font-bold text-ink hover:bg-piment/25"
+                className="mt-3 inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand/15 px-4 text-[15px] font-bold text-ink hover:bg-brand/25"
               ><Navigation size={17} />Ouvrir dans Google Maps</a>
             </section>
             <p className="mt-3 px-1 text-xs text-muted">Click &amp; Collect : le vendeur ne livre pas. Récupérez votre plat sur place.</p>

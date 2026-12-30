@@ -41,7 +41,7 @@ function NetworkBanner() {
   const online = useOnline();
   if (online) return null;
   return (
-    <div role="status" className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-brick px-3 py-1.5 text-center text-[13px] font-semibold text-white">
+    <div role="status" className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-mango px-3 py-1.5 text-center text-[13px] font-semibold text-white">
       <WifiOff size={14} />Hors connexion : les dernières données enregistrées restent consultables.
     </div>
   );

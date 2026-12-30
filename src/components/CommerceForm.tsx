@@ -65,7 +65,7 @@ export function CommerceForm({
         <div className="mt-4 flex items-center gap-4">
           <VendorAvatar vendor={{ name: name || "?", avatar, color: "#173D32" }} size={72} />
           <div className="min-w-0 flex-1">
-            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-sand px-3.5 text-[13px] font-bold text-ink hover:border-piment">
+            <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-sand px-3.5 text-[13px] font-bold text-ink hover:border-brand">
               <Camera size={16} aria-hidden />{avatar ? "Changer la photo" : "Ajouter une photo"}
               <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setAvatar(await fileToDataUrl(f, 256, 0.8).catch(() => avatar)); }} />
             </label>
@@ -147,7 +147,7 @@ export function CommerceForm({
               const on = hours.days.includes(d);
               return (
                 <button key={d} type="button" aria-pressed={on} aria-label={DAYS_LONG[d]} onClick={() => toggleDay(d)}
-                  className={clsx("flex size-11 items-center justify-center rounded-full border text-[13px] font-bold transition-colors", on ? "border-piment bg-piment text-white" : "border-line bg-sand text-muted hover:text-ink")}>
+                  className={clsx("flex size-11 items-center justify-center rounded-full border text-[13px] font-bold transition-colors", on ? "border-brand bg-brand text-white" : "border-line bg-sand text-muted hover:text-ink")}>
                   {dayShort(d)}
                 </button>
               );

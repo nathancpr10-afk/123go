@@ -62,7 +62,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
       {drawerOpen && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
           <div className="anim-fade absolute inset-0 bg-black/75" onClick={() => setDrawerOpen(false)} aria-hidden />
-          <aside className="relative flex h-full w-68 max-w-[82vw] flex-col border-r border-line bg-charbon p-4 text-ink shadow-2xl">
+          <aside className="relative flex h-full w-68 max-w-[82vw] flex-col border-r border-line bg-raised p-4 text-ink shadow-2xl">
             <div className="flex items-center justify-between">
               <Logo />
               <button
@@ -85,7 +85,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
                     aria-current={active ? "page" : undefined}
                     className={clsx(
                       "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold transition-colors",
-                      active ? "bg-piment text-white" : "text-ink/80 hover:bg-sand hover:text-ink"
+                      active ? "bg-brand text-white" : "text-ink/80 hover:bg-sand hover:text-ink"
                     )}
                   >
                     <t.icon size={18} />
@@ -127,7 +127,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
               aria-label={`Choisir un quartier (actuel : ${quartier || "Ouagadougou"})`}
               className="inline-flex min-w-0 items-center gap-1 rounded-[8px] px-1.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:bg-sand/70 hover:text-ink"
             >
-              <MapPin size={13} className="shrink-0 text-orange" />
+              <MapPin size={13} className="shrink-0 text-brand-ink" />
               <span className="max-w-[116px] truncate">{quartier || "Ouagadougou"}</span>
               <ChevronDown size={13} className="shrink-0" />
             </button>
@@ -137,7 +137,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={backToVendor}
-              className="shrink-0 rounded-[8px] border border-line bg-sand px-2.5 py-1.5 text-[12px] font-bold text-orange hover:border-orange/40"
+              className="shrink-0 rounded-[8px] border border-line bg-sand px-2.5 py-1.5 text-[12px] font-bold text-brand-ink hover:border-orange/40"
             >
               Espace vendeur
             </button>
@@ -152,7 +152,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
         aria-label="Navigation mobile"
         className={clsx("pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
       >
-        <div className="quai">
+        <div className="quai glass">
           {[
             { to: "/", label: "Découvrir", icon: Compass },
             { to: "/favoris", label: "Favoris", icon: Heart },
@@ -196,14 +196,14 @@ export function ClientShell({ children }: { children: ReactNode }) {
                     onClick={() => onQuartier(q)}
                     className={clsx(
                       "flex h-11 w-full items-center justify-between rounded-[10px] px-3 text-left text-[14px] font-semibold transition-colors",
-                      selected ? "bg-gombo-bg text-ink" : "text-ink hover:bg-sand/70"
+                      selected ? "bg-brand-soft text-ink" : "text-ink hover:bg-sand/70"
                     )}
                   >
                     <span className="flex items-center gap-2">
-                      <MapPin size={15} className={selected ? "text-orange" : "text-muted"} />
+                      <MapPin size={15} className={selected ? "text-brand-ink" : "text-muted"} />
                       {label}
                     </span>
-                    {selected && <Check size={16} className="text-orange" aria-label="Sélectionné" />}
+                    {selected && <Check size={16} className="text-brand-ink" aria-label="Sélectionné" />}
                   </button>
                 </li>
               );
