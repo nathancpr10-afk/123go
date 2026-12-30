@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Flag, Heart, MapPin, Share2, MessageCircle, Navigation, Star } from "./icons";
+import { ArrowLeft, Flag, Heart, MapPin, Share2, MessageCircle, Navigation } from "./icons";
 import { useCatalog } from "../lib/catalog";
 import { useRoute, setQuery } from "../lib/router";
 import { useStore } from "../store/store";
@@ -21,23 +21,12 @@ export function DishSheet() {
   const item = id ? catalog.find((c) => c.dish.id === id) : undefined;
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState<string | null>(null);
-  const [myRating, setMyRating] = useState(0);
-  // La feuille reste montée d'un plat à l'autre : note et signalement se rechargent à chaque plat.
+  // La feuille reste montée d'un plat à l'autre : le signalement se réinitialise à chaque plat.
+  // Pas de notation ici (demande de l'utilisateur) : on ne note qu'après avoir goûté, sur la page de la boutique.
   useEffect(() => {
     setReportOpen(false);
     setReported(null);
-    try { setMyRating(id ? Number(JSON.parse(localStorage.getItem("123go:dish_ratings") ?? "{}")[id] ?? 0) : 0); }
-    catch { setMyRating(0); }
   }, [id]);
-  const rateDish = (stars: number) => {
-    if (!id) return;
-    setMyRating(stars);
-    try {
-      const prev = JSON.parse(localStorage.getItem("123go:dish_ratings") ?? "{}");
-      prev[id] = stars;
-      localStorage.setItem("123go:dish_ratings", JSON.stringify(prev));
-    } catch { /* ignore */ }
-  };
   const photoList = item
     ? (item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [])
     : [];
@@ -45,43 +34,52 @@ export function DishSheet() {
   const menuDishes = item
     ? sortDishesForVendor(item.vendor.id, catalog.filter((c) => c.vendor.id === item.vendor.id && c.dish.id !== item.dish.id).map((c) => c.dish))
     : [];
-  // Informations du vendeur dans la fiche (demande de l'utilisateur : pas de détour par la page boutique).
+  // Informations du vendeur qui ressortent dans la fiche (demande de l'utilisateur) : idée rapide
+  // du vendeur en un coup d'œil — rubrique, quartier, repère (« près de la mosquée… »), distance,
+  // horaires, note des clients précédents (en texte, sans étoiles dans la fiche).
   const vendorInfo = item && (
-    <section aria-label="Informations du vendeur" className="mt-4 rounded-[14px] border border-line bg-surface p-3">
-      <div className="flex items-center gap-3">
-        <VendorAvatar vendor={item.vendor} size={44} />
+    <section aria-label="Informations du vendeur" className="mt-4 rounded-[14px] border border-line bg-surface p-3.5">
+      <div className="flex items-start gap-3">
+        <VendorAvatar vendor={item.vendor} size={48} />
         <span className="min-w-0 flex-1">
-          <span className="block truncate font-display text-[15px] font-bold text-ink">{item.vendor.name}</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] text-muted">
-            <span className="inline-flex items-center gap-1"><MapPin size={12} aria-hidden />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}</span>
+          <span className="block text-[11px] font-bold uppercase tracking-wide text-brand-ink">{categoryLabel(item.vendor.category)}</span>
+          <span className="mt-0.5 block truncate font-display text-[16px] font-bold leading-tight text-ink">{item.vendor.name}</span>
+          <span className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink/85">
+            <MapPin size={13} className="shrink-0 text-brand-ink" aria-hidden />
+            {item.vendor.quartier}{item.km !== null && ` · à ${distanceLabel(item.km)}`}
+          </span>
+          {item.vendor.landmark && (
+            <span className="mt-0.5 block text-[12.5px] font-medium leading-snug text-ink/75">{item.vendor.landmark}</span>
+          )}
+          <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusDot vendor={item.vendor} />
             {item.rating.count > 0 && (
-              <span className="inline-flex items-center gap-0.5 font-semibold text-ink/85">
-                <Star size={11} className="fill-star text-star" aria-hidden />{item.rating.avg.toFixed(1).replace(".", ",")} ({item.rating.count} avis)
+              <span className="inline-flex items-center rounded-[4px] bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+                Note {item.rating.avg.toFixed(1).replace(".", ",")} · {item.rating.count} avis
               </span>
             )}
           </span>
         </span>
-        <StatusDot vendor={item.vendor} short />
       </div>
-      {item.vendor.description && <p className="mt-2 line-clamp-2 text-[12.5px] leading-snug text-muted">{item.vendor.description}</p>}
+      {item.vendor.description && <p className="mt-2.5 line-clamp-2 text-[12.5px] leading-snug text-muted">{item.vendor.description}</p>}
     </section>
   );
+  // Menu du vendeur en grille photo deux colonnes, comme « Mes plats » (demande de l'utilisateur).
   const othersBlock = menuDishes.length > 0 && (
     <section className="mt-4" aria-label={`Menu de ${item?.vendor.name}`}>
       <h3 className="font-display text-[15px] font-bold text-ink">Menu de {item?.vendor.name}</h3>
-      <ul className="mt-2 divide-y divide-line/70">
+      <ul className="mt-2.5 grid grid-cols-2 gap-3">
         {menuDishes.map((d) => (
-          <li key={d.id}>
-            <button type="button" onClick={() => setQuery("plat", d.id)} className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left">
-              <span className="size-11 shrink-0 overflow-hidden rounded-[8px] bg-sand"><Img src={d.photo} alt="" fallbackLabel="" className={`size-full ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} /></span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[14px] font-semibold text-ink">{d.name}</span>
-                <span className="mt-0.5 flex items-center gap-2">
-                  <span className="text-[13px] font-bold text-price tabular">{fcfa(d.price)}</span>
-                  {!d.available && <Tag tone="brick">Épuisé</Tag>}
-                </span>
+          <li key={d.id} className="min-w-0">
+            <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left transition-transform duration-200 active:scale-[0.98]">
+              <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand">
+                <Img src={d.photo} alt="" fallbackLabel="" className={`size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03] ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
+                {!d.available && (
+                  <span className="absolute left-2 top-2 rounded-[6px] bg-closed-bg px-1.5 py-0.5 text-[11px] font-semibold text-closed-ink">Épuisé</span>
+                )}
               </span>
-              <ArrowRight size={16} className="shrink-0 text-muted" aria-hidden />
+              <span className="mt-1.5 block truncate text-[13.5px] font-bold leading-tight text-ink">{d.name}</span>
+              <span className="mt-0.5 block text-[13.5px] font-bold text-price tabular">{fcfa(d.price)}</span>
             </button>
           </li>
         ))}
@@ -209,31 +207,13 @@ export function DishSheet() {
                 <StatusDot vendor={item.vendor} />
               </div>
 
-              {/* Titre + prix + notation étoiles directe */}
+              {/* Titre + prix (aucune étoile ici : on ne note qu'après avoir goûté, sur la boutique) */}
               <div>
                 <div className="min-w-0">
                   <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{item.dish.name}</h2>
                   <p className="my-1 text-[40px] font-extrabold leading-none tabular text-price">
                     {fcfa(item.dish.price)}
                   </p>
-                </div>
-                <div className="-ml-2.5 flex items-center" role="group" aria-label="Noter ce plat">
-                  {[1, 2, 3, 4, 5].map((n) => (
-                    <button
-                      key={n}
-                      type="button"
-                      onClick={() => rateDish(n)}
-                      aria-label={`${n} étoile${n > 1 ? "s" : ""}`}
-                      aria-pressed={n === myRating}
-                      className="flex size-11 items-center justify-center transition active:scale-90"
-                    >
-                      <Star
-                        size={18}
-                        className={n <= myRating ? "fill-star text-star" : "text-muted/60"}
-                      />
-                    </button>
-                  ))}
-                  <span className="ml-1 text-[12px] text-muted">{myRating ? "Votre note" : "Notez ce plat"}</span>
                 </div>
               </div>
 
