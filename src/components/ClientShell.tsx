@@ -14,6 +14,12 @@ const TABS = [
   { to: "/favoris", label: "Favoris", icon: Heart },
   { to: "/compte", label: "Profil", icon: UserRound },
 ];
+/** Barre du bas (téléphone) : pas d'onglet Recherche (demande de l'utilisateur) — la recherche s'ouvre par la loupe de l'accueil. */
+const QUAI_TABS = [
+  { to: "/", label: "Accueil", icon: House },
+  { to: "/favoris", label: "Favoris", icon: Heart },
+  { to: "/compte", label: "Profil", icon: UserRound },
+];
 
 export function ClientShell({ children }: { children: ReactNode }) {
   const { path } = useRoute();
@@ -190,13 +196,13 @@ export function ClientShell({ children }: { children: ReactNode }) {
 
       <main className="pb-24 md:pb-0">{children}</main>
 
-      {/* Mobile : quai Accueil · Recherche · Favoris · Profil, et le raccourci Vendeur pour un compte vendeur. */}
+      {/* Mobile : quai Accueil · Favoris · Profil (sans onglet Recherche, demande de l'utilisateur), et le raccourci Vendeur pour un compte vendeur. */}
       <nav
         aria-label="Navigation mobile"
         className={clsx("pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
       >
         <div className="quai glass">
-          {TABS.map((t) => {
+          {QUAI_TABS.map((t) => {
             const active = isActive(t.to);
             const Icon = t.icon;
             return (
