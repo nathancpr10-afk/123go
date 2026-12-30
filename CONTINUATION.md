@@ -160,3 +160,30 @@ Compte démo vendeur : `70 11 22 33` / `demo1234` (fictif).
 - Stats : carte « Ta boutique » supprimée. Mes plats : mêmes cartes que la boutique publique.
 - Aide : les cartes support « Non configuré » sont masquées tant que VITE_SUPPORT_* est vide.
 - En attente de l'utilisateur : photos babenda, dégué, foutou, bissap, sauces feuilles (Tô, haricots, riz arachide réutilisent des photos d'autres plats).
+
+## 30/12/2026 — passe audit : navigation, recherche, carte, vendeur (local, non poussé)
+
+Reprise des deux passes interrompues (navigation/boutons, puis accueil/recherche) puis boucle sur le reste de `AUDIT.md`, dans le même ordre. Chaque tâche : modification, `npx tsc --noEmit` + `npm run build` propres, commit local. Base publiée inchangée : `812030c`. Commits locaux (par-dessus) :
+
+- `f0aeadd` Navigation : quai client Accueil · Recherche · Favoris · Profil (+ raccourci Vendeur), `/recherche` ouvre la page de recherche, onglet actif = Accueil y compris fiche boutique, tiroir et en-tête bureau alignés, rail vendeur Vitrine · Statistiques · Profil en principal (le reste en secondaire), « Compte » devient « Profil ».
+- `232f2ba` Recherche comprise : la phrase tapée est analysée (prix « moins de 2 000 » / « 1 500 F » / « pas cher », « près de moi », « ouvert / ce soir »), critères visibles et retirables un par un, synonymes locaux (tô ↔ foutou, braisé ↔ grillé…), champ « Prix maximum » du panneau enfin appliqué (il était ignoré), débordements petit écran corrigés (`min-w-0`).
+- `85417a4` Boutique : WhatsApp nommé, un seul bouton Itinéraire, « dernière mise à jour », signalement de boutique.
+- `58802c9` Fiche plat : WhatsApp nommé (mobile + bureau), rubrique sur mobile, description entière, section « Autres plats de la boutique ».
+- `729e9f9` Favoris : sélecteur segmenté Plats/Vendeurs, récents dans la même grille de cartes.
+- `5430503` Carte de Ouagadougou (`/carte`, depuis l'accueil et la recherche, sans onglet) : carte OSM à la demande, filtres Ouvert / Près de moi / rubriques, liste par distance, fiche épinglée en bas avec Itinéraire.
+- `63d29b5` Tableau de bord : clics WhatsApp comptés (nouvel événement jusqu'au schéma Supabase), mention « chiffres de démonstration », seuil de 10 pour l'heure de pointe.
+- `8da29b4` Création de boutique en 3 étapes (nom + WhatsApp → lieu → le reste), enchaînement direct sur le premier plat par `/pro/plats?ajouter=1`. Formulaire d'édition inchangé.
+- `6b49f21` Filtres : le quartier filtre vraiment et devient accessible sur téléphone (panneau de filtres, synchronisé avec l'en-tête), filtre « Disponible seulement ».
+- `5923952` Mes plats : archiver/restaurer (champ `archived`, masqué partout côté client), dupliquer, « référence » renommée « signature » partout. La pause reste l'interrupteur Disponible/Épuisé.
+- `cc90237` Nettoyage : variantes mortes de `DishCard` retirées, ton d'étiquette « ink » retiré, plus de couleur codée en dur dans les composants (jetons partout).
+- `22f5d67` Annonce temporaire vendeur (`announcement`), éditable dans le formulaire du commerce, bandeau sur la boutique publique.
+
+Vérifié à chaque tâche par `tsc` + `vite build` (sortie locale ≈ 1 525 ko / 941 ko gzip ; le poids reste le chantier déjà noté : sortir du fichier unique). Non vérifié : vrai téléphone.
+
+Reste à faire / en attente :
+- Adresse e-mail de support (audit P1 « en attente ») : toujours en attente du client — la carte reste masquée tant que `VITE_SUPPORT_*` est vide.
+- Filtre « préparation » de l'audit : aucun temps de préparation dans le modèle de plat ; rien à afficher sans inventer de données.
+- Sections éditoriales de l'accueil (audit) : le fil photo actuel est conservé tel quel (décision postérieure à l'audit) ; carte, quartiers, nouveautés restent à décider si l'utilisateur les demande.
+- Badges « Signature » / « Nouveau sur 123go » conservés : ce sont des demandes/utilisations postérieures à l'audit, tranchées dans le code publié.
+- Supabase non connecté, RLS `events` toujours permissive, photos de plats réelles en attente, dossier `uploads/` public : inchangés.
+- Rien n'est publié : attendre le « maj » explicite de l'utilisateur avant tout `git push`.
