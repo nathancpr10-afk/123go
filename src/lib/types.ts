@@ -52,6 +52,8 @@ export interface Dish {
   /** Photos additionnelles du plat (max 5 au total avec `photo`). */
   photos?: string[];
   available: boolean;
+  /** Masqué des clients sans être supprimé ; restaurable depuis « Mes plats ». */
+  archived?: boolean;
   createdAt: string;
 }
 

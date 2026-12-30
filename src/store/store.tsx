@@ -67,6 +67,7 @@ interface Store {
   updateVendor: (patch: Partial<VendorProfileInput> & { forceClosed?: boolean; forceOpen?: boolean }) => Result;
   saveDish: (id: string | null, i: DishInput) => Result<Dish>;
   toggleDish: (id: string) => Result;
+  archiveDish: (id: string, archived: boolean) => Result;
   deleteDish: (id: string) => Result;
   restoreDish: (dish: Dish) => Result;
   toggleFavDish: (id: string) => boolean;
@@ -225,6 +226,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return { ok: true, data: undefined };
   }, [update]);
 
+  const archiveDish: Store["archiveDish"] = useCallback((id, archived) => {
+    const own = ownVendorId();
+    const dish = dbRef.current.dishes.find((d) => d.id === id);
+    if (!own || !dish || dish.vendorId !== own.vendorId) return { ok: false, error: "Accès refusé." };
+    update((s) => ({ ...s, dishes: s.dishes.map((d) => (d.id === id ? { ...d, archived } : d)) }));
+    return { ok: true, data: undefined };
+  }, [update]);
+
   const deleteDish: Store["deleteDish"] = useCallback((id) => {
     const own = ownVendorId();
     const dish = dbRef.current.dishes.find((d) => d.id === id);
@@ -290,7 +299,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
-    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, deleteDish, restoreDish, toggleFavDish, toggleFavVendor,
+    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish, toggleFavVendor,
     addReview, track, resetDemo,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

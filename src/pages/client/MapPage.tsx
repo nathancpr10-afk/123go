@@ -57,7 +57,7 @@ export default function MapPage() {
   }, [filtered]);
 
   const minPrice = (vendorId: string) => {
-    const prices = db.dishes.filter((d) => d.vendorId === vendorId && d.available).map((d) => d.price);
+    const prices = db.dishes.filter((d) => d.vendorId === vendorId && d.available && !d.archived).map((d) => d.price);
     return prices.length ? Math.min(...prices) : null;
   };
 

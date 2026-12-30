@@ -36,7 +36,7 @@ export default function VendorPage({ id }: { id: string }) {
   }, [vendor?.id]);
 
   const sigId = getSignatureDishId(id);
-  const dishes = useMemo(() => sortDishesForVendor(id, db.dishes.filter((d) => d.vendorId === id)), [db.dishes, id]);
+  const dishes = useMemo(() => sortDishesForVendor(id, db.dishes.filter((d) => d.vendorId === id && !d.archived)), [db.dishes, id]);
   const reviews = useMemo(() => db.reviews.filter((r) => r.vendorId === id).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)), [db.reviews, id]);
   const rating = ratingOf(db.reviews, id);
   const opinions = reviews.filter((r) => r.comment);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, ImagePlus, MoreVertical, Pencil, Plus, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
+import { Archive, Camera, Copy, ImagePlus, MoreVertical, Pencil, Plus, RotateCcw, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
@@ -12,7 +12,7 @@ import { useBackClose, useFocusTrap } from "../../lib/ux";
 import { getSignatureDishId, setDishOrder, setSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function Dishes() {
-  const { db, myVendor, toggleDish, deleteDish, restoreDish, storageError } = useStore();
+  const { db, myVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, storageError } = useStore();
   const { query } = useRoute();
   const toast = useToast();
   const [editing, setEditing] = useState<Dish | "new" | null>(null);
@@ -23,11 +23,13 @@ export default function Dishes() {
   const [tick, setTick] = useState(0);
   const v = myVendor!;
   const sigId = useMemo(() => getSignatureDishId(v.id), [v.id, tick]);
-  const dishes = useMemo(
+  const allDishes = useMemo(
     () => sortDishesForVendor(v.id, db.dishes.filter((d) => d.vendorId === v.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [db.dishes, v.id, tick]
   );
+  const dishes = allDishes.filter((d) => !d.archived);
+  const archivedDishes = allDishes.filter((d) => d.archived);
 
   const toggleSignature = (dishId: string) => {
     const next = sigId === dishId ? null : dishId;
@@ -66,6 +68,42 @@ export default function Dishes() {
     });
   };
 
+  const duplicateDish = (dish: Dish) => {
+    const r = saveDish(null, {
+      name: `${dish.name} (copie)`, description: dish.description, price: dish.price,
+      category: dish.category, photo: dish.photo, photos: dish.photos, available: false,
+    });
+    if (!r.ok) { toast(r.error, "error"); return; }
+    const copy = r.data;
+    toast("Copie créée, masquée le temps de la régler.", "ok", {
+      label: "Modifier",
+      run: () => setEditing(copy),
+    });
+  };
+
+  const archive = (dish: Dish) => {
+    const wasSig = sigId === dish.id;
+    const r = archiveDish(dish.id, true);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    if (wasSig) { setSignatureDishId(v.id, null); setTick((t) => t + 1); }
+    toast("Plat archivé", "ok", {
+      label: "Annuler",
+      run: () => {
+        const back = archiveDish(dish.id, false);
+        if (!back.ok) { toast(back.error, "error"); return; }
+        if (wasSig) setSignatureDishId(v.id, dish.id);
+        setTick((t) => t + 1);
+      },
+    });
+  };
+
+  const restoreArchived = (dish: Dish) => {
+    const r = archiveDish(dish.id, false);
+    if (!r.ok) { toast(r.error, "error"); return; }
+    setTick((t) => t + 1);
+    toast("Plat restauré dans le menu");
+  };
+
   useEffect(() => {
     if (!menuId) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuId(null); };
@@ -90,7 +128,7 @@ export default function Dishes() {
       {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
 
       {dishes.length === 0 ? (
-        <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoute ton premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
+        <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoutez votre premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Liste de vos plats, glissez pour réordonner">
 
@@ -167,7 +205,7 @@ export default function Dishes() {
                           className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
                         >
                           <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Star size={16} aria-hidden className={isSig ? "fill-star text-star" : ""} /></span>
-                          {isSig ? "Retirer la référence" : "Mettre en référence"}
+                          {isSig ? "Retirer la signature" : "Mettre en signature"}
                         </button>
                         {dishes[0]?.id !== d.id && (
                           <button
@@ -180,6 +218,24 @@ export default function Dishes() {
                             Mettre en tête du menu
                           </button>
                         )}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => { setMenuId(null); duplicateDish(d); }}
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
+                        >
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Copy size={16} aria-hidden /></span>
+                          Dupliquer le plat
+                        </button>
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => { setMenuId(null); archive(d); }}
+                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
+                        >
+                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Archive size={16} aria-hidden /></span>
+                          Archiver le plat
+                        </button>
                         <button
                           type="button"
                           role="menuitem"
@@ -197,6 +253,24 @@ export default function Dishes() {
             );
           })}
         </ul>
+      )}
+
+      {archivedDishes.length > 0 && (
+        <section className="mt-8 border-t border-line pt-5" aria-label="Plats archivés">
+          <h2 className="font-display text-[17px] font-bold text-ink">Archivés ({archivedDishes.length})</h2>
+          <ul className="mt-3 space-y-2">
+            {archivedDishes.map((d) => (
+              <li key={d.id} className="flex min-h-16 items-center gap-3 rounded-[14px] border border-line bg-surface p-2.5">
+                <Img src={d.photo} alt="" className="size-11 shrink-0 rounded-[8px]" fallbackLabel="" />
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[14px] font-semibold text-ink">{d.name}</span>
+                  <span className="block text-[12.5px] font-bold text-price tabular">{fcfa(d.price)}</span>
+                </span>
+                <Button size="sm" variant="outline" onClick={() => restoreArchived(d)}><RotateCcw size={15} aria-hidden />Restaurer</Button>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       <DishForm key={editing === "new" ? "new" : editing?.id ?? "none"} dish={editing} defaultCategory={v.category} onClose={() => setEditing(null)} />

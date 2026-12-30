@@ -21,7 +21,7 @@ export default function Dashboard() {
   const [metric, setMetric] = useState<Metric>("views");
   const v = myVendor!;
   const series = useMemo(() => monthlySeries(db, v), [db, v]);
-  const dishCount = db.dishes.filter((d) => d.vendorId === v.id).length;
+  const dishCount = db.dishes.filter((d) => d.vendorId === v.id && !d.archived).length;
   const sub = subscriptionStatus(v.subscription);
   const cur = series[series.length - 1];
   const prev = series[series.length - 2];
@@ -56,7 +56,7 @@ export default function Dashboard() {
               }
             });
             const top = db.dishes
-              .filter((d) => d.vendorId === v.id)
+              .filter((d) => d.vendorId === v.id && !d.archived)
               .map((d) => ({ dish: d, views: counts.get(d.id) ?? 0 }))
               .sort((a, b) => b.views - a.views)
               .slice(0, 3);

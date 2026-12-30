@@ -22,7 +22,7 @@ export function useCatalog(): CatalogDish[] {
     const vendors = new Map(db.vendors.filter(isPublic).map((v) => [v.id, v]));
     const ratings = new Map<string, { avg: number; count: number }>();
     return db.dishes
-      .filter((d) => vendors.has(d.vendorId))
+      .filter((d) => vendors.has(d.vendorId) && !d.archived)
       .map((dish) => {
         const vendor = vendors.get(dish.vendorId)!;
         if (!ratings.has(vendor.id)) ratings.set(vendor.id, ratingOf(db.reviews, vendor.id));
