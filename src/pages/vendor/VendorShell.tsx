@@ -75,7 +75,6 @@ export function VendorShell({ children }: { children: ReactNode }) {
         </header>
         <div className="hidden justify-end gap-2 px-6 pt-3 md:flex">
           <button type="button" onClick={goClient} className="inline-flex h-11 items-center gap-1.5 rounded-full bg-sand px-4 text-[13px] font-bold text-ink"><Eye size={16} /> Vue client</button>
-          <Link to={`/vendeur/${myVendor.id}`} className="inline-flex h-11 items-center rounded-full px-4 text-[13px] font-bold text-brand-ink hover:bg-sand">Aperçu de ma vitrine</Link>
         </div>
 
         <main className="mx-auto w-full max-w-2xl px-4 pb-28 pt-4 md:px-6 md:pb-12">{children}</main>

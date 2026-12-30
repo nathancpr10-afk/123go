@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { ArrowLeft, ChevronRight, Copy, Eye, MessageCircle, Pencil, UtensilsCrossed } from "../../components/icons";
+import { ArrowLeft, Copy, Pencil, UtensilsCrossed } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
@@ -46,19 +46,11 @@ export default function Storefront() {
           <h1 className="font-display text-2xl font-extrabold text-ink">Mon profil</h1>
         </div>
 
-        {/* Liens à partager : tout en haut du profil. */}
-        <section aria-label="Liens de ma boutique" className="grid grid-cols-2 gap-2.5">
-          <button type="button" onClick={copyLink} className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3 text-[14px] font-bold text-ink active:scale-95">
+        {/* Lien de la boutique à partager : tout en haut du profil. */}
+        <section aria-label="Lien de ma boutique">
+          <button type="button" onClick={copyLink} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3 text-[14px] font-bold text-ink active:scale-95">
             <Copy size={20} className="text-brand-ink" aria-hidden />Copier le lien
           </button>
-          <a
-            href={`https://wa.me/?text=${encodeURIComponent(`Découvrez ma boutique "${v.name}" sur 123go : ${link}`)}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex min-h-14 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3 text-[14px] font-bold text-ink active:scale-95"
-          >
-            <MessageCircle size={20} className="text-brand-ink" aria-hidden />Envoyer sur WhatsApp
-          </a>
         </section>
 
           <CommerceForm
@@ -123,12 +115,6 @@ export default function Storefront() {
         Mes plats
       </Link>
 
-      {/* Consultation occasionnelle : discrète et à l'écart. */}
-      <Link to={`/vendeur/${v.id}`} className="!mt-12 flex min-h-12 items-center gap-3 px-2 text-[14px] font-semibold text-muted hover:text-ink">
-        <Eye size={20} aria-hidden />
-        <span className="flex-1">Aperçu de ma vitrine</span>
-        <ChevronRight size={18} aria-hidden />
-      </Link>
     </div>
   );
 }
