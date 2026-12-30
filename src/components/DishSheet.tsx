@@ -8,7 +8,7 @@ import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
 import { Button, Sheet, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
-import { FavButton, StatusDot, VendorAvatar, Verified } from "./shared";
+import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
 
 /** Fiche plat : s'ouvre via ?plat=ID, donc le bouton retour du téléphone la ferme. */
@@ -200,7 +200,7 @@ export function DishSheet() {
                 <VendorAvatar vendor={item.vendor} size={40} />
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-1 truncate text-[13px] font-bold text-ink">
-                    {item.vendor.name}{item.vendor.verified && <Verified />}
+                    {item.vendor.name}
                   </span>
                   <span className="flex items-center gap-1 text-[11px] text-muted">
                     <MapPin size={11} />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}
@@ -245,7 +245,7 @@ export function DishSheet() {
               >
                 <VendorAvatar vendor={item.vendor} size={44} />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-1 truncate text-[14px] font-bold text-ink">{item.vendor.name}{item.vendor.verified && <Verified />}</span>
+                  <span className="flex items-center gap-1 truncate text-[14px] font-bold text-ink">{item.vendor.name}</span>
                   <span className="flex items-center gap-1.5 text-[12px] text-muted">
                     <MapPin size={12} />{item.vendor.quartier}{item.km !== null && ` · ${distanceLabel(item.km)}`}
                     {item.rating.count > 0 && <span className="inline-flex items-center gap-0.5 font-semibold text-ink/85"><Star size={11} className="fill-star text-star" />{item.rating.avg.toFixed(1).replace(".", ",")}</span>}

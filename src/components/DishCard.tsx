@@ -5,7 +5,7 @@ import { fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
 import { useStore } from "../store/store";
 import { setQuery } from "../lib/router";
-import { FavButton, Img, Verified } from "./shared";
+import { FavButton, Img } from "./shared";
 
 function StatusLabel({ item }: { item: CatalogDish }) {
   if (!item.dish.available) {
@@ -64,7 +64,7 @@ export function DishCard({ item, variant = "card" }: { item: CatalogDish; varian
           <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-line pt-1.5 text-[11.5px]">
             <span className="inline-flex min-w-0 items-center gap-1 truncate font-semibold text-ink">
               <span className="truncate">{vendor.name}</span>
-              {vendor.verified && <Verified className="size-3.5 shrink-0" />}
+              
               <span className="truncate text-muted">· {vendor.quartier}</span>
             </span>
             <span className="flex shrink-0 items-center gap-1.5">

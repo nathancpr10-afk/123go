@@ -9,7 +9,7 @@ import { distanceLabel, fcfa, relativeDay } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
-import { FavButton, Img, StatusDot, VendorAvatar, Verified } from "../../components/shared";
+import { FavButton, Img, StatusDot, VendorAvatar } from "../../components/shared";
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function VendorPage({ id }: { id: string }) {
@@ -103,7 +103,7 @@ export default function VendorPage({ id }: { id: string }) {
           <div>
             <p className="text-[13px] font-semibold text-brand-ink">{categoryLabel(vendor.category)}</p>
             <h1 className="font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
-              {vendor.name}{vendor.verified && <Verified className="mt-1 size-6" />}
+              {vendor.name}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {rating.count > 0 ? (

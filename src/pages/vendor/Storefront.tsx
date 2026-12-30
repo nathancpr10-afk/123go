@@ -4,7 +4,7 @@ import { ArrowLeft, ChevronRight, Copy, Eye, MessageCircle, Pencil, UtensilsCros
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
-import { Switch, Tag, useToast } from "../../components/ui";
+import { Switch, useToast } from "../../components/ui";
 import { Link } from "../../lib/router";
 import { useBackClose } from "../../lib/ux";
 
@@ -108,7 +108,6 @@ export default function Storefront() {
         <VendorAvatar vendor={{ name: v.name, avatar: v.avatar, color: "#173D32" }} size={60} />
         <div className="min-w-0 flex-1">
           <h1 className="font-display truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
-          {v.verified && <Tag tone="orange" className="mt-1">Vérifié</Tag>}
         </div>
         <button type="button" onClick={() => setEditing(true)} aria-label="Modifier le profil" className="goutte flex size-12 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90">
           <Pencil size={21} aria-hidden />

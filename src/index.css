@@ -68,6 +68,12 @@
   --color-danger: #ff9d90;
 }
 
+/* Accent cuivré des icônes ; il suit le fond sur lequel l'icône est posée. */
+:root { --ic-accent: #c4663a; }
+:root[data-theme="dark"] { --ic-accent: #f0a06a; }
+.bg-brand, .bg-mango { --ic-accent: var(--color-yellow); }
+.text-muted, .text-white, .text-danger, .text-closed-ink, .text-brand-ink, .glass-photo { --ic-accent: currentColor; }
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
@@ -159,7 +165,7 @@
 /* Goutte de mangue : boutons ronds avec une pointe en bas à gauche. */
 .goutte { border-radius: 50% 50% 50% 18% !important; }
 /* Jeton : capsule dont l'icône est posée dans un disque. */
-.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c94f42; margin-left: -10px; }
+.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c4663a; margin-left: -10px; }
 .jeton-doux > svg:first-child { background: var(--color-brand-soft); color: var(--color-brand-ink); --ic-accent: var(--color-mango); }
 /* Bulle : disque d'action avec son nom dessous. */
 .bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: var(--color-brand-soft); color: var(--color-brand-ink); font-style: normal; transition: transform 0.15s; }

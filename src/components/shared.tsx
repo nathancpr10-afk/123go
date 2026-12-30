@@ -1,4 +1,4 @@
-import { Heart, BadgeCheck } from "./icons";
+import { Heart } from "./icons";
 import clsx from "clsx";
 import type { Vendor } from "../lib/types";
 import { openStatus } from "../lib/hours";
@@ -31,10 +31,6 @@ export function StatusDot({ vendor, short }: { vendor: Pick<Vendor, "hours" | "f
       {short ? (s.open ? "Ouvert" : "Fermé") : s.label}
     </span>
   );
-}
-
-export function Verified({ className }: { className?: string }) {
-  return <BadgeCheck size={15} className={clsx("fill-yellow text-white", className)} aria-label="Maquis vérifié" />;
 }
 
 export function FavButton({ active, onClick, label, className, pop }: { active: boolean; onClick: () => void; label: string; className?: string; pop?: boolean }) {
