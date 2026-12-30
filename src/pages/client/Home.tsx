@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
+import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
 import { useStore } from "../../store/store";
@@ -299,6 +299,15 @@ export default function Home() {
               <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>
             )}
           </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/carte")}
+            aria-label="Carte de Ouagadougou"
+            className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] border border-white/[0.08] bg-surface px-3.5 text-[14px] font-semibold text-ink transition hover:border-white/20 active:scale-[0.98]"
+          >
+            <MapIcon size={17} aria-hidden />Carte
+          </button>
         </form>
 
         {/* Flux principal : STRICTEMENT photo sans cadre + nom boutique + prix en gris */}
@@ -414,6 +423,15 @@ export default function Home() {
             <SlidersHorizontal size={20} />
             {activeFilterCount > 0 && <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>}
           </button>
+          <span className="h-5 w-px bg-white/20" aria-hidden />
+          <button
+            type="button"
+            onClick={() => navigate("/carte")}
+            aria-label="Carte de Ouagadougou"
+            className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
+          >
+            <MapIcon size={21} />
+          </button>
         </div>
       </div>
 
@@ -450,6 +468,14 @@ export default function Home() {
               className="goutte flex size-11 shrink-0 items-center justify-center bg-brand text-white active:scale-90"
             >
               <ArrowRight size={20} />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/carte")}
+              aria-label="Carte de Ouagadougou"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sand active:scale-90"
+            >
+              <MapIcon size={20} />
             </button>
           </form>
 

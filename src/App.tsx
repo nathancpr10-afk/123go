@@ -8,6 +8,7 @@ import { ClientShell } from "./components/ClientShell";
 import { DishSheet } from "./components/DishSheet";
 import { useOnline } from "./lib/pwa";
 import Home from "./pages/client/Home";
+import MapPage from "./pages/client/MapPage";
 import VendorPage from "./pages/client/VendorPage";
 import Favorites from "./pages/client/Favorites";
 import Account from "./pages/client/Account";
@@ -75,7 +76,7 @@ function VendorRoutes({ path }: { path: string }) {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/recherche": "Recherche", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
+  "/recherche": "Recherche", "/carte": "Carte de Ouagadougou", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
   "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
@@ -100,6 +101,7 @@ function Routes() {
   if (path === "/favoris") page = <Favorites />;
   else if (path === "/compte") page = <Account />;
   else if (path === "/aide") page = <Help />;
+  else if (path === "/carte") page = <MapPage />;
   else if (path.startsWith("/vendeur/")) page = <VendorPage key={path} id={path.split("/")[2]} />;
   else page = <Home />;
 
