@@ -5,13 +5,16 @@ import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
 import { Logo } from "../../components/ui";
 
-/** Rail de gauche, ordinateur seulement. */
-const RAIL = [
+/** Rail de gauche, ordinateur seulement : les trois destinations principales d'abord,
+ *  puis les écrans secondaires (« Mes plats » reste accessible depuis la vitrine et le profil). */
+const RAIL_MAIN = [
   { to: "/pro/vitrine", label: "Vitrine", icon: Store },
-  { to: "/pro/plats", label: "Mes plats", icon: UtensilsCrossed },
   { to: "/pro", label: "Statistiques", icon: LayoutDashboard },
-  { to: "/pro/abonnement", label: "Abonnement", icon: Wallet },
   { to: "/pro/compte", label: "Profil", icon: UserRound },
+];
+const RAIL_SECONDARY = [
+  { to: "/pro/plats", label: "Mes plats", icon: UtensilsCrossed },
+  { to: "/pro/abonnement", label: "Abonnement", icon: Wallet },
   { to: "/pro/aide", label: "Aide", icon: HelpCircle },
 ];
 
@@ -34,21 +37,23 @@ export function VendorShell({ children }: { children: ReactNode }) {
         <Logo />
         <p className="mt-3 truncate text-[13px] font-semibold text-muted">{myVendor.name}</p>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Navigation vendeur">
-          {RAIL.map((t) => {
+          {[...RAIL_MAIN, ...RAIL_SECONDARY].map((t, i) => {
             const active = path === t.to;
             return (
-              <Link
-                key={t.to}
-                to={t.to}
-                aria-current={active ? "page" : undefined}
-                className={clsx(
-                  "flex min-h-11 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
-                  active ? "bg-brand text-white" : "text-ink hover:bg-sand"
-                )}
-              >
-                <t.icon size={18} />
-                {t.label}
-              </Link>
+              <span key={t.to} className="contents">
+                {i === RAIL_MAIN.length && <span className="my-2 border-t border-line" aria-hidden />}
+                <Link
+                  to={t.to}
+                  aria-current={active ? "page" : undefined}
+                  className={clsx(
+                    "flex min-h-11 items-center gap-2.5 rounded-full px-3.5 text-[14px] font-semibold transition-colors",
+                    active ? "bg-brand text-white" : "text-ink hover:bg-sand"
+                  )}
+                >
+                  <t.icon size={18} />
+                  {t.label}
+                </Link>
+              </span>
             );
           })}
         </nav>

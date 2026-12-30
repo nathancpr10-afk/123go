@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Download, LogOut, Store, UserRound, RotateCcw, ChevronRight, Smartphone, Wallet, LifeBuoy } from "../../components/icons";
+import { Download, LogOut, Store, UserRound, RotateCcw, ChevronRight, Smartphone, Wallet, LifeBuoy, UtensilsCrossed } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { navigate, useRoute } from "../../lib/router";
 import { Button, Logo, useToast } from "../../components/ui";
@@ -34,7 +34,7 @@ export default function Account() {
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-10 pt-6 md:pt-10">
       <header>
-        <h1 className="font-display text-3xl font-extrabold text-ink md:text-4xl">Compte</h1>
+        <h1 className="font-display text-3xl font-extrabold text-ink md:text-4xl">Profil</h1>
       </header>
 
       {!account ? (
@@ -107,12 +107,21 @@ export default function Account() {
         )}
 
         {inVendor && (
-          <Row
-            icon={<Wallet size={20} aria-hidden />}
-            title="Abonnement"
-            text="Gratuit pendant le lancement."
-            onClick={() => navigate("/pro/abonnement")}
-          />
+          <>
+            {/* Arbitrage audit : « Mes plats » vit sous le profil vendeur, jamais en onglet du bas. */}
+            <Row
+              icon={<UtensilsCrossed size={20} aria-hidden />}
+              title="Mes plats"
+              text="Disponibilité et modification de vos plats."
+              onClick={() => navigate("/pro/plats")}
+            />
+            <Row
+              icon={<Wallet size={20} aria-hidden />}
+              title="Abonnement"
+              text="Gratuit pendant le lancement."
+              onClick={() => navigate("/pro/abonnement")}
+            />
+          </>
         )}
 
         <Row

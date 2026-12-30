@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Compass, Heart, HelpCircle, MapPin, Menu, Store, UserRound, X } from "./icons";
+import { Check, ChevronDown, Heart, HelpCircle, House, LayoutDashboard, MapPin, Menu, Search, Store, UserRound, UtensilsCrossed, Wallet, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
@@ -7,11 +7,12 @@ import { QUARTIERS } from "../lib/geo";
 import { Logo, Sheet } from "./ui";
 import { useBackClose } from "../lib/ux";
 
+/** Navigation visée (audit) : Accueil · Recherche · Favoris · Profil. L'aide est secondaire, dans le tiroir et le profil. */
 const TABS = [
-  { to: "/", label: "Découvrir", icon: Compass },
-  { to: "/favoris", label: "Favoris & historique", icon: Heart },
-  { to: "/compte", label: "Compte", icon: UserRound },
-  { to: "/aide", label: "Aide & paramètres", icon: HelpCircle },
+  { to: "/", label: "Accueil", icon: House },
+  { to: "/recherche", label: "Recherche", icon: Search },
+  { to: "/favoris", label: "Favoris", icon: Heart },
+  { to: "/compte", label: "Profil", icon: UserRound },
 ];
 
 export function ClientShell({ children }: { children: ReactNode }) {
@@ -53,6 +54,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
     setSheetOpen(false);
     try { localStorage.setItem("123go:quartier", val); } catch { /* ignore */ }
   };
+  // Accueil couvre aussi la fiche boutique ; /aide n'allume aucun onglet (le quai affiche alors tous les noms).
   const isActive = (to: string) => (to === "/" ? path === "/" || path.startsWith("/vendeur") : path === to);
   const backToVendor = () => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); };
 
@@ -93,13 +95,25 @@ export function ClientShell({ children }: { children: ReactNode }) {
                   </Link>
                 );
               })}
+              <div className="my-2 border-t border-line" />
+              <Link
+                to="/aide"
+                onClick={(e) => { e.preventDefault(); setDrawerOpen(false); navigate("/aide", { replace: true }); }}
+                aria-current={path === "/aide" ? "page" : undefined}
+                className={clsx(
+                  "flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold transition-colors",
+                  path === "/aide" ? "bg-brand text-white" : "text-ink/80 hover:bg-sand hover:text-ink"
+                )}
+              >
+                <HelpCircle size={18} />Aide et paramètres
+              </Link>
               {role === "vendor" && (
                 <>
                   <div className="my-2 border-t border-line" />
-                  <Link to="/pro" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink">Accueil vendeur</Link>
-                  <Link to="/pro/plats" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink">Plats</Link>
-                  <Link to="/pro/vitrine" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink">Boutique</Link>
-                  <Link to="/pro/abonnement" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink">Abonnement</Link>
+                  <Link to="/pro/vitrine" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Store size={18} />Vitrine</Link>
+                  <Link to="/pro/plats" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><UtensilsCrossed size={18} />Mes plats</Link>
+                  <Link to="/pro" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><LayoutDashboard size={18} />Statistiques</Link>
+                  <Link to="/pro/abonnement" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Wallet size={18} />Abonnement</Link>
                 </>
               )}
             </nav>
@@ -133,31 +147,48 @@ export function ClientShell({ children }: { children: ReactNode }) {
             </button>
           </div>
 
-          {role === "vendor" && (
-            <button
-              type="button"
-              onClick={backToVendor}
-              className="shrink-0 rounded-[8px] border border-line bg-sand px-2.5 py-1.5 text-[12px] font-bold text-brand-ink hover:border-orange/40"
-            >
-              Espace vendeur
-            </button>
-          )}
+          <div className="flex shrink-0 items-center gap-2">
+            {/* Grand écran : les quatre onglets visibles ; le tiroir garde l'aide et les liens vendeur. */}
+            <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigation principale">
+              {TABS.map((t) => {
+                const active = isActive(t.to);
+                return (
+                  <Link
+                    key={t.to}
+                    to={t.to}
+                    aria-current={active ? "page" : undefined}
+                    className={clsx(
+                      "inline-flex h-11 items-center rounded-full px-3.5 text-[13px] font-bold transition-colors",
+                      active ? "bg-brand text-white" : "text-ink/75 hover:bg-sand hover:text-ink"
+                    )}
+                  >
+                    {t.label}
+                  </Link>
+                );
+              })}
+            </nav>
+            {role === "vendor" && (
+              <button
+                type="button"
+                onClick={backToVendor}
+                className="shrink-0 rounded-[8px] border border-line bg-sand px-2.5 py-1.5 text-[12px] font-bold text-brand-ink hover:border-orange/40"
+              >
+                Espace vendeur
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
       <main className="pb-24 md:pb-0">{children}</main>
 
-      {/* Mobile : barre de navigation basse (3 onglets : Découvrir, Activité, Compte) */}
+      {/* Mobile : quai Accueil · Recherche · Favoris · Profil, et le raccourci Vendeur pour un compte vendeur. */}
       <nav
         aria-label="Navigation mobile"
         className={clsx("pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
       >
         <div className="quai glass">
-          {[
-            { to: "/", label: "Découvrir", icon: Compass },
-            { to: "/favoris", label: "Favoris", icon: Heart },
-            { to: "/compte", label: "Compte", icon: UserRound },
-          ].map((t) => {
+          {TABS.map((t) => {
             const active = isActive(t.to);
             const Icon = t.icon;
             return (
@@ -184,7 +215,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
 
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Choisir un quartier">
         <div className="px-4 pb-5 pt-2">
-          <p className="mb-3 text-[13px] text-muted">Sélectionne ton quartier pour repérer plus vite les plats près de toi à Ouagadougou.</p>
+          <p className="mb-3 text-[13px] text-muted">Sélectionnez votre quartier pour repérer plus vite les plats près de vous à Ouagadougou.</p>
           <ul className="max-h-[55vh] space-y-1 overflow-y-auto">
             {["", ...Object.keys(QUARTIERS)].map((q) => {
               const selected = quartier === q;

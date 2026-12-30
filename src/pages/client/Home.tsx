@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, LocateFixed, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
@@ -8,7 +8,7 @@ import { CATEGORIES, categoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
 import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components/ui";
 import { OUAGA_CENTER, haversineKm } from "../../lib/geo";
-import { navigate } from "../../lib/router";
+import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { Heart } from "../../components/icons";
 import clsx from "clsx";
@@ -63,7 +63,15 @@ export default function Home() {
     catch { return {}; }
   });
   const [q, setQ] = useState(saved.q ?? "");
-  const [searchOpen, setSearchOpen] = useState(false);
+  // L'onglet Recherche arrive ici (/recherche) : la page de recherche s'ouvre aussitôt.
+  // La fermer laisse la liste des résultats affichée sous l'onglet Recherche.
+  const { path } = useRoute();
+  const [searchOpen, setSearchOpen] = useState(() => path === "/recherche");
+  const prevPath = useRef(path);
+  useEffect(() => {
+    if (path === "/recherche" && prevPath.current !== "/recherche") setSearchOpen(true);
+    prevPath.current = path;
+  }, [path]);
   useEffect(() => {
     if (!searchOpen) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setSearchOpen(false); };

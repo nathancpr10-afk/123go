@@ -172,7 +172,7 @@
 .bulle:active > i { transform: scale(0.92); }
 /* Quai : barre de navigation détachée, l'onglet actif s'étire et affiche son nom. */
 .quai { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: min(372px, calc(100% - 24px)); margin: 0 auto; padding: 6px; border-radius: 999px; border: 1px solid var(--color-line); box-shadow: 0 10px 30px rgb(10 18 11 / 0.22); pointer-events: auto; }
-.quai > a { display: flex; flex: 1 0 auto; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 52px; border-radius: 999px; color: var(--color-muted); font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
+.quai > a { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 44px; border-radius: 999px; color: var(--color-muted); font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
 .quai > a[aria-current="page"] { flex-grow: 2.6; background: var(--color-brand); color: #fff; --ic-accent: var(--color-yellow); }
 .quai > a:not([aria-current="page"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Aucune page active (abonnement, aide) : le quai affiche tous les noms. */

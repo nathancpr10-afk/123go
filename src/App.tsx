@@ -75,9 +75,9 @@ function VendorRoutes({ path }: { path: string }) {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/favoris": "Mes favoris", "/compte": "Mon compte", "/aide": "Aide et paramètres",
+  "/recherche": "Recherche", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
-  "/pro": "Mes statistiques", "/pro/compte": "Mon compte", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
+  "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
 
 function Routes() {
