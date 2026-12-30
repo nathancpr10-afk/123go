@@ -105,7 +105,7 @@ export default function Storefront() {
       </section>
 
       <header className="flex items-center gap-3 rounded-[20px] border border-line bg-surface p-4">
-        <VendorAvatar vendor={{ name: v.name, avatar: v.avatar, color: "#173D32" }} size={60} />
+        <VendorAvatar vendor={v} size={60} />
         <div className="min-w-0 flex-1">
           <h1 className="font-display truncate text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</h1>
         </div>

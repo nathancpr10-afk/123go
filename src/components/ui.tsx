@@ -300,13 +300,12 @@ export function SectionTitle({ kicker, children, right }: { kicker?: string; chi
   );
 }
 
-export function Tag({ children, tone = "neutral", className }: { children: ReactNode; tone?: "neutral" | "leaf" | "brick" | "orange" | "ink"; className?: string }) {
+export function Tag({ children, tone = "neutral", className }: { children: ReactNode; tone?: "neutral" | "leaf" | "brick" | "orange"; className?: string }) {
   const t = {
     neutral: "bg-sand text-ink",
     leaf: "bg-gombo-bg text-gombo",
     brick: "bg-closed-bg text-closed-ink",
     orange: "bg-warn-bg text-warn-ink",
-    ink: "bg-[#1B1613] text-ink border border-line",
   }[tone];
   return <span className={clsx("inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[11px] font-semibold", t, className)}>{children}</span>;
 }

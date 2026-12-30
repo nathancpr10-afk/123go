@@ -80,7 +80,7 @@ export function CommerceForm({
 
   const avatarBlock = (
         <div className="flex items-center gap-4">
-          <VendorAvatar vendor={{ name: name || "?", avatar, color: "#173D32" }} size={72} />
+          <VendorAvatar vendor={{ name: name || "?", avatar, color: "var(--color-brand-deep)" }} size={72} />
           <div className="min-w-0 flex-1">
             <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-[12px] border border-line bg-sand px-3.5 text-[13px] font-bold text-ink hover:border-brand">
               <Camera size={16} aria-hidden />{avatar ? "Changer la photo" : "Ajouter une photo"}
