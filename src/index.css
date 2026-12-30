@@ -164,16 +164,16 @@
 /* ---------- Silhouettes 123go ---------- */
 /* Goutte de mangue : boutons ronds avec une pointe en bas à gauche. */
 .goutte { border-radius: 50% 50% 50% 18% !important; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
-.goutte:active { transform: scale(0.9); }
+.goutte:active { transform: scale(0.88); filter: brightness(1.15); }
 /* Jeton : capsule dont l'icône est posée dans un disque. */
 .jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c4663a; margin-left: -10px; }
 /* Appui élastique des gros boutons d'action : ils s'écrasent sous le doigt et rebondissent au relâchement. */
 .jeton { transition: transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
-.jeton:active { transform: scale(0.965); }
+.jeton:active { transform: scale(0.95); filter: brightness(1.09); }
 /* Ressort tactile des boutons partagés (utile aussi au survol sur écran large). */
 .juicy { transition: transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
 @media (hover: hover) { .juicy:hover { transform: translateY(-1px); } }
-.juicy:active { transform: scale(0.94); }
+.juicy:active { transform: scale(0.92); filter: brightness(1.08); }
 .jeton-doux > svg:first-child { background: var(--color-brand-soft); color: var(--color-brand-ink); --ic-accent: var(--color-mango); }
 /* Bulle : disque d'action avec son nom dessous. */
 .bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: var(--color-brand-soft); color: var(--color-brand-ink); font-style: normal; transition: transform 0.15s; }
