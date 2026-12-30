@@ -1,29 +1,31 @@
 import { useState } from "react";
-import { ArrowLeft, ChevronDown, Mail, MessageCircle } from "../../components/icons";
+import { ArrowLeft, ChevronDown, Mail } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { navigate } from "../../lib/router";
 import { Switch } from "../../components/ui";
+import { SUPPORT_EMAIL } from "../../lib/config";
 
-const SUPPORT_PHONE = (import.meta.env.VITE_SUPPORT_PHONE as string | undefined)?.replace(/\D/g, "") ?? "";
-const SUPPORT_EMAIL = (import.meta.env.VITE_SUPPORT_EMAIL as string | undefined)?.trim() ?? "";
-
-const FAQ: { q: string; a: string }[] = [
-  {
-    q: "Comment récupérer un plat sur 123go. ?",
-    a: "Ouvre un plat, puis touche « Contacter » pour écrire au vendeur sur WhatsApp. Tu confirmes la disponibilité avec le vendeur et tu récupères ton plat sur place (Click & Collect, sans livraison).",
-  },
-  {
-    q: "Comment devenir vendeur avec mon compte existant ?",
-    a: "Un seul compte sert pour découvrir des plats et vendre. Depuis « Compte », choisis « Vous vendez des plats ? » pour créer ta boutique.",
-  },
-  {
-    q: "Combien coûte l'abonnement vendeur ?",
-    a: "Pendant le lancement, l'abonnement vendeur est gratuit jusqu'à nouvel ordre. Il n'y a aucun prélèvement automatique.",
-  },
-  {
-    q: "Dois-je renouveler pendant le lancement ?",
-    a: "Non, ta boutique reste visible sans rien payer. Plus tard, le renouvellement se fera depuis « Abonnement », par Mobile Money, avec une référence 123GO-XXXXX.",
-  },
+const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
+  { title: "Pour les clients", items: [
+    { q: "Comment récupérer un plat ?", a: "Ouvrez le plat et touchez la bulle WhatsApp pour demander s'il est disponible. Touchez ensuite « Itinéraire » et allez le chercher sur place. 123go ne livre pas et ne prend pas de paiement." },
+    { q: "Le vendeur ne répond pas sur WhatsApp", a: "Vérifiez sur sa boutique qu'elle est ouverte et regardez ses horaires. Si elle est fermée, réessayez pendant les heures d'ouverture ou choisissez un autre vendeur." },
+    { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques n'ont qu'une position approximative du quartier. Lisez le repère indiqué dans « Infos pratiques » et demandez confirmation au vendeur sur WhatsApp." },
+    { q: "Le plat est épuisé ou le prix a changé", a: "Sur la page du plat, touchez « Signaler un souci » et choisissez la raison. Confirmez toujours le prix avec le vendeur avant de vous déplacer." },
+    { q: "Comment donner un avis ?", a: "Connectez-vous, ouvrez la boutique et descendez jusqu'à « Avis des clients ». Touchez les étoiles pour noter, puis racontez votre expérience : propreté, qualité, accueil." },
+  ] },
+  { title: "Pour les vendeurs", items: [
+    { q: "Comment ouvrir ma boutique ?", a: "Dans « Compte », créez votre boutique avec le même compte. Ajoutez ensuite vos plats depuis « Boutique », puis « Mes plats »." },
+    { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Boutique », coupez l'interrupteur tout en haut. Pour un seul plat, allez dans « Mes plats » et mettez-le sur « Épuisé »." },
+    { q: "Comment changer mon numéro WhatsApp ?", a: "Dans « Boutique », touchez le crayon à droite de votre nom, changez le numéro puis « Enregistrer »." },
+    { q: "Ma boutique n'apparaît pas aux clients", a: "Vérifiez que vous avez au moins un plat, que la boutique est complète (quartier, numéro, horaires) et regardez l'état de votre abonnement dans « Compte »." },
+    { q: "Comment faire de bonnes photos ?", a: "Photographiez à la lumière du jour, l'assiette entière, sur un fond propre. Vous pouvez mettre jusqu'à 5 photos par plat." },
+    { q: "Combien coûte l'abonnement ?", a: "Il est gratuit pendant le lancement, jusqu'à nouvel ordre. Rien n'est prélevé automatiquement." },
+  ] },
+  { title: "Compte et application", items: [
+    { q: "J'ai oublié mon mot de passe", a: "La récupération automatique n'existe pas encore. Contactez le support par e-mail en indiquant le numéro utilisé à l'inscription." },
+    { q: "Mes données ont disparu", a: "Dans cette version de démonstration, les comptes et les plats sont enregistrés sur votre téléphone. Effacer les données du navigateur les supprime." },
+    { q: "Comment mettre 123go sur mon écran d'accueil ?", a: "Dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil »." },
+  ] },
 ];
 
 export default function Help() {
@@ -40,9 +42,6 @@ export default function Help() {
   const context = account
     ? `Compte : ${account.name} (${account.id}, ${role})`
     : "Visiteur non connecté";
-  const waHref = `https://wa.me/${SUPPORT_PHONE}?text=${encodeURIComponent(
-    `Bonjour le support 123go., j'ai besoin d'aide.\n${context}`
-  )}`;
   const mailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
     "Aide 123go."
   )}&body=${encodeURIComponent(`Bonjour l'équipe 123go.,\n\n${context}\n\nMa demande : `)}`;
@@ -63,20 +62,6 @@ export default function Help() {
       </p>
 
       <section className="mt-5 grid gap-2 sm:grid-cols-2">
-        {SUPPORT_PHONE ? (
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 rounded-[24px_24px_24px_8px] bg-piment p-4 text-white transition-colors hover:bg-piment-deep"
-          >
-            <MessageCircle size={22} className="shrink-0" />
-            <div className="min-w-0">
-              <p className="text-[14px] font-bold">Contacter sur WhatsApp</p>
-              <p className="truncate text-[12px] text-white/85">Message prérempli</p>
-            </div>
-          </a>
-        ) : null}
         {SUPPORT_EMAIL ? (
           <a
             href={mailHref}
@@ -91,20 +76,22 @@ export default function Help() {
         ) : null}
       </section>
 
-      <section className="mt-7">
-        <h2 className="font-display text-lg font-bold tracking-[-0.02em]">Questions fréquentes</h2>
-        <div className="mt-2.5 divide-y divide-line overflow-hidden rounded-[24px_24px_24px_8px] border border-line bg-surface">
-          {FAQ.map((item) => (
-            <details key={item.q} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-semibold text-ink hover:bg-bg/50">
-                <span>{item.q}</span>
-                <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
-              </summary>
-              <p className="px-4 pb-3.5 text-[13.5px] leading-relaxed text-muted">{item.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {FAQ.map((group) => (
+        <section key={group.title} className="mt-7">
+          <h2 className="font-display text-lg font-bold tracking-[-0.02em]">{group.title}</h2>
+          <div className="mt-2.5 divide-y divide-line overflow-hidden rounded-[24px_24px_24px_8px] border border-line bg-surface">
+            {group.items.map((item) => (
+              <details key={item.q} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[14px] font-semibold text-ink hover:bg-bg/50">
+                  <span>{item.q}</span>
+                  <ChevronDown size={16} className="shrink-0 text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="px-4 pb-3.5 text-[14px] leading-relaxed text-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <section className="mt-7 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
         <h2 className="font-display text-[16px] font-bold">Préférences d'e-mails</h2>

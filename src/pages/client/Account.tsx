@@ -117,7 +117,7 @@ export default function Account() {
         <Row
           icon={<LifeBuoy size={20} aria-hidden />}
           title="Aide et assistance"
-          text="WhatsApp, e-mail, questions fréquentes et préférences d'e-mails."
+          text="Réponses aux problèmes courants et préférences d'e-mails."
           onClick={() => navigate(inVendor ? "/pro/aide" : "/aide")}
         />
       </div>

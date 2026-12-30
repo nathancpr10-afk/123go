@@ -3,7 +3,7 @@ import { DEMO_MONTHLY } from "../data/seed";
 import { LAUNCH_FREE } from "./config";
 
 export function ratingOf(reviews: Review[], vendorId: string) {
-  const list = reviews.filter((r) => r.vendorId === vendorId);
+  const list = reviews.filter((r) => r.vendorId === vendorId && r.rating > 0);
   const count = list.length;
   const avg = count ? list.reduce((s, r) => s + r.rating, 0) / count : 0;
   return { avg, count };

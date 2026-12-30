@@ -120,7 +120,7 @@ export function DishSheet() {
   );
 
   return (
-    <Sheet open routed onClose={close} wide>
+    <Sheet open routed onClose={close} wide full>
       {!item ? (
         <div className="p-8 text-center">
           <p className="font-display text-xl font-bold">Ce plat n'est plus disponible</p>
@@ -128,21 +128,21 @@ export function DishSheet() {
           <Button className="mt-4" onClick={close}>Fermer</Button>
         </div>
       ) : (
-        <div className="flex h-[90dvh] flex-col bg-[#0C0907] md:grid md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
+        <div className="flex h-[100dvh] flex-col overflow-y-auto bg-[#0C0907] md:grid md:overflow-hidden md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
           {/* En-tête mobile : retour à gauche, partage et favori groupés à droite. */}
-          <div className="flex shrink-0 items-center justify-between px-4 pb-1 pt-2 md:hidden">
-            <button onClick={close} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-sand text-ink active:scale-90">
+          <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3 md:hidden">
+            <button onClick={close} aria-label="Retour" className="goutte flex size-11 items-center justify-center bg-[#0A0806]/80 text-white active:scale-90">
               <ArrowLeft size={20} />
             </button>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={share} aria-label="Partager ce plat" className="goutte flex size-11 items-center justify-center bg-sand text-ink active:scale-90"><Share2 size={20} /></button>
+              <button type="button" onClick={share} aria-label="Partager ce plat" className="goutte flex size-11 items-center justify-center bg-[#0A0806]/80 text-white active:scale-90"><Share2 size={20} /></button>
               <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} />
             </div>
           </div>
 
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
-          <div className="relative min-h-0 flex-1 px-4 pt-1 md:px-0">
-            <div className="relative h-full w-full overflow-hidden rounded-[16px] bg-sand md:rounded-none">
+          <div className="relative h-[68dvh] shrink-0 md:h-auto">
+            <div className="relative h-full w-full overflow-hidden bg-sand">
               <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" onTap={onPhotoTap} />
               {burst > 0 && (
                 <span key={burst} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
@@ -163,8 +163,8 @@ export function DishSheet() {
               {/* Titre + prix + notation étoiles directe */}
               <div>
                 <div className="min-w-0">
-                  <h2 className="font-display text-[22px] font-extrabold leading-tight tracking-[-0.02em] text-[#F7F2EA]">{item.dish.name}</h2>
-                  <p className="mt-0.5 text-[18px] font-extrabold tabular text-[#E85D04]">
+                  <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-[#F7F2EA]">{item.dish.name}</h2>
+                  <p className="my-1 text-[40px] font-extrabold leading-none tabular text-[#FF7A33]">
                     {fcfa(item.dish.price)}
                   </p>
                 </div>
@@ -210,8 +210,9 @@ export function DishSheet() {
                 <span className="sr-only">Voir la boutique</span>
               </button>
 
+              {report}
               {/* Actions principales : 1 seul orange plein (Itinéraire leaf), Contacter en contour */}
-              <div className="mt-3 flex items-center gap-3">
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-2 flex items-center gap-3 bg-[#0C0907] px-4 py-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
                   target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
@@ -223,7 +224,6 @@ export function DishSheet() {
                   className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-[#E85D04] px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
               </div>
-              {report}
             </div>
             <div className="hidden flex-1 overflow-y-auto px-5 pb-3 pt-4 md:block">
               <div className="mb-2.5 flex flex-wrap items-center gap-2">
@@ -233,7 +233,7 @@ export function DishSheet() {
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{item.dish.name}</h2>
-                <p className="shrink-0 text-[20px] font-extrabold tabular text-orange-deep">{fcfa(item.dish.price)}</p>
+                <p className="shrink-0 text-[32px] font-extrabold tabular text-orange-deep">{fcfa(item.dish.price)}</p>
               </div>
               {item.dish.description && (
                 <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-muted">{item.dish.description}</p>

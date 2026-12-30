@@ -269,14 +269,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const addReview: Store["addReview"] = useCallback((i) => {
     const d = dbRef.current;
     const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
-    if (!acc) return { ok: false, error: "Connectez-vous pour donner une note." };
+    if (!acc) return { ok: false, error: "Connectez-vous pour noter ou donner un avis." };
     const vendor = d.vendors.find((v) => v.id === i.vendorId);
     if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
-    if (!Number.isInteger(i.rating) || i.rating < 1 || i.rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
-    if (i.comment.trim().length < 3) return { ok: false, error: "Écrivez un petit commentaire." };
+    // Une fiche par client et par boutique : la note (0 = aucune) et le texte se complètent sans s'effacer.
+    const old = d.reviews.find((x) => x.vendorId === i.vendorId && x.accountId === acc.id);
+    const rating = i.rating || old?.rating || 0;
+    const comment = i.comment.trim() || old?.comment || "";
+    if (!Number.isInteger(rating) || rating < 0 || rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
+    if (!rating && comment.length < 3) return { ok: false, error: "Écrivez quelques mots." };
     const r: Review = {
       id: uid("r"), vendorId: i.vendorId, accountId: acc.id, author: acc.name.split(" ").map((p, k) => (k ? `${p[0]}.` : p)).join(" "),
-      rating: i.rating, comment: i.comment.trim(), quartier: i.quartier.trim(), photo: i.photo, createdAt: new Date().toISOString(),
+      rating, comment, quartier: i.quartier.trim(), photo: i.photo, createdAt: new Date().toISOString(),
     };
     update((s) => ({ ...s, reviews: [r, ...s.reviews.filter((x) => !(x.vendorId === r.vendorId && x.accountId === acc.id))] }));
     return { ok: true, data: r };

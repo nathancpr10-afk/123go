@@ -5,10 +5,10 @@ import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
 import { DAY_ORDER, DAYS_LONG, fmtTime, openStatus } from "../../lib/hours";
 import { directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
-import { distanceLabel, fcfa } from "../../lib/format";
+import { distanceLabel, fcfa, relativeDay } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
-import { Button, EmptyState, Field, SectionTitle, Sheet, StarInput, Stars, Tag, useToast } from "../../components/ui";
+import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
 import { FavButton, Img, StatusDot, VendorAvatar, Verified } from "../../components/shared";
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
@@ -17,7 +17,9 @@ export default function VendorPage({ id }: { id: string }) {
   const { pos } = useGeo();
   const toast = useToast();
   const [showMap, setShowMap] = useState(false);
-  const [reviewOpen, setReviewOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
+  const { addReview } = useStore();
 
   const vendor = db.vendors.find((v) => v.id === id);
   const isOwner = !!vendor && myVendor?.id === vendor.id;
@@ -35,6 +37,22 @@ export default function VendorPage({ id }: { id: string }) {
   const dishes = useMemo(() => sortDishesForVendor(id, db.dishes.filter((d) => d.vendorId === id)), [db.dishes, id]);
   const reviews = useMemo(() => db.reviews.filter((r) => r.vendorId === id).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)), [db.reviews, id]);
   const rating = ratingOf(db.reviews, id);
+  const opinions = reviews.filter((r) => r.comment);
+  const mine = account ? reviews.find((r) => r.accountId === account.id) : undefined;
+  const login = () => navigate(`/connexion?next=${encodeURIComponent(`/vendeur/${id}`)}`);
+  const rate = (stars: number) => {
+    if (!account) return login();
+    const r = addReview({ vendorId: id, rating: stars, comment: "", quartier: "" });
+    toast(r.ok ? "Merci pour votre note" : r.error, r.ok ? "ok" : "error");
+  };
+  const publish = () => {
+    if (!account) return login();
+    if (text.trim().length < 3) return setError("Écrivez quelques mots.");
+    const r = addReview({ vendorId: id, rating: 0, comment: text, quartier: "" });
+    if (!r.ok) return setError(r.error);
+    setText("");
+    toast("Avis publié");
+  };
 
   if (!vendor || !visible) {
     return (
@@ -147,18 +165,34 @@ export default function VendorPage({ id }: { id: string }) {
               )}
             </section>
 
-            {/* Notes */}
+            {/* Notes et avis */}
             <section id="notes" className="mt-10 scroll-mt-4">
-              {/* Une seule action « Noter » par écran : le bloc ci-dessous la porte (évite le choix double, loi de Hick). */}
-              <SectionTitle>Notes ({reviews.length})</SectionTitle>
+              <SectionTitle>Avis des clients ({opinions.length})</SectionTitle>
               {!isOwner && (
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-line bg-surface p-4">
-                  <div>
-                    <p className="text-sm font-semibold">Notez {vendor.name}</p>
-                    <p className="text-xs text-muted">Partagez votre expérience sur 5 étoiles</p>
-                  </div>
-                  <StarInput value={0} onChange={() => (account ? setReviewOpen(true) : navigate(`/connexion?next=${encodeURIComponent(`/vendeur/${vendor.id}`)}`))} />
+                <div className="mb-4 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
+                  <p className="text-sm font-semibold">Votre note</p>
+                  <StarInput value={mine?.rating ?? 0} onChange={rate} />
+                  <label htmlFor="avis-texte" className="mt-2 block text-sm font-semibold">Racontez votre expérience</label>
+                  <p className="mb-2 text-xs text-muted">Propreté du lieu, qualité, accueil. Texte seulement.</p>
+                  <TextArea id="avis-texte" value={text} maxLength={500} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Ex. L'endroit est propre et les assiettes sont bien lavées." />
+                  {error && <p role="alert" className="mt-1.5 text-sm font-medium text-closed-ink">{error}</p>}
+                  <Button full className="mt-3" onClick={publish}>Publier mon avis</Button>
                 </div>
+              )}
+              {opinions.length === 0 ? (
+                <p className="rounded-[16px] bg-sand/60 p-4 text-sm text-muted">Aucun avis pour le moment.</p>
+              ) : (
+                <ul className="space-y-2.5">
+                  {opinions.map((r) => (
+                    <li key={r.id} className="rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
+                      <p className="flex items-center justify-between gap-2 text-[13px] font-bold">
+                        <span>{r.author}{r.quartier && <span className="font-normal text-muted"> · {r.quartier}</span>}</span>
+                        <span className="font-normal text-muted">{relativeDay(r.createdAt)}</span>
+                      </p>
+                      <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-ink/90">{r.comment}</p>
+                    </li>
+                  ))}
+                </ul>
               )}
             </section>
           </div>
@@ -217,33 +251,6 @@ export default function VendorPage({ id }: { id: string }) {
         </div>
       </div>
 
-      <ReviewSheet open={reviewOpen} onClose={() => setReviewOpen(false)} vendorId={vendor.id} vendorName={vendor.name} />
     </div>
-  );
-}
-
-function ReviewSheet({ open, onClose, vendorId, vendorName }: { open: boolean; onClose: () => void; vendorId: string; vendorName: string }) {
-  const { addReview } = useStore();
-  const toast = useToast();
-  const [rating, setRating] = useState(0);
-  const [error, setError] = useState("");
-
-  const submit = () => {
-    if (!rating) return setError("Choisissez une note de 1 à 5 étoiles.");
-    const r = addReview({ vendorId, rating, comment: "", quartier: "" });
-    if (!r.ok) return setError(r.error);
-    toast("Merci pour votre note");
-    setRating(0); setError("");
-    onClose();
-  };
-
-  return (
-    <Sheet open={open} onClose={onClose} title={`Noter ${vendorName}`}>
-      <div className="space-y-4 p-5">
-        <Field label="Votre note"><StarInput value={rating} onChange={setRating} /></Field>
-        {error && <p role="alert" className="text-sm font-medium text-brick">{error}</p>}
-        <Button full onClick={submit}>Envoyer ma note</Button>
-      </div>
-    </Sheet>
   );
 }
