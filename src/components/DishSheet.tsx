@@ -6,7 +6,7 @@ import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
 import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
-import { Button, Sheet, Tag, useToast } from "./ui";
+import { Button, Img, Sheet, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
@@ -40,6 +40,28 @@ export function DishSheet() {
   const photoList = item
     ? (item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [])
     : [];
+  const others = item
+    ? catalog.filter((c) => c.vendor.id === item.vendor.id && c.dish.id !== item.dish.id && c.dish.available).slice(0, 6)
+    : [];
+  const othersBlock = others.length > 0 && (
+    <section className="mt-4" aria-label="Autres plats de cette boutique">
+      <h3 className="font-display text-[15px] font-bold text-ink">Autres plats de {item?.vendor.name}</h3>
+      <ul className="mt-2 divide-y divide-line/70">
+        {others.map((o) => (
+          <li key={o.dish.id}>
+            <button type="button" onClick={() => setQuery("plat", o.dish.id)} className="flex min-h-14 w-full items-center gap-3 py-1.5 text-left">
+              <span className="size-11 shrink-0 overflow-hidden rounded-[8px] bg-sand"><Img src={o.dish.photo} alt="" fallbackLabel="" className="size-full" /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[14px] font-semibold text-ink">{o.dish.name}</span>
+                <span className="block text-[13px] font-bold text-price tabular">{fcfa(o.dish.price)}</span>
+              </span>
+              <ArrowRight size={16} className="shrink-0 text-muted" aria-hidden />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
 
   const toast = useToast();
   const [burst, setBurst] = useState(0);
@@ -155,7 +177,8 @@ export function DishSheet() {
           <div className="flex shrink-0 flex-col bg-bg md:min-h-0 md:flex-1 md:bg-transparent">
             <div className="px-4 pb-4 pt-3 md:hidden">
               {/* Ligne statut */}
-              <div className="mb-2 flex items-center gap-2">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Tag>{categoryLabel(item.dish.category)}</Tag>
                 {item.dish.available ? <Tag tone="leaf">Disponible</Tag> : <Tag tone="brick">Épuisé</Tag>}
                 <StatusDot vendor={item.vendor} />
               </div>
@@ -189,7 +212,7 @@ export function DishSheet() {
               </div>
 
               {item.dish.description && (
-                <p className="line-clamp-2 text-[13px] leading-snug text-muted">{item.dish.description}</p>
+                <p className="text-[13px] leading-snug text-muted">{item.dish.description}</p>
               )}
 
               {/* Carte boutique */}
@@ -211,17 +234,18 @@ export function DishSheet() {
               </button>
 
               {report}
-              {/* Actions principales : 1 seul orange plein (Itinéraire leaf), Contacter en contour */}
+              {othersBlock}
+              {/* Actions principales : 1 seul bouton plein (Itinéraire), WhatsApp nommé en contour */}
               <div className="sticky bottom-0 -mx-4 -mb-4 mt-2 flex items-center gap-3 bg-bg px-4 py-3">
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
                   target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
-                  className="goutte flex size-14 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90"
-                ><MessageCircle size={26} /></a>
+                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                ><MessageCircle size={18} />WhatsApp</a>
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                  className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
               </div>
             </div>
@@ -255,6 +279,7 @@ export function DishSheet() {
               </button>
 
               {report}
+              {othersBlock}
             </div>
 
             <div className="hidden shrink-0 border-t border-line bg-bg px-4 py-3 md:block">
@@ -262,12 +287,12 @@ export function DishSheet() {
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
                   target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp"
-                  className="goutte flex size-14 shrink-0 items-center justify-center bg-brand/15 text-brand-ink active:scale-90"
-                ><MessageCircle size={26} /></a>
+                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                ><MessageCircle size={18} />WhatsApp</a>
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                  className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
               </div>
             </div>
