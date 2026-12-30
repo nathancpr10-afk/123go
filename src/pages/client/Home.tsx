@@ -38,6 +38,61 @@ function fuzzyIncludes(haystack: string, query: string): boolean {
   return haystack.split(/\s+/).some((w) => editDistance(w, query) <= (query.length >= 6 ? 2 : 1));
 }
 
+/** Synonymes locaux : le mot tapé ne correspond pas toujours à celui de la carte ou de la description. */
+const SYNONYMS: Record<string, string[]> = {
+  to: ["foutou"],
+  foutou: ["to"],
+  maquis: ["grillades", "braise"],
+  braise: ["grille"],
+  grille: ["braise"],
+  burger: ["burgers"],
+  burgers: ["burger"],
+  sandwich: ["sandwichs"],
+  sandwichs: ["sandwich"],
+};
+
+/** Chaque mot de la recherche doit retrouver sa place (ou un synonyme) dans le texte du plat. */
+function textMatches(haystack: string, cleanQuery: string): boolean {
+  if (!cleanQuery) return true;
+  if (haystack.includes(cleanQuery)) return true;
+  return cleanQuery.split(/\s+/).filter(Boolean).every((t) =>
+    fuzzyIncludes(haystack, t) || (SYNONYMS[t] ?? []).some((s) => fuzzyIncludes(haystack, s)));
+}
+
+interface ParsedQuery { text: string; maxPrice: number | null; near: boolean; open: boolean; }
+
+/**
+ * La phrase tapée est comprise : « moins de 2 000 », « 1 500 F », « pas cher » valent un
+ * prix maximum ; « près de moi / proche » et « ouvert / ce soir » valent des filtres.
+ * Ces mots sont retirés du texte cherché pour ne pas filtrer sur du vide.
+ */
+function parseQuery(raw: string): ParsedQuery {
+  const nq = norm(raw);
+  let text = nq;
+  let maxPrice: number | null = null;
+  const take = (m: RegExpMatchArray) => {
+    const n = parseInt(m[1].replace(/[\s.]/g, ""), 10);
+    if (!(n >= 100 && n <= 100000)) return;
+    maxPrice = n;
+    text = text.replace(m[0], " ").replace(/\b(fcfa|f|moins de|au maximum|max|jusqu a|inferieur a)\b/g, " ").replace(/\s+/g, " ").trim();
+  };
+  const m1 = nq.match(/(?:moins de|au maximum|max|jusqu a|inferieur a|<=|<)\s*(\d[\d\s.]*\d|\d)/);
+  if (m1) take(m1);
+  if (maxPrice === null) {
+    const m2 = nq.match(/(\d[\d\s.]*\d|\d)\s*(?:fcfa|f)\b/);
+    if (m2) take(m2);
+  }
+  if (maxPrice === null && /\b(pas cher|petit prix|moins cher|economique)\b/.test(nq)) {
+    maxPrice = 1000;
+    text = text.replace(/\b(pas cher|petit prix|moins cher|economique)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  const near = /\b(pres de moi|pres d ici|proches?|autour de moi|a proximite|proximite)\b/.test(nq);
+  if (near) text = text.replace(/\b(pres de moi|pres d ici|proches?|autour de moi|a proximite|proximite)\b/g, " ").replace(/\s+/g, " ").trim();
+  const open = /\b(ouverte?|ce soir|maintenant|tout de suite)\b/.test(nq);
+  if (open) text = text.replace(/\b(ouverte?|ce soir|maintenant|tout de suite)\b/g, " ").replace(/\s+/g, " ").trim();
+  return { text, maxPrice, near, open };
+}
+
 function Highlight({ text, query }: { text: string; query: string }) {
   const at = norm(text).indexOf(norm(query));
   // norm() peut changer la longueur : on ne surligne que si les positions correspondent.
@@ -59,7 +114,7 @@ export default function Home() {
   const toast = useToast();
   // Recherche et filtres retrouvés quand on revient sur la liste (le temps de la visite).
   const [saved] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem("123go:feed") ?? "{}") as { q?: string; filters?: FilterId[]; cat?: CategoryId | "all" }; }
+    try { return JSON.parse(sessionStorage.getItem("123go:feed") ?? "{}") as { q?: string; filters?: FilterId[]; cat?: CategoryId | "all"; maxPrice?: string }; }
     catch { return {}; }
   });
   const [q, setQ] = useState(saved.q ?? "");
@@ -101,12 +156,29 @@ export default function Home() {
   };
   const [filters, setFilters] = useState<FilterId[]>(saved.filters ?? []);
   const [cat, setCat] = useState<CategoryId | "all">(saved.cat ?? "all");
+  const [maxPriceInput, setMaxPriceInput] = useState(saved.maxPrice ?? "");
+  // Critères compris dans la phrase tapée, retirés un par un depuis les puces de la liste
+  // (clé : la phrase exacte qui les a produits).
+  const [dismissed, setDismissed] = useState<{ price?: string; near?: string; open?: string }>({});
   useEffect(() => {
-    try { sessionStorage.setItem("123go:feed", JSON.stringify({ q, filters, cat })); } catch { /* ignore */ }
-  }, [q, filters, cat]);
+    try { sessionStorage.setItem("123go:feed", JSON.stringify({ q, filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
+  }, [q, filters, cat, maxPriceInput]);
   useBackClose(searchOpen, () => setSearchOpen(false));
   const [filterOpen, setFilterOpen] = useState(false);
-  const activeFilterCount = filters.length + (cat !== "all" ? 1 : 0);
+  const parsed = useMemo(() => parseQuery(q), [q]);
+  const nq = norm(q);
+  const manualMax = (() => { const n = parseInt(maxPriceInput.replace(/\D/g, ""), 10); return maxPriceInput && n >= 100 && n <= 100000 ? n : null; })();
+  const effMax = manualMax ?? (parsed.maxPrice !== null && dismissed.price !== nq ? parsed.maxPrice : null);
+  const parsedNearActive = parsed.near && dismissed.near !== nq;
+  const nearActive = filters.includes("near") || parsedNearActive;
+  const parsedOpenActive = parsed.open && dismissed.open !== nq;
+  const openActive = filters.includes("open") || parsedOpenActive;
+  const activeFilterCount = filters.length + (cat !== "all" ? 1 : 0) + (effMax !== null ? 1 : 0)
+    + (parsedNearActive && !filters.includes("near") ? 1 : 0) + (parsedOpenActive && !filters.includes("open") ? 1 : 0);
+  // « Près de moi » compris dans la phrase : la position est demandée une seule fois.
+  useEffect(() => {
+    if (nearActive && !geo.pos && geo.status === "idle") void geo.request();
+  }, [nearActive, geo]);
 
   const toggle = async (id: FilterId) => {
     if (id === "near" && !filters.includes("near")) {
@@ -121,26 +193,26 @@ export default function Home() {
   };
 
   const results = useMemo(() => {
-    const nq = norm(q);
     const ref = geo.pos ?? OUAGA_CENTER;
     return catalog
       .filter(({ dish, vendor, open }) => {
         if (cat !== "all" && dish.category !== cat) return false;
-        if (nq && !fuzzyIncludes(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${categoryLabel(dish.category)}`), nq)) return false;
-        if (filters.includes("open") && !(open && dish.available)) return false;
+        if (!textMatches(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${categoryLabel(dish.category)}`), parsed.text)) return false;
+        if (openActive && !(open && dish.available)) return false;
         if (filters.includes("cheap") && dish.price >= 1000) return false;
-        if (filters.includes("near") && haversineKm(ref, vendor) > 5) return false;
+        if (effMax !== null && dish.price > effMax) return false;
+        if (nearActive && haversineKm(ref, vendor) > 5) return false;
         return true;
       })
       .sort((a, b) => {
-        if (filters.includes("near")) return haversineKm(ref, a.vendor) - haversineKm(ref, b.vendor);
+        if (nearActive) return haversineKm(ref, a.vendor) - haversineKm(ref, b.vendor);
         const sa = (a.dish.available ? 2 : 0) + (a.open ? 1 : 0);
         const sb = (b.dish.available ? 2 : 0) + (b.open ? 1 : 0);
         return sb - sa || b.rating.avg - a.rating.avg;
       });
-  }, [catalog, q, filters, cat, geo.pos]);
+  }, [catalog, parsed, filters, cat, geo.pos, effMax, nearActive, openActive]);
 
-  const pristine = !q && filters.length === 0 && cat === "all";
+  const pristine = !q && filters.length === 0 && cat === "all" && effMax === null;
   const feedList = useMemo(() => {
     if (!pristine) return results;
     const seen = new Map<string, number>();
@@ -152,30 +224,33 @@ export default function Home() {
     });
   }, [results, pristine]);
 
-  const reset = () => { setQ(""); setFilters([]); setCat("all"); };
+  const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); };
 
   // Filtres actifs affichés en puces : on voit ce qui réduit la liste et on retire d'un toucher.
   const chips = [
-    ...(q ? [{ key: "q", label: `« ${q} »`, remove: () => setQ("") }] : []),
-    ...FILTERS.filter((x) => filters.includes(x.id)).map((x) => ({ key: x.id, label: x.label, remove: () => setFilters((f) => f.filter((i) => i !== x.id)) })),
+    ...(q && parsed.text ? [{ key: "q", label: `« ${q} »`, remove: () => setQ("") }] : []),
+    ...(effMax !== null ? [{ key: "price", label: `≤ ${fcfa(effMax)}`, remove: manualMax !== null ? () => setMaxPriceInput("") : () => setDismissed((d) => ({ ...d, price: nq })) }] : []),
+    ...(nearActive ? [{ key: "near", label: "Près de moi", remove: () => { if (filters.includes("near")) setFilters((f) => f.filter((i) => i !== "near")); if (parsedNearActive) setDismissed((d) => ({ ...d, near: nq })); } }] : []),
+    ...(openActive ? [{ key: "open", label: "Ouvert", remove: () => { if (filters.includes("open")) setFilters((f) => f.filter((i) => i !== "open")); if (parsedOpenActive) setDismissed((d) => ({ ...d, open: nq })); } }] : []),
+    ...FILTERS.filter((x) => x.id === "cheap" && filters.includes("cheap")).map((x) => ({ key: x.id, label: x.label, remove: () => setFilters((f) => f.filter((i) => i !== x.id)) })),
     ...(cat !== "all" ? [{ key: "cat", label: categoryLabel(cat), remove: () => setCat("all") }] : []),
   ];
 
   // Suggestions pendant la saisie : plats et boutiques qui correspondent.
   const suggestions = useMemo(() => {
-    const nq = norm(q);
+    const nq = parsed.text;
     if (nq.length < 2) return [];
     const out: { key: string; label: string; sub: string; to: string }[] = [];
     const vendors = new Set<string>();
     for (const { dish, vendor } of catalog) {
-      if (!vendors.has(vendor.id) && fuzzyIncludes(norm(`${vendor.name} ${vendor.quartier}`), nq)) {
+      if (!vendors.has(vendor.id) && textMatches(norm(`${vendor.name} ${vendor.quartier}`), nq)) {
         vendors.add(vendor.id);
         out.push({ key: `v-${vendor.id}`, label: vendor.name, sub: `Boutique · ${vendor.quartier}`, to: `/vendeur/${vendor.id}` });
       }
-      if (fuzzyIncludes(norm(dish.name), nq)) out.push({ key: dish.id, label: dish.name, sub: `${fcfa(dish.price)} · ${vendor.name}`, to: `/?plat=${dish.id}` });
+      if (textMatches(norm(dish.name), nq)) out.push({ key: dish.id, label: dish.name, sub: `${fcfa(dish.price)} · ${vendor.name}`, to: `/?plat=${dish.id}` });
     }
     return out.slice(0, 8);
-  }, [catalog, q]);
+  }, [catalog, parsed]);
 
   return (
     <div className="anim-rise relative">
@@ -185,7 +260,7 @@ export default function Home() {
         <h1 className="sr-only">Plats près de chez vous à Ouagadougou</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
             <input
               type="search"
@@ -193,7 +268,7 @@ export default function Home() {
               onChange={(e) => setQ(e.target.value)}
               aria-label="Rechercher un plat ou un maquis"
               placeholder="Plat, maquis, quartier..."
-              className="h-12 w-full rounded-[14px] border border-white/[0.07] bg-surface pl-11 pr-10 text-[15px] text-ink shadow-[0_4px_20px_rgba(0,0,0,0.3)] placeholder:text-muted focus:border-brand focus:outline-none"
+              className="h-12 w-full min-w-0 rounded-[14px] border border-white/[0.07] bg-surface pl-11 pr-10 text-[15px] text-ink shadow-[0_4px_20px_rgba(0,0,0,0.3)] placeholder:text-muted focus:border-brand focus:outline-none"
             />
             {q && (
               <button
@@ -243,7 +318,7 @@ export default function Home() {
             <EmptyState
               icon={<SearchX size={20} />}
               title="Aucun plat trouvé"
-              text="Essaie un autre mot, retire un filtre ou choisis une rubrique."
+              text="Essayez un autre mot, retirez un filtre ou choisissez une rubrique."
               action={
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={reset}>Tout afficher</Button>
@@ -254,14 +329,14 @@ export default function Home() {
               }
             />
           ) : (
-            <div className="flex snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3 stagger">
+            <div className="flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3 stagger">
               {feedList.map((item) => {
                 const liked = favorites.dishes.includes(item.dish.id);
                 return (
                   <article
                     key={item.dish.id}
                     onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                    className="group block snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+                    className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                   >
                     <div className={clsx(chips.length > 0 ? "h-[calc(100dvh-264px)] min-h-[340px]" : "h-[calc(100dvh-176px)] min-h-[420px]", "relative w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-[4/3]")}>
                       {(() => {
@@ -357,7 +432,7 @@ export default function Home() {
             >
               <ArrowLeft size={20} />
             </button>
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" />
               <input
                 type="search"
@@ -366,7 +441,7 @@ export default function Home() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Plat, maquis…"
-                className="h-11 w-full rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand"
+                className="h-11 w-full min-w-0 rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>
             <button
@@ -378,7 +453,7 @@ export default function Home() {
             </button>
           </form>
 
-          <div className="flex-1 overflow-y-auto px-4 py-3">
+          <div className="mx-auto w-full max-w-2xl flex-1 overflow-y-auto px-4 py-3">
             {suggestions.length > 0 && (
               <ul className="mb-4 divide-y divide-line/60" aria-label="Suggestions">
                 {suggestions.map((s) => (
@@ -389,14 +464,14 @@ export default function Home() {
                         setSearchOpen(false);
                         setQ("");
                         // La liste disparaît aussitôt : on enregistre tout de suite la recherche vidée.
-                        try { sessionStorage.setItem("123go:feed", JSON.stringify({ q: "", filters, cat })); } catch { /* ignore */ }
+                        try { sessionStorage.setItem("123go:feed", JSON.stringify({ q: "", filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
                         navigate(s.to, { replace: true });
                       }}
                       className="flex min-h-14 w-full items-center gap-3 text-left"
                     >
                       <Search size={16} className="shrink-0 text-muted" aria-hidden />
                       <span className="min-w-0">
-                        <span className="block truncate text-[15px] text-ink"><Highlight text={s.label} query={q} /></span>
+                        <span className="block truncate text-[15px] text-ink"><Highlight text={s.label} query={parsed.text} /></span>
                         <span className="block truncate text-[12px] text-muted">{s.sub}</span>
                       </span>
                     </button>
@@ -493,6 +568,47 @@ export default function Home() {
               );
             })}
             </div>
+          </fieldset>
+
+          <fieldset className="mt-5">
+            <legend className="mb-2.5 text-[14px] font-bold text-ink">Prix maximum</legend>
+            <div className="flex items-center gap-2">
+              <div className="relative min-w-0 flex-1">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  value={maxPriceInput}
+                  onChange={(e) => setMaxPriceInput(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                  aria-label="Prix maximum en francs CFA"
+                  placeholder="Ex. : 2 000"
+                  className="h-11 w-full min-w-0 rounded-[14px] border border-line bg-surface pl-4 pr-12 text-[15px] tabular text-ink placeholder:text-muted focus:border-brand focus:outline-none"
+                />
+                <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[13px] font-bold text-muted">F</span>
+              </div>
+              {maxPriceInput && (
+                <button type="button" onClick={() => setMaxPriceInput("")} aria-label="Effacer le prix maximum" className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink"><X size={16} /></button>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              {[500, 1000, 2000, 3000].map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={manualMax === p}
+                  onClick={() => setMaxPriceInput(manualMax === p ? "" : String(p))}
+                  className={clsx("inline-flex h-11 items-center rounded-full border px-3.5 text-[13px] font-semibold tabular transition-colors", manualMax === p ? "border-brand bg-brand/15 text-ink" : "border-line bg-sand text-ink hover:border-brand/50")}
+                >
+                  ≤ {num(p)} F
+                </button>
+              ))}
+            </div>
+            {parsed.maxPrice !== null && manualMax === null && dismissed.price !== nq && (
+              <p className="mt-2 text-[12.5px] leading-snug text-muted">Votre recherche « {q} » est comprise comme : au maximum {fcfa(parsed.maxPrice)}. Ce critère se retire depuis la liste.</p>
+            )}
+            {maxPriceInput !== "" && manualMax === null && (
+              <p className="mt-2 text-[12.5px] text-muted">Indiquez un montant entre 100 et 100 000 F.</p>
+            )}
           </fieldset>
 
           <fieldset className="mt-5">
