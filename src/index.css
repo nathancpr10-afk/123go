@@ -93,7 +93,7 @@
     overscroll-behavior-y: none;
   }
   button, a, input, select, textarea { font: inherit; }
-  button { cursor: pointer; }
+  button { cursor: pointer; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
   :focus-visible { outline: 2px solid var(--color-brand-ink); outline-offset: 3px; border-radius: 6px; }
   input, select, textarea { font-size: 16px; }
 }
@@ -163,22 +163,32 @@
 
 /* ---------- Silhouettes 123go ---------- */
 /* Goutte de mangue : boutons ronds avec une pointe en bas à gauche. */
-.goutte { border-radius: 50% 50% 50% 18% !important; }
+.goutte { border-radius: 50% 50% 50% 18% !important; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
+.goutte:active { transform: scale(0.9); }
 /* Jeton : capsule dont l'icône est posée dans un disque. */
 .jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c4663a; margin-left: -10px; }
+/* Appui élastique des gros boutons d'action : ils s'écrasent sous le doigt et rebondissent au relâchement. */
+.jeton { transition: transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
+.jeton:active { transform: scale(0.965); }
+/* Ressort tactile des boutons partagés (utile aussi au survol sur écran large). */
+.juicy { transition: transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
+@media (hover: hover) { .juicy:hover { transform: translateY(-1px); } }
+.juicy:active { transform: scale(0.94); }
 .jeton-doux > svg:first-child { background: var(--color-brand-soft); color: var(--color-brand-ink); --ic-accent: var(--color-mango); }
 /* Bulle : disque d'action avec son nom dessous. */
 .bulle > i { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50% 50% 50% 18%; background: var(--color-brand-soft); color: var(--color-brand-ink); font-style: normal; transition: transform 0.15s; }
 .bulle:active > i { transform: scale(0.92); }
 /* Quai : barre de navigation détachée, l'onglet actif s'étire et affiche son nom. */
 .quai { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: min(372px, calc(100% - 24px)); margin: 0 auto; padding: 6px; border-radius: 999px; border: 1px solid var(--color-line); box-shadow: 0 10px 30px rgb(10 18 11 / 0.22); pointer-events: auto; }
-.quai > a { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 44px; border-radius: 999px; color: var(--color-muted); font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s; }
+.quai > a { display: flex; flex: 1 1 0; align-items: center; justify-content: center; gap: 8px; height: 48px; min-width: 44px; border-radius: 999px; color: var(--color-muted); font-size: 13px; font-weight: 800; transition: flex-grow 0.25s, background-color 0.25s, color 0.25s, transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
+.quai > a:active { transform: scale(0.92); }
 .quai > a[aria-current="page"] { flex-grow: 2.6; background: var(--color-brand); color: #fff; --ic-accent: var(--color-yellow); }
 .quai > a:not([aria-current="page"]) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 /* Aucune page active (abonnement, aide) : le quai affiche tous les noms. */
 .quai:not(:has([aria-current="page"])) > a { flex-direction: column; gap: 2px; font-size: 11px; }
 .quai:not(:has([aria-current="page"])) > a > span { position: static; width: auto; height: auto; clip-path: none; }
 /* Raccourci vers l'espace vendeur, toujours à portée dans le quai client. */
-.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 60px; height: 48px; border-radius: 999px; border: 1px solid var(--color-brand-ink); background: var(--color-brand-soft); color: var(--color-brand-ink); font-size: 10px; font-weight: 800; line-height: 1.1; }
+.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; min-width: 60px; height: 48px; border-radius: 999px; border: 1px solid var(--color-brand-ink); background: var(--color-brand-soft); color: var(--color-brand-ink); font-size: 10px; font-weight: 800; line-height: 1.1; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
+.quai > .quai-vendeur:active { transform: scale(0.92); }
 /* Les photos ne sont pas sélectionnables ni enregistrables par appui long. */
 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }

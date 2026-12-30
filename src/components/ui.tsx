@@ -36,7 +36,7 @@ export function Button({ variant = "primary", size = "md", full, loading, classN
       {...rest}
       disabled={disabled || loading}
       className={clsx(
-        "inline-flex items-center justify-center gap-2.5 rounded-full font-bold transition-colors active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none",
+        "juicy inline-flex items-center justify-center gap-2.5 rounded-full font-bold disabled:opacity-50 disabled:pointer-events-none",
         // Les deux tailles restent ≥ 44 px de haut : cible tactile minimale (loi de Fitts).
         // Règle 94 : CTA principal 48 px, boutons secondaires 44 px.
         size === "sm" ? "h-11 px-3 text-[13px]" : variant === "primary" ? "h-12 px-4 text-[14px]" : "h-11 px-4 text-[14px]",
@@ -52,7 +52,7 @@ export function Button({ variant = "primary", size = "md", full, loading, classN
 export function IconButton({ label, className, children, ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   return (
     <button aria-label={label} title={label} {...rest}
-      className={clsx("goutte inline-flex size-11 items-center justify-center bg-sand transition-colors hover:bg-sand/70 active:scale-95", className)}>
+      className={clsx("juicy goutte inline-flex size-11 items-center justify-center bg-sand hover:bg-sand/70", className)}>
       {children}
     </button>
   );
@@ -65,7 +65,7 @@ export function Chip({ active, children, className, ...rest }: ButtonHTMLAttribu
       aria-pressed={active}
       {...rest}
       className={clsx(
-        "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors",
+        "juicy inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold",
         active ? "border-brand bg-brand/15 text-ink" : "border-line bg-surface text-ink hover:border-brand/50",
         className
       )}
@@ -81,7 +81,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
     <button
       role="switch" aria-checked={checked} aria-label={label} type="button"
       onClick={() => onChange(!checked)}
-      className="flex h-11 w-12 shrink-0 items-center"
+      className="juicy flex h-11 w-12 shrink-0 items-center"
     >
       <span className={clsx("relative block h-7 w-12 rounded-full border transition-colors", checked ? "border-gombo bg-gombo" : "border-line bg-sand")}>
         <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5")} />
