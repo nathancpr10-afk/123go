@@ -5,7 +5,7 @@ import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
 import { QUARTIERS } from "../lib/geo";
 import { Logo, Sheet } from "./ui";
-import { useBackClose } from "../lib/ux";
+import { useBackClose, vibrate } from "../lib/ux";
 
 /** Navigation visée (audit) : Accueil · Recherche · Favoris · Profil. L'aide est secondaire, dans le tiroir et le profil. */
 const TABS = [
@@ -37,23 +37,11 @@ export function ClientShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [drawerOpen]);
 
-  useEffect(() => { setDrawerOpen(false); setNavHidden(false); }, [path]);
+  useEffect(() => { setDrawerOpen(false); }, [path]);
   useBackClose(drawerOpen, () => setDrawerOpen(false));
 
-  // La barre du bas se range quand on descend et revient dès qu'on remonte.
-  const [navHidden, setNavHidden] = useState(false);
-  useEffect(() => {
-    let last = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 8) return;
-      const atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 8;
-      setNavHidden(y > last && y > 120 && !atEnd);
-      last = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  // La barre du bas reste toujours visible (recherche 30/12 : une navigation qui disparaît
+  // au défilement désoriente ; les applis normales gardent leurs onglets à portée constante).
 
   // Le quartier choisi dans le panneau de filtres (téléphone) remonte jusqu'ici.
   useEffect(() => {
@@ -143,9 +131,11 @@ export function ClientShell({ children }: { children: ReactNode }) {
               type="button"
               onClick={() => setDrawerOpen(true)}
               aria-label="Ouvrir le menu"
-              className="flex size-11 shrink-0 items-center justify-center rounded-[10px] border border-line bg-surface text-ink hover:bg-sand"
+              className="juicy flex h-11 shrink-0 items-center justify-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 text-ink hover:bg-sand"
             >
               <Menu size={18} />
+              {/* Le mot « Menu » à côté de l'icône : les études de navigation le rendent plus découvrable que les trois traits seuls. */}
+              <span className="hidden text-[13px] font-bold lg:inline">Menu</span>
             </button>
             <Link to="/" className="shrink-0"><Logo /></Link>
             <span className="h-4 w-px bg-line" aria-hidden />
@@ -199,7 +189,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
       {/* Mobile : quai Accueil · Favoris · Profil (sans onglet Recherche, demande de l'utilisateur), et le raccourci Vendeur pour un compte vendeur. */}
       <nav
         aria-label="Navigation mobile"
-        className={clsx("pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] transition-transform duration-200 focus-within:translate-y-0 md:hidden", navHidden && "translate-y-full")}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 pb-[calc(10px+env(safe-area-inset-bottom))] md:hidden"
       >
         <div className="quai glass">
           {QUAI_TABS.map((t) => {
@@ -211,7 +201,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
                 to={t.to}
                 aria-current={active ? "page" : undefined}
                 // Toucher l'onglet déjà ouvert remonte en haut de la liste.
-                onClick={(e) => { if (path === t.to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
+                onClick={(e) => { vibrate(8); if (path === t.to) { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); } }}
               >
                 <Icon size={22} />
                 <span>{t.label}</span>

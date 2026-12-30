@@ -4,6 +4,7 @@ import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
 import { Logo } from "../../components/ui";
+import { vibrate } from "../../lib/ux";
 
 /** Rail de gauche, ordinateur seulement : les trois destinations principales d'abord,
  *  puis les écrans secondaires (« Mes plats » reste accessible depuis la vitrine et le profil). */
@@ -84,7 +85,7 @@ export function VendorShell({ children }: { children: ReactNode }) {
             {DOCK.map((t) => {
               const active = path === t.to || t.also.includes(path);
               return (
-                <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined}>
+                <Link key={t.to} to={t.to} aria-current={active ? "page" : undefined} onClick={() => vibrate(8)}>
                   <t.icon size={22} />
                   <span>{t.label}</span>
                 </Link>
