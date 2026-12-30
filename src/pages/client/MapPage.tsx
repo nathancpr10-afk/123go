@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
-import { ArrowLeft, Navigation, Store } from "../../components/icons";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { ArrowLeft, LocateFixed, Navigation, Store } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate } from "../../lib/router";
-import { OUAGA_CENTER, directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
+import { OUAGA_CENTER, directionsUrl, haversineKm, type LatLng } from "../../lib/geo";
 import { openStatus } from "../../lib/hours";
 import { isPublic } from "../../lib/selectors";
 import { CATEGORIES, categoryLabel } from "../../data/categories";
@@ -13,11 +13,27 @@ import { Button, Chip, useToast } from "../../components/ui";
 import { StatusDot, VendorAvatar } from "../../components/shared";
 import clsx from "clsx";
 
+/* Tuiles OpenStreetMap (slippy) : projections monde <-> lat/lng. */
+const TAU = Math.PI * 2;
+function worldPt(p: LatLng, z: number) {
+  const s = 256 * 2 ** z;
+  const sin = Math.sin((p.lat * Math.PI) / 180);
+  return {
+    x: ((p.lng + 180) / 360) * s,
+    y: (0.5 - Math.log((1 + sin) / (1 - sin)) / (2 * TAU)) * s,
+  };
+}
+function latLngFromWorld(x: number, y: number, z: number): LatLng {
+  const s = 256 * 2 ** z;
+  const n = Math.PI * (1 - (2 * y) / s);
+  return { lng: (x / s) * 360 - 180, lat: (Math.atan(Math.sinh(n)) * 180) / Math.PI };
+}
+
 /**
  * Carte de Ouagadougou : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
- * La carte se charge dès l'ouverture avec tous les vendeurs filtrés comme repères ; elle se déplace
- * et se zoome librement pour voir les autres zones. Liste synchronisée (triée par distance quand la
- * position est connue), fiche de la boutique sélectionnée épinglée en bas.
+ * Tuiles OpenStreetMap interactives dès l'ouverture : un repère par vendeur filtré, déplacement au
+ * doigt et zoom pour voir les autres zones, liste synchronisée (triée par distance quand la position
+ * est connue), fiche de la boutique sélectionnée épinglée en bas.
  */
 export default function MapPage() {
   const { db, track } = useStore();
@@ -27,6 +43,22 @@ export default function MapPage() {
   const [openOnly, setOpenOnly] = useState(false);
   const [nearOnly, setNearOnly] = useState(false);
   const [cat, setCat] = useState<CategoryId | "all">("all");
+  const [center, setCenter] = useState<LatLng>(OUAGA_CENTER);
+  const [zoom, setZoom] = useState(12);
+  const [size, setSize] = useState({ w: 390, h: 440 });
+  const mapRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ x: number; y: number; cx: number; cy: number } | null>(null);
+
+  useEffect(() => {
+    const el = mapRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0) setSize({ w: Math.max(280, r.width), h: Math.max(300, r.height) });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   const ref = geo.pos ?? OUAGA_CENTER;
   const filtered = useMemo(() => {
@@ -42,28 +74,76 @@ export default function MapPage() {
   }, [db.vendors, db.dishes, cat, openOnly, nearOnly, geo.pos]);
 
   const selected = filtered.find((v) => v.id === selectedId) ?? filtered[0] ?? null;
-
-  // Vue d'ensemble : tous les vendeurs filtrés en repères, dans un cadre qui les contient tous
-  // (et le point de l'utilisateur quand la position est connue).
-  const overviewUrl = useMemo(() => {
-    if (!filtered.length) return osmEmbedUrl(OUAGA_CENTER);
-    const lats = filtered.map((v) => v.lat);
-    const lngs = filtered.map((v) => v.lng);
-    if (geo.pos) { lats.push(geo.pos.lat); lngs.push(geo.pos.lng); }
-    const pad = (min: number, max: number) => {
-      const p = Math.max((max - min) * 0.25, 0.012);
-      return [min - p, max + p] as const;
-    };
-    const [minLat, maxLat] = pad(Math.min(...lats), Math.max(...lats));
-    const [minLng, maxLng] = pad(Math.min(...lngs), Math.max(...lngs));
-    const markers = filtered.map((v) => `&marker=${v.lat},${v.lng}`).join("");
-    return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng},${minLat},${maxLng},${maxLat}&layer=mapnik${markers}`;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filtered, geo.pos]);
-
-  // Après un toucher sur la liste, la carte se recentre sur cette boutique-là.
   const chosenVendor = selectedId ? filtered.find((v) => v.id === selectedId) ?? null : null;
-  const mapSrc = chosenVendor ? osmEmbedUrl(chosenVendor) : overviewUrl;
+
+  const fitOverview = () => {
+    const pts: LatLng[] = [...filtered];
+    if (geo.pos) pts.push(geo.pos);
+    if (!pts.length) { setCenter(OUAGA_CENTER); setZoom(12); return; }
+    let chosen = 11;
+    for (let z = 16; z >= 10; z--) {
+      const ws = pts.map((p) => worldPt(p, z));
+      const spanX = Math.max(...ws.map((p) => p.x)) - Math.min(...ws.map((p) => p.x));
+      const spanY = Math.max(...ws.map((p) => p.y)) - Math.min(...ws.map((p) => p.y));
+      if (spanX <= size.w * 0.9 && spanY <= size.h * 0.9) { chosen = z; break; }
+    }
+    const ws = pts.map((p) => worldPt(p, chosen));
+    const midX = (Math.max(...ws.map((p) => p.x)) + Math.min(...ws.map((p) => p.x))) / 2;
+    const midY = (Math.max(...ws.map((p) => p.y)) + Math.min(...ws.map((p) => p.y))) / 2;
+    setCenter(latLngFromWorld(midX, midY, chosen));
+    setZoom(chosen);
+  };
+
+  const fitKey = `${filtered.map((v) => v.id).join(",")}|${geo.pos ? `${geo.pos.lat},${geo.pos.lng}` : ""}|${Math.round(size.w / 120)}x${Math.round(size.h / 120)}`;
+  useEffect(() => {
+    if (!selectedId) fitOverview();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitKey]);
+
+  useEffect(() => {
+    if (chosenVendor) {
+      setCenter({ lat: chosenVendor.lat, lng: chosenVendor.lng });
+      setZoom((z) => Math.max(z, 13));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedId]);
+
+  const centerWorld = worldPt(center, zoom);
+  const tiles = useMemo(() => {
+    const cw = worldPt(center, zoom);
+    const x0 = Math.floor((cw.x - size.w / 2) / 256);
+    const x1 = Math.floor((cw.x + size.w / 2) / 256);
+    const y0 = Math.floor((cw.y - size.h / 2) / 256);
+    const y1 = Math.floor((cw.y + size.h / 2) / 256);
+    const n = 2 ** zoom;
+    const out: { key: string; left: number; top: number; src: string }[] = [];
+    for (let x = x0; x <= x1; x++) {
+      for (let y = y0; y <= y1; y++) {
+        if (y < 0 || y >= n) continue;
+        const tx = ((x % n) + n) % n;
+        out.push({
+          key: `${zoom}/${x}/${y}`,
+          left: x * 256 - cw.x + size.w / 2,
+          top: y * 256 - cw.y + size.h / 2,
+          src: `https://tile.openstreetmap.org/${zoom}/${tx}/${y}.png`,
+        });
+      }
+    }
+    return out;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [center, zoom, size]);
+
+  const onMapDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button, a")) return;
+    dragRef.current = { x: e.clientX, y: e.clientY, cx: centerWorld.x, cy: centerWorld.y };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onMapMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const d = dragRef.current;
+    if (!d) return;
+    setCenter(latLngFromWorld(d.cx - (e.clientX - d.x), d.cy - (e.clientY - d.y), zoom));
+  };
+  const onMapUp = () => { dragRef.current = null; };
 
   const minPrice = (vendorId: string) => {
     const prices = db.dishes.filter((d) => d.vendorId === vendorId && d.available && !d.archived).map((d) => d.price);
@@ -109,10 +189,88 @@ export default function MapPage() {
         ))}
       </div>
 
-      <div id="carte-osm" className="relative mt-3 h-[52dvh] min-h-[340px] scroll-mt-4 overflow-hidden rounded-[16px] border border-line bg-sand">
-        <iframe title="Carte des vendeurs à Ouagadougou" src={mapSrc} loading="lazy" className="size-full border-0" />
+      <div
+        ref={mapRef}
+        onPointerDown={onMapDown}
+        onPointerMove={onMapMove}
+        onPointerUp={onMapUp}
+        onPointerCancel={onMapUp}
+        className="relative mt-3 h-[52dvh] min-h-[340px] touch-pan-y cursor-grab select-none overflow-hidden rounded-[16px] border border-line bg-sand active:cursor-grabbing"
+        role="application"
+        aria-label="Carte interactive des vendeurs"
+      >
+        {tiles.map((t) => (
+          <img key={t.key} src={t.src} alt="" aria-hidden className="absolute size-64 max-w-none" style={{ left: t.left, top: t.top }} />
+        ))}
+
+        {filtered.map((v) => {
+          const w = worldPt(v, zoom);
+          const left = w.x - centerWorld.x + size.w / 2;
+          const top = w.y - centerWorld.y + size.h / 2;
+          if (left < -20 || left > size.w + 20 || top < -20 || top > size.h + 20) return null;
+          const isSel = selected?.id === v.id;
+          return (
+            <button
+              key={v.id}
+              type="button"
+              aria-label={`${v.name}, ${v.quartier}`}
+              aria-pressed={isSel}
+              onClick={() => setSelectedId(v.id)}
+              onPointerDown={(e) => e.stopPropagation()}
+              className={clsx(
+                "absolute z-10 flex size-9 -translate-x-1/2 -translate-y-full items-center justify-center rounded-full border shadow-md transition-transform active:scale-90",
+                isSel ? "z-20 scale-125 border-white bg-mango text-white" : "border-white/80 bg-brand text-white"
+              )}
+              style={{ left, top }}
+            >
+              <Store size={16} aria-hidden />
+            </button>
+          );
+        })}
+
+        {geo.pos && (
+          <span
+            aria-hidden
+            className="absolute z-10 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#2f6fed] shadow"
+            style={{
+              left: worldPt(geo.pos, zoom).x - centerWorld.x + size.w / 2,
+              top: worldPt(geo.pos, zoom).y - centerWorld.y + size.h / 2,
+            }}
+          />
+        )}
+
+        {filtered.length === 0 && (
+          <span className="absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold text-ink shadow">
+            Aucune boutique pour ces filtres
+          </span>
+        )}
+
+        <div className="absolute right-3 top-3 z-20 flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface shadow">
+          <button type="button" aria-label="Zoomer" onClick={() => setZoom((z) => Math.min(17, z + 1))} className="flex size-11 items-center justify-center text-lg font-bold text-ink active:bg-sand">+</button>
+          <span className="h-px bg-line" aria-hidden />
+          <button type="button" aria-label="Dézoomer" onClick={() => setZoom((z) => Math.max(10, z - 1))} className="flex size-11 items-center justify-center text-lg font-bold text-ink active:bg-sand">−</button>
+        </div>
+
+        {geo.pos && (
+          <button
+            type="button"
+            aria-label="Centrer sur ma position"
+            onClick={() => { setCenter(geo.pos!); setZoom((z) => Math.max(z, 13)); }}
+            className="absolute bottom-3 right-3 z-20 flex size-11 items-center justify-center rounded-full border border-line bg-surface text-brand-ink shadow active:scale-90"
+          >
+            <LocateFixed size={18} aria-hidden />
+          </button>
+        )}
+
+        <a
+          href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute bottom-1 left-2 z-10 rounded bg-white/70 px-1 py-px text-[10px] font-medium text-ink/70"
+        >
+          © OpenStreetMap
+        </a>
       </div>
-      <p className="mt-2 text-[12px] text-muted">Déplacez la carte librement pour voir les autres zones de la ville ; la liste ci-dessous suit vos filtres.</p>
+      <p className="mt-2 text-[12px] text-muted">Touchez un repère ou déplacez la carte pour voir les autres zones ; la liste ci-dessous suit vos filtres.</p>
 
       {selected && (
         <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 mt-3 md:bottom-4">
@@ -159,7 +317,7 @@ export default function MapPage() {
                   <button
                     type="button"
                     aria-pressed={isSel}
-                    onClick={() => { setSelectedId(v.id); document.getElementById("carte-osm")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
+                    onClick={() => { setSelectedId(v.id); document.querySelector("[role='application']")?.scrollIntoView({ behavior: "smooth", block: "start" }); }}
                     className={clsx(
                       "flex min-h-[68px] w-full items-center gap-3 rounded-[14px] border bg-surface p-3 text-left transition-colors active:scale-[0.99]",
                       isSel ? "border-brand" : "border-line hover:border-brand/50"
