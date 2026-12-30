@@ -195,3 +195,12 @@ Reste à faire / en attente :
 - Carte : l'intégration OpenStreetMap ne montrait qu'un repère ; elle est remplacée par des tuiles OSM interactives maison — un repère par vendeur filtré, glisser pour déplacer, zoom +/−, point bleu de l'utilisateur avec recentrage, toucher un repère ou une ligne de la liste = sélection + recentrage sur la boutique.
 - Espace vendeur : « Aperçu de ma vitrine » supprimé (bas de la vitrine et en-tête bureau) ; bouton « Envoyer sur WhatsApp » de l'édition du profil supprimé (seul « Copier le lien » subsiste). « Vue client » conservé.
 - Vérifié par captures (`captures-123go/`, navigateur sans tête 390×844, scripts `shoot.mjs`/`shoot2.mjs`/`mapshot.mjs`) : quai à trois onglets, fiche avec infos + menu, carte à repères multiples, vitrine et édition nettoyées. Non poussé : attendre le « maj ».
+
+## 30/12/2026 (suite) — fiche plat en grille, étoiles retirées, Ma boutique en haut, appuis élastiques
+
+- Fiche plat : le menu du vendeur en bas n'est plus une liste en bande mais une grille photo 2 colonnes comme « Mes plats » (photo, nom, prix, badge Épuisé).
+- Étoiles retirées de la fiche plat (notation interactive « Notez ce plat » supprimée, icônes étoiles supprimées aussi) : on ne note pas avant d'avoir goûté — la notation reste sur la page boutique dans les avis ; la fiche montre la note des clients précédents en texte (« Note 4,7 · 3 avis »).
+- Le bloc vendeur de la fiche ressort pour une idée rapide : rubrique, nom, quartier et distance, repère du lieu (landmark, ex. « À côté de la pharmacie… »), horaires complets (statut détaillé), note en texte, présentation.
+- Vitrine vendeur : l'encadré « Ma boutique » passe en premier, au-dessus de l'interrupteur ouvrir/fermer ; tout l'encadré est cliquable (ouvre l'édition), le bouton crayon est supprimé (chevron à la place).
+- Animations tactiles (carte blanche utilisateur) : classe `juicy` sur les boutons partagés — appui écrasé à 92 % avec éclaircissement, rebond élastique au relâchement (vérifié par capture : transformation 0,92 pendant l'appui, 1,01086 juste après relâchement) ; les boutons `jeton` à 95 %, les pastilles `goutte` à 88 %, onglets du quai à 92 % ; transition de base élastique sur tous les boutons ; `prefers-reduced-motion` toujours respecté.
+- Vérifié par `tsc` + build à chaque tâche et captures `captures-123go/v3-*.png` (+ `planche-v3.png`, scripts `shoot3.mjs`/`pressshot.mjs`). Non poussé : attendre le « maj ».
