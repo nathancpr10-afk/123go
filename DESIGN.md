@@ -1,9 +1,24 @@
-# DESIGN.md — 123go « L'étal »
+# DESIGN.md — Braise et safran
 
-Palette et règles du cahier des charges maître (31/12). Jetons : `@theme` dans `src/index.css`. Clair uniquement.
+Source de vérité des couleurs : `@theme` dans `src/index.css`. Thème sombre unique.
 
-- Orange `#E85D04` / `#C94A02` : actions et prix. Crème `#FBF7F0`, blanc, `#F4EDE4`. Texte `#1C1917` / `#6B625A`. Vert : statuts positifs. Rouge : erreurs.
-- Écart signalé : blanc sur `#E85D04` = 3,5:1 ; les boutons à petit texte utilisent `#C94A02` (4,7:1), les petits prix `#B34400`.
-- Signatures : l'auvent festonné (`.auvent`) et l'étiquette de prix percée (`.etiquette`). Mosaïque de photos, envies en assiettes rondes.
-- Police système. Aplats, pas de dégradé, pas de flou. Rayons 8, 12, 16, 999.
-- Cibles tactiles 44 px. Animations courtes, `prefers-reduced-motion` respecté.
+| Rôle | Valeur |
+| --- | --- |
+| Fond | `#0C0907` |
+| Surface | `#1B1613` |
+| Texte | `#F7F2EA` |
+| Texte secondaire | `#A39A90` |
+| Bordure | `#332B25` |
+| Accent | `#FF7A33` |
+| Action principale | `#E85D04` (pressé `#C94A02`) |
+| Safran | `#F0B45C` |
+| Ouvert / succès (jamais décoratif) | `#3FA774` |
+| Fermé / erreur | `#E5484D` sur `#2A1214` |
+
+## Règles
+- Police : Plus Jakarta Sans, avec repli système ; `tabular-nums` pour les prix.
+- Cibles tactiles : 44 px minimum.
+- Un seul bouton plein par écran ; les autres en contour.
+- Aplats : pas de dégradé décoratif ni d'ombre colorée.
+- Animations courtes. Une animation de `transform` utilise `animation-fill-mode: backwards`,
+  sinon les éléments `position: fixed` restent enfermés dans le bloc animé.

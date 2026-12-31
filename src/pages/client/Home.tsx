@@ -261,7 +261,6 @@ export default function Home() {
     const out: { key: string; label: string; sub: string; to: string }[] = [];
     const vendors = new Set<string>();
     for (const { dish, vendor } of catalog) {
-      if (effMax !== null && dish.price > effMax) continue;
       if (!vendors.has(vendor.id) && textMatches(norm(`${vendor.name} ${vendor.quartier}`), nq)) {
         vendors.add(vendor.id);
         out.push({ key: `v-${vendor.id}`, label: vendor.name, sub: `Boutique · ${vendor.quartier}`, to: `/vendeur/${vendor.id}` });
@@ -269,17 +268,13 @@ export default function Home() {
       if (textMatches(norm(dish.name), nq)) out.push({ key: dish.id, label: dish.name, sub: `${fcfa(dish.price)} · ${vendor.name}`, to: `/?plat=${dish.id}` });
     }
     return out.slice(0, 8);
-  }, [catalog, parsed, effMax]);
+  }, [catalog, parsed]);
 
   return (
     <div className="anim-rise relative">
-      {/* Téléphone : l'auvent, puis la recherche qui reste sous le pouce en défilant. */}
-      <div className="auvent px-4 pb-3 pt-4 md:hidden">
-        <p className="font-logo text-[30px] font-extrabold leading-none tracking-[-0.04em] text-white">123go</p>
-        <p className="mt-1 text-[15px] font-bold text-white">Qu'est-ce qu'on mange à {quartier || "Ouaga"} ?</p>
-      </div>
+      <div className="bg-orange" aria-hidden="true" />
 
-      <div className="relative z-10 mx-auto max-w-[480px] px-2 pb-10 md:max-w-5xl md:px-4 md:pt-3">
+      <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
         <h1 className="sr-only">Plats près de chez vous à Ouagadougou</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
@@ -333,30 +328,6 @@ export default function Home() {
           </button>
         </form>
 
-        <div className="sticky top-0 z-30 -mx-2 flex items-center gap-2 bg-bg px-3 py-2 md:hidden">
-          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Rechercher" className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border-2 border-ink bg-surface pl-4 text-[15px] text-muted">
-            <Search size={20} />Plat, maquis, quartier
-          </button>
-          <button type="button" onClick={() => setFilterOpen(true)} aria-label="Filtrer" className={clsx("flex h-12 min-w-12 items-center justify-center gap-1 rounded-[16px] border-2 border-ink px-2", activeFilterCount > 0 ? "bg-brand text-white" : "bg-surface text-ink")}>
-            <SlidersHorizontal size={20} />{activeFilterCount > 0 && <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>}
-          </button>
-          <button type="button" onClick={() => navigate("/carte")} aria-label="Carte de Ouagadougou" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-white">
-            <MapIcon size={20} />
-          </button>
-        </div>
-
-        {/* Les envies, en assiettes rondes : un toucher filtre, un second retire. */}
-        <div className="no-scrollbar -mx-2 mb-2 flex gap-3 overflow-x-auto px-3 py-2" role="group" aria-label="Envies">
-          {CATEGORIES.filter((c) => catalog.some((i) => i.dish.category === c.id)).map((c) => (
-            <button key={c.id} type="button" aria-pressed={cat === c.id} onClick={() => { vibrate(); setCat(cat === c.id ? "all" : c.id); }} className="flex w-[68px] shrink-0 flex-col items-center gap-1">
-              <span className={clsx("block size-[62px] overflow-hidden rounded-full border-[3px] p-0.5", cat === c.id ? "border-brand" : "border-transparent")}>
-                <Img src={catalog.find((i) => i.dish.category === c.id && i.dish.photo)?.dish.photo} alt="" fallbackLabel={c.short} className="size-full overflow-hidden rounded-full" />
-              </span>
-              <span className={clsx("w-full truncate text-center text-[12px] font-bold", cat === c.id ? "text-brand-ink" : "text-ink")}>{c.short}</span>
-            </button>
-          ))}
-        </div>
-
         {/* Flux principal : STRICTEMENT photo sans cadre + nom boutique + prix en gris */}
         {chips.length > 0 && (
           <div className="mb-3 mt-12 flex flex-wrap items-center gap-2 md:mt-0" aria-label="Filtres actifs">
@@ -385,39 +356,59 @@ export default function Home() {
               }
             />
           ) : (
-            <div className="columns-2 gap-2 md:columns-3 lg:columns-4 stagger">
-              {feedList.map((item, i) => {
+            <div className="flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3 stagger">
+              {feedList.map((item) => {
                 const liked = favorites.dishes.includes(item.dish.id);
-                const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
-                const open = () => navigate(`/?plat=${item.dish.id}`);
-                // Hauteurs variables : la mosaïque ne s'aligne jamais en rangées.
-                const ratio = ["aspect-[3/4]", "aspect-square", "aspect-[4/5]", "aspect-[2/3]", "aspect-square"][i % 5];
                 return (
-                  <article key={item.dish.id} onClick={open} className="mb-3 block min-w-0 cursor-pointer break-inside-avoid active:scale-[0.98]">
-                    <div className={clsx("relative w-full overflow-hidden rounded-[16px] bg-sand", ratio)}>
-                      {list.length > 1 ? (
-                        <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                          <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" onTap={open} />
-                        </div>
-                      ) : (
-                        <Img src={item.dish.photo} alt={item.dish.name} fallbackLabel={item.dish.name} className="h-full w-full" />
-                      )}
+                  <article
+                    key={item.dish.id}
+                    onClick={() => navigate(`/?plat=${item.dish.id}`)}
+                    className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+                  >
+                    <div className={clsx(chips.length > 0 ? "h-[calc(100dvh-264px)] min-h-[340px]" : "h-[calc(100dvh-176px)] min-h-[420px]", "relative w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-[4/3]")}>
+                      {(() => {
+                        const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
+                        if (list.length > 1) {
+                          return (
+                            <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
+                              <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                            </div>
+                          );
+                        }
+                        return (
+                          <Img
+                            src={item.dish.photo}
+                            alt={item.dish.name}
+                            fallbackLabel={item.dish.name}
+                            className="h-full w-full [&_img]:transition-[opacity,transform] [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]"
+                          />
+                        );
+                      })()}
                       <button
                         type="button"
                         aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
-                        onClick={(e) => { e.stopPropagation(); vibrate(); toggleFavDish(item.dish.id); }}
-                        className="absolute right-1.5 top-1.5 flex size-11 items-center justify-center rounded-full bg-surface text-ink active:scale-90"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          vibrate();
+                          toggleFavDish(item.dish.id);
+                        }}
+                        className="goutte absolute bottom-3.5 right-3.5 flex size-12 items-center justify-center rounded-full border border-white/[0.18] glass-photo text-white transition active:scale-90"
                       >
-                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-brand stroke-brand" : ""} />
+                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-mango stroke-mango" : "stroke-white"} strokeWidth={2.2} />
                       </button>
-                      <span className="etiquette absolute bottom-3 left-0">{num(item.dish.price)}<span className="text-[11px]">F</span></span>
-                      {!item.dish.available && <span className="absolute left-2 top-2 rounded-[8px] bg-ink px-2 py-1 text-[11px] font-bold text-white">Épuisé</span>}
                     </div>
-                    <div className="px-1 pt-1.5">
-                      <h3 className="font-display text-[15px] font-bold leading-tight text-ink">
-                        <button type="button" className="line-clamp-2 w-full text-left">{item.dish.name}</button>
+
+                    {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}
+                    <div className="px-1 pb-1 pt-2.5">
+                      <h3 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
+                        {/* Accès clavier : le clic remonte à la carte, qui ouvre la fiche. */}
+                        <button type="button" className="block w-full truncate text-left">{item.dish.name}</button>
                       </h3>
-                      <p className="truncate text-[12px] text-muted">{item.vendor.name}, {item.vendor.quartier}</p>
+                      <p className="mt-0.5 text-[16px] font-bold text-price tabular">
+                        {num(item.dish.price)}
+                        <span className="ml-1 text-[11px] font-semibold text-muted">FCFA</span>
+                      </p>
+                      <p className="mt-1 truncate text-[12px] text-muted">{item.vendor.name} · {item.vendor.quartier}</p>
                     </div>
                   </article>
                 );
@@ -425,6 +416,41 @@ export default function Home() {
             </div>
           )}
         </section>
+      </div>
+
+      {/* Mobile : boutons flottants Loupe + Filtre */}
+      {/* Boutons flottants : toujours au-dessus du fil, même pendant le défilement. */}
+      <div className="fixed right-3 top-3 z-40 flex items-center gap-2 md:hidden">
+        {/* Recherche et filtre réunis : une seule capsule à deux cases. */}
+        <div className="flex items-center gap-0.5 rounded-full border border-white/20 glass-photo p-1 text-white">
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Rechercher"
+            className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
+          >
+            <Search size={21} />
+          </button>
+          <span className="h-5 w-px bg-white/20" aria-hidden />
+          <button
+            type="button"
+            onClick={() => setFilterOpen(true)}
+            aria-label="Filtrer"
+            className={clsx("flex h-11 min-w-12 items-center justify-center gap-1.5 rounded-full px-3 transition active:scale-90", activeFilterCount > 0 && "bg-brand")}
+          >
+            <SlidersHorizontal size={20} />
+            {activeFilterCount > 0 && <span className="text-[12px] font-bold tabular">{activeFilterCount}</span>}
+          </button>
+          <span className="h-5 w-px bg-white/20" aria-hidden />
+          <button
+            type="button"
+            onClick={() => navigate("/carte")}
+            aria-label="Carte de Ouagadougou"
+            className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
+          >
+            <MapIcon size={21} />
+          </button>
+        </div>
       </div>
 
       {/* Page de recherche plein écran avec historique (style screenshot) */}

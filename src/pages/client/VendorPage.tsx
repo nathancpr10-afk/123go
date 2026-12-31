@@ -96,12 +96,10 @@ export default function VendorPage({ id }: { id: string }) {
       {/* Couverture */}
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
         <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
-        <div aria-hidden className="auvent h-5" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
           <div className="flex gap-2">
             <button onClick={share} aria-label="Partager" className="goutte flex size-11 items-center justify-center glass-photo"><Share2 size={17} /></button>
-            <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} />
           </div>
         </div>
       </div>
@@ -111,7 +109,7 @@ export default function VendorPage({ id }: { id: string }) {
 
         {/* Identité */}
         <header className="relative z-10 -mt-9 flex items-end gap-3.5 md:-mt-10">
-          <VendorAvatar vendor={vendor} size={72} className="border-4 border-bg" />
+          <VendorAvatar vendor={vendor} size={72} className="border-4 border-bg !rounded-[14px]" />
         </header>
         <div className="mt-3 md:flex md:items-start md:justify-between md:gap-8">
           <div>
@@ -131,15 +129,16 @@ export default function VendorPage({ id }: { id: string }) {
           </div>
 
           <div className="mt-4 flex items-center gap-3 md:mt-1 md:w-80">
+            <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} className="fav-barre size-14 shrink-0" />
+            <a
+              href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
+              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+            ><Navigation size={18} />Itinéraire</a>
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(vendor.id, "whatsapp")}
               className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
             ><MessageCircle size={18} />WhatsApp</a>
-            <a
-              href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
-            ><Navigation size={18} />Itinéraire</a>
           </div>
         </div>
 

@@ -212,9 +212,3 @@ Reste à faire / en attente :
 - La barre du bas ne se range plus au défilement vers le bas (comportement qui désoriente) : elle reste toujours visible ; mesuré en navigateur (bas du ruban = bas de l'écran à toutes les positions de défilement). Vibration douce (8 ms) au toucher d'un onglet.
 - Bureau : le bouton hamburger affiche aussi le mot « Menu » sur grand écran (les études montrent que le libellé rend le menu plus découvrable que les trois traits seuls) ; classe `juicy` ajoutée ; transition élastique ajoutée aux cartes tactiles (`article`) pour des appuis/relâchements cohérents partout.
 - Vérifié par `tsc` + build et captures `captures-123go/v4-*.png` (+ `planche-v4.png`, scripts `shoot4.mjs`/`shoot4b.mjs`/`diag.mjs`) : accueil et défilement (ruban fixe, libellés visibles), page Favoris (pastille active + animation), carte, en-tête bureau avec « Menu » et recherche proéminente. Non poussé : attendre le « maj ».
-
-## Lot 6 — 31/12 : retour avant le « jaune », identité « L'étal » (local, non publié)
-- Base `a4ab94d` ; la version Mango/accueil éditorial reste sur la branche `essai-mangue`.
-- Conservés : bloc boutique, plats dans la vitrine, paiement traçable, correctif de débordement de la carte.
-- Palette du cahier des charges, thème sombre retiré, accueil en mosaïque, auvent et étiquettes.
-- Non traité du cahier : service worker et mise à jour PWA, budgets de performance, tests en CI, rayons hors 8/12/16/999 encore présents dans d'anciens composants, données de démonstration.

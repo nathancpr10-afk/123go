@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Heart, HelpCircle, House, LayoutDashboard, MapPin, Menu, Search, Store, UserRound, Wallet, X } from "./icons";
+import { Check, ChevronDown, Heart, HelpCircle, House, LayoutDashboard, MapPin, Menu, Search, Store, UserRound, UtensilsCrossed, Wallet, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
@@ -113,6 +113,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
                 <>
                   <div className="my-2 border-t border-line" />
                   <Link to="/pro/vitrine" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Store size={18} />Vitrine</Link>
+                  <Link to="/pro/plats" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><UtensilsCrossed size={18} />Mes plats</Link>
                   <Link to="/pro" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><LayoutDashboard size={18} />Statistiques</Link>
                   <Link to="/pro/abonnement" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Wallet size={18} />Abonnement</Link>
                 </>

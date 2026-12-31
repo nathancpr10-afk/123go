@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Flag, Heart, Share2, MessageCircle, Navigation } from "./icons";
+import { ArrowLeft, Flag, Heart, MapPin, Share2, MessageCircle, Navigation } from "./icons";
 import { useCatalog } from "../lib/catalog";
 import { useRoute, setQuery } from "../lib/router";
 import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
-import { fcfa } from "../lib/format";
+import { distanceLabel, fcfa } from "../lib/format";
 import { categoryLabel } from "../data/categories";
 import { Button, Img, Sheet, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
-import { FavButton, StatusDot } from "./shared";
-import { VendorPlace } from "./VendorPlace";
+import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
 import { sortDishesForVendor } from "../lib/vendorPrefs";
 
@@ -35,9 +34,36 @@ export function DishSheet() {
   const menuDishes = item
     ? sortDishesForVendor(item.vendor.id, catalog.filter((c) => c.vendor.id === item.vendor.id && c.dish.id !== item.dish.id).map((c) => c.dish))
     : [];
-  // Le vendeur en grand : où le trouver, à quelle distance, quand (demande de l'utilisateur).
-  // Pas de lien vers la boutique : tout est déjà dans la fiche.
-  const vendorInfo = item && <VendorPlace vendor={item.vendor} rating={item.rating} />;
+  // Informations du vendeur qui ressortent dans la fiche (demande de l'utilisateur) : idée rapide
+  // du vendeur en un coup d'œil — rubrique, quartier, repère (« près de la mosquée… »), distance,
+  // horaires, note des clients précédents (en texte, sans étoiles dans la fiche).
+  const vendorInfo = item && (
+    <section aria-label="Informations du vendeur" className="mt-4 rounded-[14px] border border-line bg-surface p-3.5">
+      <div className="flex items-start gap-3">
+        <VendorAvatar vendor={item.vendor} size={48} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold uppercase tracking-wide text-brand-ink">{categoryLabel(item.vendor.category)}</span>
+          <span className="mt-0.5 block truncate font-display text-[16px] font-bold leading-tight text-ink">{item.vendor.name}</span>
+          <span className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink/85">
+            <MapPin size={13} className="shrink-0 text-brand-ink" aria-hidden />
+            {item.vendor.quartier}{item.km !== null && ` · à ${distanceLabel(item.km)}`}
+          </span>
+          {item.vendor.landmark && (
+            <span className="mt-0.5 block text-[12.5px] font-medium leading-snug text-ink/75">{item.vendor.landmark}</span>
+          )}
+          <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusDot vendor={item.vendor} />
+            {item.rating.count > 0 && (
+              <span className="inline-flex items-center rounded-[4px] bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-ink">
+                Note {item.rating.avg.toFixed(1).replace(".", ",")} · {item.rating.count} avis
+              </span>
+            )}
+          </span>
+        </span>
+      </div>
+      {item.vendor.description && <p className="mt-2.5 line-clamp-2 text-[12.5px] leading-snug text-muted">{item.vendor.description}</p>}
+    </section>
+  );
   // Menu du vendeur en grille photo deux colonnes, comme « Mes plats » (demande de l'utilisateur).
   const othersBlock = menuDishes.length > 0 && (
     <section className="mt-4" aria-label={`Menu de ${item?.vendor.name}`}>
@@ -148,7 +174,7 @@ export function DishSheet() {
           <Button className="mt-4" onClick={close}>Fermer</Button>
         </div>
       ) : (
-        <div className="mango-flesh flex h-[100dvh] flex-col overflow-y-auto md:grid md:overflow-hidden md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
+        <div className="flex h-[100dvh] flex-col overflow-y-auto bg-bg md:grid md:overflow-hidden md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
           {/* En-tête mobile : retour à gauche, partage et favori groupés à droite. */}
           <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3 md:hidden">
             <button onClick={close} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo text-white active:scale-90">
@@ -156,12 +182,11 @@ export function DishSheet() {
             </button>
             <div className="flex items-center gap-2">
               <button type="button" onClick={share} aria-label="Partager ce plat" className="goutte flex size-11 items-center justify-center glass-photo text-white active:scale-90"><Share2 size={20} /></button>
-              <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} />
             </div>
           </div>
 
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
-          <div className="relative h-[60dvh] shrink-0 md:h-auto">
+          <div className="relative h-[68dvh] shrink-0 md:h-auto">
             <div className="relative h-full w-full overflow-hidden bg-sand">
               <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" onTap={onPhotoTap} />
               {burst > 0 && (
@@ -172,10 +197,9 @@ export function DishSheet() {
             </div>
           </div>
 
-          <div className="relative flex shrink-0 flex-col md:min-h-0 md:flex-1 md:bg-transparent">
+          <div className="flex shrink-0 flex-col bg-bg md:min-h-0 md:flex-1 md:bg-transparent">
             <div className="px-4 pb-4 pt-3 md:hidden">
-              {/* Grand panneau de verre posé sur le bas de la photo : état, nom, prix. */}
-              <div className="panel-glass relative z-[1] -mt-20 rounded-[28px] p-4">
+              {/* Ligne statut */}
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Tag>{categoryLabel(item.dish.category)}</Tag>
                 {item.dish.available ? <Tag tone="leaf">Disponible</Tag> : <Tag tone="brick">Épuisé</Tag>}
@@ -193,9 +217,8 @@ export function DishSheet() {
               </div>
 
               {item.dish.description && (
-                <p className="text-[14px] leading-snug text-ink/85">{item.dish.description}</p>
+                <p className="text-[13px] leading-snug text-muted">{item.dish.description}</p>
               )}
-              </div>
 
               {/* Informations du vendeur, sur place dans la fiche (menu juste en dessous). */}
               {vendorInfo}
@@ -203,17 +226,18 @@ export function DishSheet() {
               {report}
               {othersBlock}
               {/* Actions principales : 1 seul bouton plein (Itinéraire), WhatsApp nommé en contour */}
-              <div className="glass-bar sticky bottom-0 -mx-4 -mb-4 mt-3 flex items-center gap-3 px-4 py-3">
-                <a
-                  href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
-                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
-                ><MessageCircle size={18} />WhatsApp</a>
+              <div className="sticky bottom-0 -mx-4 -mb-4 mt-2 flex items-center gap-3 bg-bg px-4 py-3">
+                <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} className="fav-barre size-14 shrink-0" />
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
                   className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
+                <a
+                  href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
+                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                ><MessageCircle size={18} />WhatsApp</a>
               </div>
             </div>
             <div className="hidden flex-1 overflow-y-auto px-5 pb-3 pt-4 md:block">
@@ -237,18 +261,19 @@ export function DishSheet() {
               {othersBlock}
             </div>
 
-            <div className="glass-bar hidden shrink-0 border-t border-line px-4 py-3 md:block">
+            <div className="hidden shrink-0 border-t border-line bg-bg px-4 py-3 md:block">
               <div className="flex items-center gap-3">
-                <a
-                  href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
-                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
-                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
-                ><MessageCircle size={18} />WhatsApp</a>
+                <FavButton active={favorites.dishes.includes(item.dish.id)} label={item.dish.name} onClick={() => toggleFavDish(item.dish.id)} className="fav-barre size-14 shrink-0" />
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
                   className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
+                <a
+                  href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
+                  target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
+                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                ><MessageCircle size={18} />WhatsApp</a>
               </div>
             </div>
           </div>

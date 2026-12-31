@@ -14,8 +14,8 @@ const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
     { q: "Comment donner un avis ?", a: "Connectez-vous, ouvrez la boutique et descendez jusqu'à « Avis des clients ». Touchez les étoiles pour noter, puis racontez votre expérience : propreté, qualité, accueil." },
   ] },
   { title: "Pour les vendeurs", items: [
-    { q: "Comment ouvrir ma boutique ?", a: "Dans « Compte », créez votre boutique avec le même compte. Ajoutez ensuite vos plats depuis « Vitrine », avec le bouton « Ajouter »." },
-    { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Vitrine », coupez l’interrupteur. Pour un seul plat, mettez-le sur « Épuisé »." },
+    { q: "Comment ouvrir ma boutique ?", a: "Dans « Compte », créez votre boutique avec le même compte. Ajoutez ensuite vos plats depuis « Boutique », puis « Mes plats »." },
+    { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Boutique », coupez l'interrupteur tout en haut. Pour un seul plat, allez dans « Mes plats » et mettez-le sur « Épuisé »." },
     { q: "Comment changer mon numéro WhatsApp ?", a: "Dans « Boutique », touchez le crayon à droite de votre nom, changez le numéro puis « Enregistrer »." },
     { q: "Ma boutique n'apparaît pas aux clients", a: "Vérifiez que vous avez au moins un plat, que la boutique est complète (quartier, numéro, horaires) et regardez l'état de votre abonnement dans « Compte »." },
     { q: "Comment faire de bonnes photos ?", a: "Photographiez à la lumière du jour, l'assiette entière, sur un fond propre. Vous pouvez mettre jusqu'à 5 photos par plat." },
@@ -43,8 +43,8 @@ export default function Help() {
     ? `Compte : ${account.name} (${account.id}, ${role})`
     : "Visiteur non connecté";
   const mailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-    "Aide 123go"
-  )}&body=${encodeURIComponent(`Bonjour l'équipe 123go,\n\n${context}\n\nMa demande : `)}`;
+    "Aide 123go."
+  )}&body=${encodeURIComponent(`Bonjour l'équipe 123go.,\n\n${context}\n\nMa demande : `)}`;
 
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-12 pt-5">

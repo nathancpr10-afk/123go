@@ -111,7 +111,7 @@ export default function Account() {
             {/* Arbitrage audit : « Mes plats » vit sous le profil vendeur, jamais en onglet du bas. */}
             <Row
               icon={<UtensilsCrossed size={20} aria-hidden />}
-              title="Ma carte des plats"
+              title="Mes plats"
               text="Disponibilité et modification de vos plats."
               onClick={() => navigate("/pro/plats")}
             />

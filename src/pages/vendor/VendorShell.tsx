@@ -1,5 +1,5 @@
 import { type ReactNode } from "react";
-import { Eye, HelpCircle, LayoutDashboard, LogOut, Store, UserRound, Wallet } from "../../components/icons";
+import { Eye, HelpCircle, LayoutDashboard, LogOut, Store, UserRound, UtensilsCrossed, Wallet } from "../../components/icons";
 import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
@@ -7,18 +7,19 @@ import { Logo } from "../../components/ui";
 import { vibrate } from "../../lib/ux";
 
 /** Rail de gauche, ordinateur seulement : les trois destinations principales d'abord,
- *  puis les écrans secondaires (la liste des plats est dans la vitrine). */
+ *  puis les écrans secondaires (« Mes plats » reste accessible depuis la vitrine et le profil). */
 const RAIL_MAIN = [
   { to: "/pro/vitrine", label: "Vitrine", icon: Store },
   { to: "/pro", label: "Statistiques", icon: LayoutDashboard },
   { to: "/pro/compte", label: "Profil", icon: UserRound },
 ];
 const RAIL_SECONDARY = [
+  { to: "/pro/plats", label: "Mes plats", icon: UtensilsCrossed },
   { to: "/pro/abonnement", label: "Abonnement", icon: Wallet },
   { to: "/pro/aide", label: "Aide", icon: HelpCircle },
 ];
 
-/** Barre du bas, téléphone. La liste des plats est dans la vitrine. */
+/** Barre du bas, téléphone. « Mes plats » s'ouvre depuis la vitrine, pas de doublon ici. */
 const DOCK = [
   { to: "/pro/vitrine", label: "Vitrine", icon: Store, also: ["/pro/plats"] },
   { to: "/pro", label: "Stats", icon: LayoutDashboard, also: [] },
@@ -32,13 +33,13 @@ export function VendorShell({ children }: { children: ReactNode }) {
   const goClient = () => { sessionStorage.setItem("123go:clientMode", "1"); navigate("/"); };
 
   return (
-    <div className="min-h-dvh md:flex">
+    <div className="min-h-dvh bg-bg md:flex">
       <aside className="hidden w-60 shrink-0 border-r border-line bg-surface p-4 md:sticky md:top-0 md:flex md:h-dvh md:flex-col">
         <Logo />
         <p className="mt-3 truncate text-[13px] font-semibold text-muted">{myVendor.name}</p>
         <nav className="mt-6 flex flex-col gap-1" aria-label="Navigation vendeur">
           {[...RAIL_MAIN, ...RAIL_SECONDARY].map((t, i) => {
-            const active = path === t.to || (t.to === "/pro/vitrine" && path === "/pro/plats");
+            const active = path === t.to;
             return (
               <span key={t.to} className="contents">
                 {i === RAIL_MAIN.length && <span className="my-2 border-t border-line" aria-hidden />}

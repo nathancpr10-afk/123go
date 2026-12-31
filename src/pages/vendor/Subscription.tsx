@@ -1,16 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CheckCircle2, CircleAlert, Copy, Smartphone } from "../../components/icons";
 import clsx from "clsx";
 import { useStore } from "../../store/store";
 import { subscriptionStatus } from "../../lib/selectors";
 import { dateFr } from "../../lib/format";
 import { LAUNCH_FREE, PRICE_LABEL } from "../../lib/config";
-import { Button, Sheet, Tag, useToast } from "../../components/ui";
-import { OPERATORS, PRICE_FCFA, REQUEST_VALIDITY_DAYS, STATUS_LABEL, createRequest, declareTransfer, displayStatus, type Operator } from "../../lib/payments";
-import { loadLedger, saveLedger } from "../../lib/paymentStore";
+import { Button, Field, Sheet, Tag, TextInput, useToast } from "../../components/ui";
 
+const OPERATORS = ["Orange Money", "Moov Money", "Telecel Money", "Wave"];
 const RECIPIENT = (import.meta.env.VITE_PAYMENT_PHONE as string | undefined)?.trim() ?? "";
 const PRICE_DISPLAY = LAUNCH_FREE ? "Gratuit" : PRICE_LABEL;
+
+function makeRef(vendorId: string) {
+  const code = `${vendorId}${Date.now().toString(36)}`.slice(-5).toUpperCase();
+  return `123GO-${code}`;
+}
 
 export default function Subscription() {
   // L'abonnement n'est jamais prolongé ici : seule une vérification de paiement (serveur ou admin) peut le faire.
@@ -19,19 +23,10 @@ export default function Subscription() {
   const v = myVendor!;
   const s = subscriptionStatus(v.subscription);
   const [open, setOpen] = useState(false);
-  const [op, setOp] = useState<Operator | null>(null);
-  const [ledger, setLedger] = useState(loadLedger);
-  const mine = ledger.requests.filter((r) => r.vendorId === v.id);
-  const current = op ? mine.find((r) => r.operator === op && ["created", "awaiting_verification"].includes(displayStatus(r))) : undefined;
-  const persist = (next: typeof ledger) => {
-    setLedger(next);
-    if (!saveLedger(next)) toast("Enregistrement impossible : l'espace de l'appareil est plein.", "error");
-  };
-  const choose = (o: Operator) => {
-    setOp(o);
-    // Sans numéro destinataire, aucune demande : il n'y a rien à payer.
-    if (RECIPIENT) persist(createRequest(loadLedger(), v.id, o).ledger);
-  };
+  const [op, setOp] = useState(OPERATORS[0]);
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const ref = useMemo(() => makeRef(v.id), [v.id, open]);
 
   const tone = s.status === "active" ? "leaf" : s.status === "expiring" ? "orange" : "brick";
   const label = s.status === "active" ? "Actif" : s.status === "expiring" ? "Expire bientôt" : "Expiré";
@@ -45,12 +40,14 @@ export default function Subscription() {
     }
   };
 
-  const declare = () => {
-    if (!current) return;
-    const r = declareTransfer(loadLedger(), current.id, v.id);
-    if (!r.ok) return toast(r.error, "error");
-    persist(r.ledger);
-    toast("Transfert signalé. Votre abonnement changera seulement après vérification.");
+  const confirm = () => {
+    if (phone.replace(/\D/g, "").replace(/^226/, "").length !== 8) {
+      return setError("Entre le numéro Mobile Money (8 chiffres).");
+    }
+    setOpen(false);
+    setPhone("");
+    setError("");
+    toast(`Demande ${ref} enregistrée. Votre abonnement sera prolongé après vérification du paiement.`);
   };
 
   return (
@@ -64,7 +61,7 @@ export default function Subscription() {
         </p>
       </div>
 
-      <section className="rounded-[24px] border border-line bg-surface p-4">
+      <section className="rounded-[8px] border border-line bg-surface p-4">
         <div className="flex items-center justify-between">
           <p className="text-[12px] font-semibold text-muted">Statut</p>
           <Tag tone={tone}>{label}</Tag>
@@ -93,8 +90,8 @@ export default function Subscription() {
         <p className={clsx("mt-2 flex items-start gap-2 rounded-[6px] p-3 text-[13px]", s.status === "expired" ? "bg-closed-bg text-closed-ink" : "bg-gombo-bg text-gombo")}>
           {s.status === "expired" ? <CircleAlert size={16} className="mt-0.5 shrink-0" /> : <CheckCircle2 size={16} className="mt-0.5 shrink-0" />}
           {s.status === "expired"
-            ? "Votre boutique n'est plus visible des clients tant que l'abonnement n'est pas renouvelé."
-            : "Votre boutique est visible des clients de 123go."}
+            ? "Ta boutique n'est plus visible des clients tant que l'abonnement n'est pas renouvelé."
+            : "Ta boutique est visible des clients de 123go."}
         </p>
 
         {/* Rien à renouveler pendant le lancement gratuit : le formulaire reste dans le code pour la suite. */}
@@ -106,7 +103,7 @@ export default function Subscription() {
         )}
       </section>
 
-      <section className="rounded-[24px] border border-dashed border-ink/25 bg-surface p-4 text-[13px] text-muted">
+      <section className="rounded-[8px] border border-dashed border-ink/25 bg-surface p-4 text-[13px] text-muted">
         <p className="font-bold text-ink">Offre de lancement</p>
         <p className="mt-1">
           {LAUNCH_FREE
@@ -115,71 +112,73 @@ export default function Subscription() {
         </p>
       </section>
 
-      {mine.length > 0 && (
-        <section aria-label="Historique des paiements">
-          <h2 className="font-display text-[17px] font-bold">Mes paiements</h2>
-          <ul className="mt-2 space-y-2">
-            {mine.map((r) => (
-              <li key={r.id} className="rounded-[18px] border border-line bg-surface p-4 text-[13px]">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-bold text-ink">{r.reference}</span>
-                  <Tag tone={displayStatus(r) === "confirmed" ? "leaf" : ["rejected", "expired"].includes(displayStatus(r)) ? "brick" : "orange"}>{STATUS_LABEL[displayStatus(r)]}</Tag>
-                </div>
-                <p className="mt-1 text-muted">{r.operator} · {r.amount.toLocaleString("fr-FR")} FCFA · {dateFr(new Date(r.createdAt).toISOString())}</p>
-                {r.rejectReason && <p className="mt-1 text-closed-ink">Motif : {r.rejectReason}</p>}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <Sheet open={open} onClose={() => { setOpen(false); setOp(null); }} title="Renouveler mon abonnement">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Renouveler mon abonnement">
         <div className="space-y-5 p-5">
-          <fieldset>
-            <legend className="mb-2.5 text-[15px] font-bold text-ink">1. Choisissez votre réseau</legend>
-            <div className="grid grid-cols-2 gap-2.5">
-              {OPERATORS.map((o) => (
-                <button key={o} type="button" aria-pressed={op === o} onClick={() => choose(o)}
-                  className={clsx("min-h-14 rounded-[18px] border px-3 text-[14px] font-bold", op === o ? "border-brand bg-brand text-white" : "border-line bg-surface text-ink")}>
-                  {o}
+          {/* Récapitulatif : ce que le vendeur doit savoir avant de payer. */}
+          <div className="space-y-3 rounded-[16px] border border-line bg-sand/60 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-muted">Montant</span>
+              <span className="font-display text-[20px] font-extrabold text-price tabular">{PRICE_DISPLAY}</span>
+            </div>
+            <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+              <span className="text-[13px] text-muted">Référence à indiquer</span>
+              <button
+                type="button"
+                onClick={() => copy(ref, "Référence copiée")}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-mono text-[13px] font-bold text-ink hover:border-brand"
+              >
+                {ref} <Copy size={13} aria-hidden />
+              </button>
+            </div>
+            <div className="flex items-start justify-between gap-3 border-t border-line pt-3">
+              <span className="text-[13px] text-muted">Numéro à payer</span>
+              {RECIPIENT ? (
+                <button
+                  type="button"
+                  onClick={() => copy(RECIPIENT.replace(/\s/g, ""), "Numéro copié")}
+                  className="inline-flex min-h-11 items-center gap-1.5 rounded-[10px] border border-line bg-surface px-3 font-bold text-ink tabular hover:border-brand"
+                >
+                  {RECIPIENT} <Copy size={13} aria-hidden />
                 </button>
-              ))}
+              ) : (
+                <span className="text-[13px] font-semibold text-closed-ink">Non configuré</span>
+              )}
+            </div>
+          </div>
+
+          <fieldset>
+            <legend className="mb-2.5 text-[14px] font-bold text-ink">Votre réseau Mobile Money</legend>
+            <div className="grid grid-cols-2 gap-2.5">
+              {OPERATORS.map((o) => {
+                const selected = op === o;
+                return (
+                  <label
+                    key={o}
+                    className={clsx(
+                      "flex min-h-14 cursor-pointer items-center gap-2.5 rounded-[14px] border px-3.5 text-[14px] font-bold transition-colors",
+                      selected ? "border-brand bg-brand/10 text-ink" : "border-line bg-surface text-ink hover:border-brand/50"
+                    )}
+                  >
+                    <input type="radio" name="op" checked={selected} onChange={() => setOp(o)} className="size-4 shrink-0 accent-brand" />
+                    {o}
+                  </label>
+                );
+              })}
             </div>
           </fieldset>
 
-          {!RECIPIENT && <p role="alert" className="rounded-[14px] bg-closed-bg p-4 text-[14px] font-semibold text-closed-ink">Le numéro qui reçoit les paiements n'est pas encore configuré. N'envoyez pas d'argent.</p>}
+          <Field label="Votre numéro Mobile Money" error={error} htmlFor="mm">
+            <div className="relative">
+              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[16px] font-bold text-muted tabular">+226</span>
+              <TextInput id="mm" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" className="h-14 pl-16 text-[17px] tabular font-bold" />
+            </div>
+          </Field>
 
-          {current && RECIPIENT && (
-            <>
-              <section aria-label="Instructions de transfert" className="space-y-3">
-                <h3 className="text-[15px] font-bold text-ink">2. Faites le transfert avec {current.operator}</h3>
-                {[
-                  { label: "Numéro destinataire", value: RECIPIENT, copyValue: RECIPIENT.replace(/\s/g, "") },
-                  { label: "Montant", value: `${PRICE_FCFA.toLocaleString("fr-FR")} FCFA`, copyValue: String(PRICE_FCFA) },
-                  { label: "Référence à indiquer", value: current.reference, copyValue: current.reference },
-                ].map((row) => (
-                  <button key={row.label} type="button" onClick={() => copy(row.copyValue, `${row.label} : copié`)} className="flex min-h-16 w-full items-center justify-between gap-3 rounded-[18px] border border-line bg-surface px-4 py-2 text-left">
-                    <span>
-                      <span className="block text-[12px] text-muted">{row.label}</span>
-                      <span className="block font-display text-[20px] font-extrabold text-ink tabular">{row.value}</span>
-                    </span>
-                    <Copy size={18} className="shrink-0 text-brand-ink" aria-hidden />
-                  </button>
-                ))}
-                <p className="text-[12.5px] text-muted">Demande valable {REQUEST_VALIDITY_DAYS} jours, jusqu'au {dateFr(new Date(current.expiresAt).toISOString())}. 123go ne demande jamais votre code secret.</p>
-              </section>
+          <p className="rounded-[12px] bg-sand/70 p-3 text-[12.5px] leading-relaxed text-muted">
+            <strong className="text-ink">Mode démonstration :</strong> aucun paiement n'est débité ici. La vérification du paiement sera activée une fois le service de paiement connecté.
+          </p>
 
-              {current.status === "awaiting_verification" ? (
-                <p role="status" className="rounded-[18px] bg-warn-bg p-4 text-[14px] font-semibold text-warn-ink">En attente de vérification. La validation n'est pas instantanée : votre abonnement ne change qu'après contrôle du paiement reçu.</p>
-              ) : (
-                <div>
-                  <Button full className="h-14 rounded-full text-[15px]" onClick={declare}>3. Signaler mon transfert</Button>
-                  <p className="mt-2 text-center text-[12.5px] text-muted">À toucher seulement après avoir envoyé l'argent.</p>
-                </div>
-              )}
-              <p className="text-[12px] text-muted">Version sans serveur : le signalement reste sur cet appareil et n'est pas encore transmis à 123go.</p>
-            </>
-          )}
+          <Button full className="h-14 rounded-[16px] text-[15px]" onClick={confirm}>Envoyer la demande</Button>
         </div>
       </Sheet>
     </div>
