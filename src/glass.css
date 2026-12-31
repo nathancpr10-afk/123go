@@ -1,0 +1,88 @@
+/* 123go — thème unique « verre dépoli / charbon ». Chargé après braise-safran.css,
+   qui reste intact : retirer cet import dans main.js rend l'ancien thème. */
+:root {
+  --color-bg:#F1F3F5; --color-surface:#FFFFFF; --color-raised:#FFFFFF;
+  --color-ink:#25282B; --color-ink-deep:#17191B; --color-muted:#5F6672;
+  --color-line:#E2E6E9; --color-sand:#E9ECEF;
+  --color-brand:#25282B; --color-brand-deep:#17191B; --color-brand-ink:#25282B; --color-brand-soft:#E9ECEF;
+  --color-price:#17191B; --color-star:#25282B; --color-orange:#25282B; --color-yellow:#FFFFFF;
+  --color-gombo:#2D6A4F; --color-gombo-bg:#E3EFE9;
+  --color-danger:#B42318; --color-mango:#B42318; --color-closed-ink:#B42318; --color-closed-bg:#FBE9E7;
+  --color-warn-ink:#25282B; --color-warn-bg:#E9ECEF;
+  --ic-accent:currentColor;
+
+  --glass-subtle:rgb(255 255 255 / .55); --glass-medium:rgb(255 255 255 / .72); --glass-strong:rgb(255 255 255 / .88);
+  --glass-edge:rgb(255 255 255 / .85);
+  --shadow-glass:0 8px 24px rgb(23 25 27 / .10);
+}
+body { background:radial-gradient(120% 60% at 100% 0,#fff 0,transparent 60%),#F1F3F5 fixed; }
+.bg-brand.text-white, .jeton.bg-brand { color:#fff; --ic-accent:#25282B; }
+.jeton.bg-brand { box-shadow:0 8px 18px -8px rgb(23 25 27 / .6); }
+
+/* Cartes : verre sans flou (le flou coûte cher sur les Android modestes) */
+.bg-surface { background-color:var(--glass-strong); border-color:var(--glass-edge); }
+
+/* Flou réservé aux éléments qui flottent au-dessus du contenu */
+.quai, .quai.glass, :root:not([data-lite]) header.sticky, [role="dialog"] .anim-sheet {
+  background:var(--glass-medium); border-color:var(--glass-edge);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+}
+[role="dialog"] .anim-sheet { background:var(--glass-strong); }
+.quai, .quai.glass { box-shadow:var(--shadow-glass), inset 0 1px 0 #fff; border:1px solid var(--glass-edge); }
+.quai>a, .quai>.quai-vendeur { color:#5F6672; flex:1 1 0; min-width:0; position:relative; z-index:1; }
+.quai>a:hover { color:#17191B; }
+.quai>a[aria-current=page] { color:#fff; --ic-accent:#25282B; background:#25282B; box-shadow:0 6px 14px -4px rgb(23 25 27 / .45); }
+.quai>.quai-vendeur { background:#E9ECEF; border-color:#E2E6E9; color:#25282B; }
+.quai span { font-size:11px; }
+:root[data-lite] .quai { background:#fff; border-color:#E2E6E9; -webkit-backdrop-filter:none; backdrop-filter:none; }
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .quai, .quai.glass, header.sticky, [role="dialog"] .anim-sheet, .bg-surface { background:#fff; }
+}
+
+/* Correctif : WhatsApp passait seul à la ligne ; il occupe désormais une rangée propre */
+.flex-wrap > a[aria-label="Contacter sur WhatsApp"] { flex:1 1 100%; }
+
+/* ───── Animations ───── */
+:root { --spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.975 57.1%,.997 69.8%,1.003 76.9%,1); }
+.anim-sheet { animation:sheet-spring .5s var(--spring) backwards; }
+@keyframes sheet-spring { from { transform:translateY(48px); opacity:0 } 30% { opacity:1 } to { transform:none } }
+.anim-pop { animation:pop-spring .55s var(--spring); }
+@keyframes pop-spring { from { transform:scale(.5) } to { transform:scale(1) } }
+button, a.jeton, .quai>a { -webkit-tap-highlight-color:transparent; }
+.jeton { transition:transform .25s var(--spring), box-shadow .2s, background-color .2s; }
+.jeton:active, .quai>a:active { transform:scale(.95); }
+.quai>a[aria-current=page] svg { animation:tab-hop .5s var(--spring); }
+@keyframes tab-hop { from { transform:translateY(5px) scale(.7) } to { transform:none } }
+.heart-ring { position:fixed; z-index:60; pointer-events:none; width:48px; height:48px; margin:-24px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px #B42318; }
+
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-delay:0s !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
+/* Champs et puces : contour visible (le contour « verre » blanc les effaçait) */
+input.bg-surface, textarea.bg-surface, select.bg-surface, button.bg-surface, label.bg-surface { border-color:#C9CFD4; }
+input[class*="border-line"], textarea[class*="border-line"], select[class*="border-line"] { border-color:#8A929C; }
+/* Vendeurs : 5 onglets maximum (repère Material). La recherche reste sur la loupe flottante de l'accueil. */
+.quai:has(.quai-vendeur) > a[href="#/recherche"] { display:none; }
+
+/* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
+.cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
+
+/* Fil plein écran sur mobile, un plat par écran */
+@media (max-width:767px) {
+  html:has(.fil) { scroll-snap-type:y mandatory; }
+  div:has(> .fil) { padding:0 !important; max-width:none !important; }
+  .fil { gap:0 !important; }
+  .fil > article { position:relative; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article:active { transform:none; }
+  .fil > article > div:first-child { height:100dvh !important; min-height:0 !important; border-radius:0; box-shadow:none; }
+  .fil > article > div:first-child::after { content:""; position:absolute; inset:45% 0 0; background:linear-gradient(transparent,rgb(23 25 27 / .85)); pointer-events:none; }
+  .fil > article > div:first-child > button { bottom:calc(96px + env(safe-area-inset-bottom)) !important; z-index:2; }
+  .fil > article > div:last-child { position:absolute; left:0; right:72px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; }
+  .fil > article > div:last-child, .fil > article > div:last-child * { color:#fff !important; }
+  .fil > article > div:last-child h3 { font-size:22px; }
+  main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
+  main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
+  main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
+}
+@media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
+.flex-wrap > .cta-route { flex:1 1 100% !important; }

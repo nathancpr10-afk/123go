@@ -1,0 +1,13 @@
+/* Prix : privilégier la lisibilité sans modifier la couleur ni les montants. */
+:root {
+  --price-size: 1.125rem;
+  --price-size-featured: 1.5rem;
+  --price-size-detail: clamp(2.25rem, 5vw, 2.5rem);
+  --price-size-hero: clamp(2.75rem, 6vw, 3rem);
+}
+
+.text-price { font-size: var(--price-size); line-height: 1.2; }
+.text-price.flex { flex-wrap: wrap; }
+.text-price[class~="text-[20px]"] { font-size: var(--price-size-featured); }
+.text-price[class~="text-[32px]"] { font-size: var(--price-size-detail); }
+.text-price[class~="text-[40px]"] { font-size: var(--price-size-hero); }

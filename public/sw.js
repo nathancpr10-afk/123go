@@ -1,5 +1,5 @@
 /* 123go — service worker : coquille hors-ligne + cache d'images */
-const SHELL = "123go-shell-v2";
+const SHELL = "123go-shell-v3";
 const MEDIA = "123go-media-v1";
 const MEDIA_MAX = 80;
 async function trim(cache) {
@@ -23,6 +23,8 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
+  // Les tuiles de carte ne doivent pas chasser les photos des plats du cache.
+  if (req.url.includes("tile.openstreetmap.org")) return;
   const url = new URL(req.url);
 
   // Navigation : réseau d'abord, repli sur la coquille en cache
