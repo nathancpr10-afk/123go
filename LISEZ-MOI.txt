@@ -1,0 +1,18 @@
+OÙ MANGER — code du build servi sur le port 4173
+
+Contenu
+- dist/ : fichiers exacts du build servi par Vite preview sur le port 4173.
+- src/, public/, index.html, configuration et package-lock.json : sources et assets pour reprendre le travail.
+- .agents/skills/ : skills du projet.
+- RELAIS.md et documentation : journal et contexte de continuation.
+
+Lancement
+1. Extraire l’archive.
+2. Dans le dossier 123go, exécuter npm ci pour restaurer les dépendances depuis package-lock.json.
+3. Exécuter npm run build puis npm run preview -- --host 0.0.0.0 --port 4173.
+
+Le dossier node_modules n’est pas embarqué : il fait environ 48 Mo une fois compressé et dépasse la limite demandée. Il n’est pas nécessaire pour servir directement dist/. Aucun fichier source ou asset du projet n’a été retiré pour atteindre la limite.
+
+Empreinte du build inclus
+- dist/index.html : ad0987f3236d8d55a8bd4cc8cdd99646042c161639fb8880176f57f14bb497a9
+- Taille du ZIP : calculée après écriture octets

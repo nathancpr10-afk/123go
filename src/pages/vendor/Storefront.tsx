@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { ArrowLeft, ChevronRight, Copy, UtensilsCrossed } from "../../components/icons";
+import { ArrowLeft, ChevronRight, Copy } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
 import { Switch, useToast } from "../../components/ui";
-import { Link } from "../../lib/router";
 import { useBackClose } from "../../lib/ux";
+import Dishes from "./Dishes";
 
 export default function Storefront() {
   const { myVendor, updateVendor } = useStore();
@@ -28,12 +28,11 @@ export default function Storefront() {
   };
 
   const scheduled = openStatus({ hours: v.hours, forceClosed: false, forceOpen: false }).open;
-  const manual = v.forceClosed || v.forceOpen;
 
   // Si le choix du vendeur correspond à ses horaires, ils reprennent la main.
   const toggleOpen = (open: boolean) => {
     updateVendor({ forceClosed: !open && scheduled, forceOpen: open && !scheduled });
-    toast(open ? "Boutique ouverte" : "Boutique fermée");
+    toast(open ? "Ouvert" : "Fermé");
   };
 
   if (editing) {
@@ -89,8 +88,11 @@ export default function Storefront() {
         <VendorAvatar vendor={v} size={60} />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-bold uppercase tracking-wide text-brand-ink">Ma boutique</span>
-          <span className="mt-0.5 block truncate font-display text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</span>
-          <span className="mt-0.5 block text-[12.5px] text-muted">{v.quartier} · touchez pour modifier</span>
+          <span className="vendor-name mt-0.5 block font-display text-[20px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{v.name}</span>
+          <span className="mt-1 block">
+            {v.landmark && <span className="vendor-landmark">{v.landmark}</span>}
+            <span className="mt-1 block text-[12.5px] text-muted">{v.quartier} · touchez pour modifier</span>
+          </span>
         </span>
         <ChevronRight size={20} className="shrink-0 text-muted" aria-hidden />
       </button>
@@ -99,22 +101,16 @@ export default function Storefront() {
       <section className="flex min-h-20 items-center gap-3 rounded-[28px_28px_28px_8px] border border-line bg-surface px-5 py-3">
         <div className="min-w-0 flex-1">
           <p className={`font-display text-[20px] font-extrabold leading-tight ${status.open ? "text-gombo" : "text-closed-ink"}`}>
-            {status.open ? "Boutique ouverte" : "Boutique fermée"}
+            {status.open ? "Ouvert" : "Fermé"}
           </p>
-          <p className="text-[12px] text-muted">{manual ? "Réglée à la main" : status.label.split(" · ")[1] ?? status.label}</p>
+          <p className="text-[12px] text-muted">{status.label.split(" · ")[1] ?? "Statut du commerce"}</p>
         </div>
         <div className="origin-right scale-125">
           <Switch checked={status.open} onChange={toggleOpen} label="Boutique ouverte" />
         </div>
       </section>
 
-      <Link
-        to="/pro/plats"
-        className="jeton flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-brand px-4 text-[17px] font-extrabold text-white active:scale-[0.99]"
-      >
-        <UtensilsCrossed size={18} aria-hidden />
-        Mes plats
-      </Link>
+      <Dishes />
 
     </div>
   );

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://nathancpr10-afk.github.io/123go/sitemap.xml

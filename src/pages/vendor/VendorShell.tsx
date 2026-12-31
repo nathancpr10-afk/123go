@@ -30,7 +30,7 @@ export function VendorShell({ children }: { children: ReactNode }) {
   const { path } = useRoute();
   const { myVendor, signOut } = useStore();
   if (!myVendor) return null;
-  const goClient = () => { sessionStorage.setItem("123go:clientMode", "1"); navigate("/"); };
+  const goClient = () => { sessionStorage.setItem("ou-manger:clientMode", "1"); navigate("/"); };
 
   return (
     <div className="min-h-dvh bg-bg md:flex">

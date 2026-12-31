@@ -15,14 +15,14 @@ export default function Favorites() {
   const catalog = useCatalog();
   const [tab, setTab] = useState<"dishes" | "vendors">("dishes");
   const [recentIds, setRecentIds] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem("123go:recent") ?? "[]"); } catch { return []; }
+    try { return JSON.parse(localStorage.getItem("ou-manger:recent") ?? "[]"); } catch { return []; }
   });
   const recent = recentIds
     .map((id) => catalog.find((c) => c.dish.id === id))
     .filter((x): x is NonNullable<typeof x> => Boolean(x));
   const clearRecent = () => {
     setRecentIds([]);
-    try { localStorage.removeItem("123go:recent"); } catch { /* ignore */ }
+    try { localStorage.removeItem("ou-manger:recent"); } catch { /* ignore */ }
   };
   const dishes = catalog.filter((c) => favorites.dishes.includes(c.dish.id));
   const vendors = db.vendors.filter((v) => favorites.vendors.includes(v.id) && isPublic(v));

@@ -17,8 +17,8 @@ export interface OpenStatus {
 }
 
 export function openStatus(v: Pick<Vendor, "hours" | "forceClosed" | "forceOpen">, now = new Date()): OpenStatus {
-  if (v.forceClosed) return { open: false, label: "Fermé manuellement" };
-  if (v.forceOpen) return { open: true, label: "Ouvert manuellement" };
+  if (v.forceClosed) return { open: false, label: "Fermé" };
+  if (v.forceOpen) return { open: true, label: "Ouvert" };
   const { days, open, close } = v.hours;
   const o = toMin(open);
   const c = toMin(close);

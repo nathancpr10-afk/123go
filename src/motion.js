@@ -21,6 +21,10 @@ if ("IntersectionObserver" in window && Element.prototype.animate) {
   }, { threshold: 0.08 });
   const scan = () => {
     for (const el of document.querySelectorAll("main article, main li, main section")) {
+      // Le fil Découvrir est plein écran et snappé : aucune animation d'entrée
+      // ne doit modifier son opacity, son échelle ou ses coins pendant le scroll.
+      // On exclut aussi la section parente, qui contient tout le fil.
+      if (el.closest(".fil") || el.querySelector(".fil")) continue;
       if (!seen.has(el)) { seen.add(el); io.observe(el); }
     }
   };
@@ -55,3 +59,75 @@ const tile = (e, show) => {
 };
 document.addEventListener("error", (e) => tile(e, false), true);
 document.addEventListener("load", (e) => tile(e, true), true);
+
+// 4. Liquid Glass : enrichir les quais React existants, sans créer de seconde navigation.
+// L'indicateur est aria-hidden ; les liens natifs gardent leur route, leur libellé et
+// leur attribut aria-current pour le clavier et les lecteurs d'écran.
+const liquidQuais = new Set();
+const liquidObservers = new WeakMap();
+let liquidFrame = 0;
+
+const liquidPosition = (quai) => {
+  const active = Array.from(quai.children).find((el) => el.matches('a[aria-current="page"]'));
+  if (!active || !active.getClientRects().length) {
+    quai.style.setProperty("--quai-indicator-opacity", "0");
+    return;
+  }
+  const frame = quai.getBoundingClientRect();
+  const target = active.getBoundingClientRect();
+  // Le containing block d'un enfant absolu est la zone de padding du quai.
+  const x = target.left - frame.left - quai.clientLeft;
+  const y = target.top - frame.top - quai.clientTop;
+  quai.style.setProperty("--quai-indicator-x", `${x}px`);
+  quai.style.setProperty("--quai-indicator-y", `${y}px`);
+  quai.style.setProperty("--quai-indicator-width", `${target.width}px`);
+  quai.style.setProperty("--quai-indicator-height", `${target.height}px`);
+  quai.style.setProperty("--quai-indicator-opacity", "1");
+};
+
+const liquidScan = () => {
+  liquidFrame = 0;
+  for (const quai of [...liquidQuais]) {
+    if (!quai.isConnected) {
+      liquidObservers.get(quai)?.disconnect();
+      liquidQuais.delete(quai);
+    }
+  }
+  for (const quai of document.querySelectorAll(".quai")) {
+    if (!liquidQuais.has(quai)) {
+      quai.classList.add("liquid-glass");
+      const indicator = document.createElement("span");
+      indicator.className = "quai-indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      quai.prepend(indicator);
+      liquidQuais.add(quai);
+      const observer = new MutationObserver(liquidQueue);
+      observer.observe(quai, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["aria-current"],
+      });
+      liquidObservers.set(quai, observer);
+      liquidPosition(quai);
+      requestAnimationFrame(() => quai.classList.add("is-ready"));
+    } else {
+      liquidPosition(quai);
+    }
+  }
+};
+
+const liquidQueue = () => {
+  if (liquidFrame) return;
+  liquidFrame = requestAnimationFrame(liquidScan);
+};
+
+const liquidRoot = document.getElementById("root");
+if (liquidRoot) {
+  // Détecte aussi le remplacement du quai lors d'un changement de route.
+  new MutationObserver(liquidQueue).observe(liquidRoot, { childList: true, subtree: true });
+}
+window.addEventListener("resize", liquidQueue, { passive: true });
+window.addEventListener("hashchange", liquidQueue);
+document.fonts?.ready.then(() => liquidQueue()).catch(() => {});
+liquidQueue();

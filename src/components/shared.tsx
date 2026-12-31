@@ -18,7 +18,7 @@ export function VendorAvatar({ vendor, size = 44, className }: { vendor: Pick<Ve
   );
 }
 
-export function StatusDot({ vendor, short }: { vendor: Pick<Vendor, "hours" | "forceClosed">; short?: boolean }) {
+export function StatusDot({ vendor }: { vendor: Pick<Vendor, "hours" | "forceClosed">; short?: boolean }) {
   const s = openStatus(vendor);
   return (
     <span
@@ -28,7 +28,7 @@ export function StatusDot({ vendor, short }: { vendor: Pick<Vendor, "hours" | "f
       )}
     >
       <span className={clsx("size-1.5 rounded-full", s.open ? "bg-gombo" : "bg-closed-ink")} aria-hidden />
-      {short ? (s.open ? "Ouvert" : "Fermé") : s.label}
+      {s.open ? "Ouvert" : "Fermé"}
     </span>
   );
 }
@@ -38,7 +38,7 @@ export function FavButton({ active, onClick, label, className, pop }: { active: 
     <button
       type="button" aria-pressed={active} aria-label={active ? `Retirer des favoris : ${label}` : `Ajouter aux favoris : ${label}`}
       onClick={(e) => { e.stopPropagation(); e.preventDefault(); onClick(); }}
-      className={clsx("goutte flex size-11 items-center justify-center rounded-full border border-white/20 glass-photo text-white transition-transform active:scale-90", className)}
+      className={clsx("fav-button goutte flex size-11 items-center justify-center rounded-full border border-white/20 glass-photo text-white transition-transform active:scale-90", className)}
     >
       <Heart key={String(active)} size={16} className={clsx(active ? "fill-mango text-mango" : "text-white", active && pop !== false && "anim-pop")} />
     </button>

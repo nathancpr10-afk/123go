@@ -30,7 +30,7 @@ function latLngFromWorld(x: number, y: number, z: number): LatLng {
 }
 
 /**
- * Carte de Ouagadougou : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
+ * Carte de Bobo-Dioulasso : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
  * Tuiles OpenStreetMap interactives dès l'ouverture : un repère par vendeur filtré, déplacement au
  * doigt et zoom pour voir les autres zones, liste synchronisée (triée par distance quand la position
  * est connue), fiche de la boutique sélectionnée épinglée en bas.
@@ -155,7 +155,7 @@ export default function MapPage() {
     setNearOnly(next);
     if (next && !geo.pos) {
       const ok = await geo.request();
-      if (!ok) toast("Position indisponible : centre de Ouagadougou utilisé.", "error");
+      if (!ok) toast("Position indisponible : centre de Bobo-Dioulasso utilisé.", "error");
     }
   };
 
@@ -174,8 +174,8 @@ export default function MapPage() {
           <ArrowLeft size={19} />
         </button>
         <div className="min-w-0">
-          <h1 className="font-display truncate text-[22px] font-extrabold leading-tight">Carte de Ouagadougou</h1>
-          <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} à Ouagadougou</p>
+          <h1 className="font-display truncate text-[22px] font-extrabold leading-tight">Carte de Bobo-Dioulasso</h1>
+          <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} à Bobo-Dioulasso</p>
         </div>
       </header>
 
@@ -195,12 +195,28 @@ export default function MapPage() {
         onPointerMove={onMapMove}
         onPointerUp={onMapUp}
         onPointerCancel={onMapUp}
-        className="relative mt-3 h-[52dvh] min-h-[340px] touch-pan-y cursor-grab select-none overflow-hidden rounded-[16px] border border-line bg-sand active:cursor-grabbing"
+        className="map-shell relative mt-3 h-[52dvh] min-h-[340px] touch-pan-y cursor-grab select-none overflow-hidden rounded-[16px] border border-line bg-sand active:cursor-grabbing"
         role="application"
         aria-label="Carte interactive des vendeurs"
       >
+        <div className="map-fallback" aria-hidden="true"><span>Carte schématique</span></div>
+        <p className="map-error" role="status">Fond de carte indisponible. Les repères et la liste restent utilisables.</p>
         {tiles.map((t) => (
-          <img key={t.key} src={t.src} alt="" aria-hidden className="absolute size-64 max-w-none" style={{ left: t.left, top: t.top }} />
+          <img
+            key={t.key}
+            src={t.src}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            className="map-tile absolute size-64 max-w-none"
+            style={{ left: t.left, top: t.top, opacity: 0 }}
+            onLoad={(event) => { event.currentTarget.style.opacity = "1"; }}
+            onError={(event) => {
+              event.currentTarget.parentElement?.setAttribute("data-map-error", "true");
+              event.currentTarget.style.display = "none";
+            }}
+          />
         ))}
 
         {filtered.map((v) => {

@@ -4,7 +4,7 @@ import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
 import { Img } from "../../components/shared";
-import { CATEGORIES } from "../../data/categories";
+import { CATEGORIES, isReservedCategoryLabel } from "../../data/categories";
 import { fcfa } from "../../lib/format";
 import { fileToDataUrl } from "../../lib/image";
 import { setQuery, useRoute } from "../../lib/router";
@@ -22,7 +22,6 @@ export default function Dishes() {
   const [overId, setOverId] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
   const v = myVendor!;
-  const sigId = useMemo(() => getSignatureDishId(v.id), [v.id, tick]);
   const allDishes = useMemo(
     () => sortDishesForVendor(v.id, db.dishes.filter((d) => d.vendorId === v.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -30,6 +29,8 @@ export default function Dishes() {
   );
   const dishes = allDishes.filter((d) => !d.archived);
   const archivedDishes = allDishes.filter((d) => d.archived);
+  // Sans préférence, le premier plat visible est la signature par défaut.
+  const sigId = getSignatureDishId(v.id, dishes[0]?.id);
 
   const toggleSignature = (dishId: string) => {
     const next = sigId === dishId ? null : dishId;
@@ -71,7 +72,7 @@ export default function Dishes() {
   const duplicateDish = (dish: Dish) => {
     const r = saveDish(null, {
       name: `${dish.name} (copie)`, description: dish.description, price: dish.price,
-      category: dish.category, photo: dish.photo, photos: dish.photos, available: false,
+      category: dish.category, customCategory: dish.customCategory, photo: dish.photo, photos: dish.photos, available: false,
     });
     if (!r.ok) { toast(r.error, "error"); return; }
     const copy = r.data;
@@ -116,19 +117,14 @@ export default function Dishes() {
   }, [query]);
 
   return (
-    <div className="anim-rise">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold">Mes plats</h1>
-          <p className="text-sm text-muted">{dishes.length} plat{dishes.length > 1 ? "s" : ""} · {dishes.filter((d) => d.available).length} disponible{dishes.filter((d) => d.available).length > 1 ? "s" : ""}</p>
-        </div>
-        <Button onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
-      </div>
+    <div className="anim-rise vendor-menu">
+      <h1 className="vendor-menu-title font-display text-3xl font-extrabold">Mon menu</h1>
+      <Button className="vendor-add-fab" onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
 
       {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
 
       {dishes.length === 0 ? (
-        <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoutez votre premier plat en moins d'une minute." action={<Button size="sm" onClick={() => setEditing("new")}><Plus size={16} />Ajouter un plat</Button>} />
+        <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoutez votre premier plat en moins d'une minute avec le bouton Ajouter." />
       ) : (
         <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Liste de vos plats, glissez pour réordonner">
 
@@ -296,7 +292,10 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
   const [name, setName] = useState(existing?.name ?? "");
   const [description, setDescription] = useState(existing?.description ?? "");
   const [price, setPrice] = useState(existing ? String(existing.price) : "");
-  const [category, setCategory] = useState(existing?.category ?? defaultCategory);
+  const [category, setCategory] = useState<Dish["category"] | "custom">(
+    existing?.customCategory ? "custom" : existing?.category ?? defaultCategory
+  );
+  const [customCategory, setCustomCategory] = useState(existing?.customCategory ?? "");
   const [photo, setPhoto] = useState<string | undefined>(existing?.photo);
   const [photos, setPhotos] = useState<string[]>(() => {
     const base = existing?.photos?.length ? existing.photos : existing?.photo ? [existing.photo] : [];
@@ -339,7 +338,19 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const input: DishInput = { name, description, price: Number(price.replace(/\s/g, "")), category, photo: photos[0] ?? photo, photos, available };
+    const cleanCustomCategory = customCategory.trim().replace(/\s+/g, " ");
+    if (category === "custom" && cleanCustomCategory.length < 2) {
+      return setError("Donnez un libellé à votre rubrique (au moins 2 caractères).");
+    }
+    if (category === "custom" && isReservedCategoryLabel(cleanCustomCategory)) {
+      return setError("Cette rubrique existe déjà. Choisissez-la dans la liste des catégories.");
+    }
+    const input: DishInput = {
+      name, description, price: Number(price.replace(/\s/g, "")),
+      category: category === "custom" ? "autre" : category,
+      customCategory: category === "custom" ? cleanCustomCategory : undefined,
+      photo: photos[0] ?? photo, photos, available,
+    };
     const r = saveDish(existing?.id ?? null, input);
     if (!r.ok) return setError(r.error);
     toast(existing ? "Plat modifié" : "Plat ajouté à votre menu");
@@ -432,8 +443,17 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
           </div>
         </div>
         <Field label="Rubrique" htmlFor="d-cat">
-          <Select id="d-cat" value={category} onChange={(e) => setCategory(e.target.value as Dish["category"])}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.short}</option>)}</Select>
+          <Select id="d-cat" value={category} onChange={(e) => setCategory(e.target.value === "custom" ? "custom" : e.target.value as Dish["category"])}>
+            {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.short}</option>)}
+            <option value="custom">Ma rubrique personnalisée</option>
+          </Select>
         </Field>
+        {category === "custom" && (
+          <Field label="Ma rubrique personnalisée" htmlFor="d-custom-category">
+            <TextInput id="d-custom-category" value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} maxLength={40} placeholder="Ex. Tandja" />
+            <p className="mt-1.5 text-[12.5px] text-muted">Ce nom sera visible sur le plat et dans les filtres.</p>
+          </Field>
+        )}
         <Field label="Description (optionnel)" htmlFor="d-desc"><TextArea id="d-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Ex. Riz gras au poulet du jour, carottes et chou." /></Field>
         <div className="flex items-center justify-between gap-3 rounded-[16px] border border-line bg-surface p-4">
           <div className="min-w-0">
@@ -445,7 +465,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
           </div>
         <div className="shrink-0 border-t border-line bg-bg px-5 pb-5 pt-3">
-          <Button type="submit" full disabled={busy} className="h-14 rounded-[16px] text-[15px]">{existing ? "Enregistrer les modifications" : "Ajouter le plat"}</Button>
+          <Button type="submit" full disabled={busy} className="h-14 rounded-[16px] text-[15px] vendor-add-submit">{existing ? "Enregistrer les modifications" : "Ajouter le plat"}</Button>
         </div>
       </form>
       </div>

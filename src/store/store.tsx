@@ -12,8 +12,11 @@ import { seedDB } from "../data/seed";
 import { hashPassword } from "../lib/crypto";
 import { normalizeIdentifier, uid } from "../lib/format";
 import { QUARTIERS } from "../lib/geo";
+import { migrateStorage } from "../lib/storage";
 
-const KEY = "123go:db:v1";
+migrateStorage();
+
+const KEY = "ou-manger:db:v1";
 const COLORS = ["#173D32", "#102C26", "#202522", "#B96B45", "#5C635C", "#7D3F25"];
 const GUEST = "guest";
 const EMPTY_FAV: Favorites = { dishes: [], vendors: [] };
@@ -27,21 +30,51 @@ function backup(raw: string) {
 
 const localPhone = (p: string) => p.replace(/\D/g, "").replace(/^226/, "");
 
+const LEGACY_DEMO_QUARTIERS: Record<string, string> = {
+  v1: "Bindougousso", v2: "Ouezzinville", v3: "Dogona", v4: "Bindougousso",
+  v5: "Ouezzinville", v6: "Dogona", v7: "Centre-ville",
+};
+
+/** Localise les anciennes données locales sans changer les comptes ni les identifiants. */
+function localizeDB(db: DB): DB {
+  const vendors = db.vendors.map((vendor) => {
+    const legacyDemo = !!vendor.isDemo && vendor.city === "Ouagadougou" && LEGACY_DEMO_QUARTIERS[vendor.id];
+    const quartier = legacyDemo ? LEGACY_DEMO_QUARTIERS[vendor.id] : vendor.quartier;
+    const city = vendor.city === "Ouagadougou" ? "Bobo-Dioulasso" : vendor.city;
+    const next = { ...vendor, city, quartier, landmark: legacyDemo ? "" : vendor.landmark };
+    if (vendor.city === "Ouagadougou" && !vendor.preciseLocation) {
+      const pos = QUARTIERS[quartier] ?? QUARTIERS["Centre-ville"];
+      next.lat = pos.lat;
+      next.lng = pos.lng;
+    }
+    if (next.subscription.plan === "Formule de démonstration") {
+      next.subscription = { ...next.subscription, plan: "Formule de lancement" };
+    }
+    return next;
+  });
+  const byId = new Map(vendors.map((v) => [v.id, v]));
+  const reviews = db.reviews.map((review) => {
+    const vendor = byId.get(review.vendorId);
+    return vendor?.isDemo && LEGACY_DEMO_QUARTIERS[vendor.id] ? { ...review, quartier: vendor.quartier } : review;
+  });
+  return { ...db, vendors, reviews };
+}
+
 function load(): { db: DB; state: LoadState } {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const db = JSON.parse(raw) as DB;
       if (db && Array.isArray(db.vendors) && Array.isArray(db.dishes) && Array.isArray(db.accounts)) {
-        return { db: { ...db, reviews: Array.isArray(db.reviews) ? db.reviews : [], events: Array.isArray(db.events) ? db.events : [], favorites: db.favorites ?? {} }, state: "ready" };
+        return { db: localizeDB({ ...db, reviews: Array.isArray(db.reviews) ? db.reviews : [], events: Array.isArray(db.events) ? db.events : [], favorites: db.favorites ?? {} }), state: "ready" };
       }
       backup(raw);
-      return { db: seedDB(), state: "recovered" };
+      return { db: localizeDB(seedDB()), state: "recovered" };
     }
-    return { db: seedDB(), state: "ready" };
+    return { db: localizeDB(seedDB()), state: "ready" };
   } catch {
     try { const raw = localStorage.getItem(KEY); if (raw) backup(raw); } catch { /* stockage indisponible */ }
-    return { db: seedDB(), state: "recovered" };
+    return { db: localizeDB(seedDB()), state: "recovered" };
   }
 }
 
@@ -49,8 +82,8 @@ export interface VendorProfileInput {
   name: string; category: CategoryId; description: string; quartier: string; landmark: string; phone: string;
   hours: Hours; lat?: number; lng?: number; preciseLocation?: boolean; avatar?: string; announcement?: string;
 }
-export interface DishInput { name: string; description: string; price: number; category: CategoryId; photo?: string; photos?: string[]; available: boolean }
-export interface ReviewInput { vendorId: string; rating: number; comment: string; quartier: string; photo?: string }
+export interface DishInput { name: string; description: string; price: number; category: CategoryId; customCategory?: string; photo?: string; photos?: string[]; available: boolean }
+export interface ReviewInput { vendorId: string; dishId?: string; rating: number; comment: string; quartier: string; photo?: string }
 
 interface Store {
   db: DB;
@@ -99,7 +132,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === KEY && e.newValue) {
-        try { setDb(JSON.parse(e.newValue) as DB); } catch { /* ignore */ }
+        try { setDb(localizeDB(JSON.parse(e.newValue) as DB)); } catch { /* ignore */ }
       }
     };
     window.addEventListener("storage", onStorage);
@@ -137,9 +170,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!id) return { ok: false, error: "Identifiant invalide : numéro à 8 chiffres ou e-mail." };
     const acc = dbRef.current.accounts.find((a) => a.identifier === id.value);
     let hash: string;
-    try { hash = await hashPassword(id.value, password); }
+    let legacyHash: string;
+    try { [hash, legacyHash] = await Promise.all([hashPassword(id.value, password), hashPassword(id.value, password, true)]); }
     catch (e) { return { ok: false, error: e instanceof Error ? e.message : "Erreur de sécurité." }; }
-    if (!acc || acc.passHash !== hash) return { ok: false, error: "Identifiant ou mot de passe incorrect." };
+    const legacy = !!acc && acc.passHash === legacyHash && acc.passHash !== hash;
+    if (!acc || (!legacy && acc.passHash !== hash)) return { ok: false, error: "Identifiant ou mot de passe incorrect." };
     update((d) => {
       const guest = d.favorites[GUEST];
       const favorites = { ...d.favorites };
@@ -148,7 +183,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         favorites[acc.id] = { dishes: [...new Set([...cur.dishes, ...guest.dishes])], vendors: [...new Set([...cur.vendors, ...guest.vendors])] };
         delete favorites[GUEST];
       }
-      return { ...d, sessionAccountId: acc.id, favorites };
+      return {
+        ...d,
+        accounts: d.accounts.map((account) => account.id === acc.id && legacy ? { ...account, passHash: hash } : account),
+        sessionAccountId: acc.id,
+        favorites,
+      };
     });
     return { ok: true, data: acc };
   }, [update]);
@@ -161,15 +201,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!acc || acc.role !== "vendor") return { ok: false, error: "Réservé aux comptes vendeur." };
     if (acc.vendorId) return { ok: false, error: "Votre vitrine existe déjà." };
     if (i.name.trim().length < 2) return { ok: false, error: "Indiquez le nom de votre commerce." };
+    if (!i.quartier.trim()) return { ok: false, error: "Indiquez votre quartier ou secteur." };
+    if (!i.landmark.trim()) return { ok: false, error: "Indiquez votre repère ou secteur." };
     if (localPhone(i.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     const base = QUARTIERS[i.quartier] ?? QUARTIERS["Centre-ville"];
     const v: Vendor = {
       id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), announcement: i.announcement?.trim() || undefined, category: i.category,
-      quartier: i.quartier.trim(), city: "Ouagadougou", landmark: i.landmark.trim(),
+      quartier: i.quartier.trim(), city: "Bobo-Dioulasso", landmark: i.landmark.trim(),
       lat: i.lat ?? base.lat, lng: i.lng ?? base.lng, preciseLocation: !!i.preciseLocation,
       phone: localPhone(i.phone), hours: i.hours, forceClosed: false, verified: false,
       avatar: i.avatar, color: COLORS[d.vendors.length % COLORS.length], createdAt: new Date().toISOString(),
-      subscription: { plan: "Formule de démonstration", expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), isDemo: true },
+      subscription: { plan: "Formule de lancement", expiresAt: new Date(Date.now() + 30 * 86_400_000).toISOString(), isDemo: true },
     };
     update((s) => ({
       ...s, vendors: [...s.vendors, v],
@@ -187,6 +229,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateVendor: Store["updateVendor"] = useCallback((patch) => {
     const own = ownVendorId();
     if (!own) return { ok: false, error: "Accès refusé." };
+    if (patch.quartier !== undefined && !patch.quartier.trim()) return { ok: false, error: "Indiquez votre quartier ou secteur." };
+    if (patch.landmark !== undefined && !patch.landmark.trim()) return { ok: false, error: "Indiquez votre repère ou secteur." };
     if (patch.phone !== undefined && localPhone(patch.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     update((s) => ({
       ...s,
@@ -281,17 +325,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!acc) return { ok: false, error: "Connectez-vous pour noter ou donner un avis." };
     const vendor = d.vendors.find((v) => v.id === i.vendorId);
     if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
-    // Une fiche par client et par boutique : la note (0 = aucune) et le texte se complètent sans s'effacer.
-    const old = d.reviews.find((x) => x.vendorId === i.vendorId && x.accountId === acc.id);
+    if (i.dishId && !d.dishes.some((dish) => dish.id === i.dishId && dish.vendorId === i.vendorId)) {
+      return { ok: false, error: "Ce plat appartient à une autre boutique." };
+    }
+    // Une fiche par client, boutique et plat : une note de plat ne remplace pas l'avis du restaurant.
+    const sameScope = (x: Review) => x.vendorId === i.vendorId && x.accountId === acc.id && (i.dishId ? x.dishId === i.dishId : !x.dishId);
+    const old = d.reviews.find(sameScope);
     const rating = i.rating || old?.rating || 0;
     const comment = i.comment.trim() || old?.comment || "";
     if (!Number.isInteger(rating) || rating < 0 || rating > 5) return { ok: false, error: "Choisissez une note de 1 à 5." };
     if (!rating && comment.length < 3) return { ok: false, error: "Écrivez quelques mots." };
     const r: Review = {
-      id: uid("r"), vendorId: i.vendorId, accountId: acc.id, author: acc.name.split(" ").map((p, k) => (k ? `${p[0]}.` : p)).join(" "),
+      id: uid("r"), vendorId: i.vendorId, ...(i.dishId ? { dishId: i.dishId } : {}), accountId: acc.id, author: acc.name.split(" ").map((p, k) => (k ? `${p[0]}.` : p)).join(" "),
       rating, comment, quartier: i.quartier.trim(), photo: i.photo, createdAt: new Date().toISOString(),
     };
-    update((s) => ({ ...s, reviews: [r, ...s.reviews.filter((x) => !(x.vendorId === r.vendorId && x.accountId === acc.id))] }));
+    update((s) => ({ ...s, reviews: [r, ...s.reviews.filter((x) => !sameScope(x))] }));
     return { ok: true, data: r };
   }, [update]);
 

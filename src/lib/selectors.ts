@@ -2,8 +2,8 @@ import type { DB, EventType, Review, Subscription, Vendor } from "./types";
 import { DEMO_MONTHLY } from "../data/seed";
 import { LAUNCH_FREE } from "./config";
 
-export function ratingOf(reviews: Review[], vendorId: string) {
-  const list = reviews.filter((r) => r.vendorId === vendorId && r.rating > 0);
+export function ratingOf(reviews: Review[], vendorId: string, dishId?: string) {
+  const list = reviews.filter((r) => r.vendorId === vendorId && r.rating > 0 && (dishId ? r.dishId === dishId : !r.dishId));
   const count = list.length;
   const avg = count ? list.reduce((s, r) => s + r.rating, 0) / count : 0;
   return { avg, count };
@@ -29,7 +29,7 @@ export const METRICS: { id: Metric; label: string; hint: string }[] = [
   { id: "visits", label: "Visites du profil", hint: "Ouvertures de votre vitrine" },
   { id: "directions", label: "Clics itinéraire", hint: "Clients ayant ouvert l'itinéraire vers vous" },
   { id: "favorites", label: "Ajouts aux favoris", hint: "Plats ou vitrine ajoutés en favoris" },
-  { id: "whatsapp", label: "Clics WhatsApp", hint: "Clients ayant ouvert WhatsApp vers vous" },
+  { id: "whatsapp", label: "Contacts", hint: "Contacts via le support" },
 ];
 
 const EVENT_METRIC: Record<EventType, Metric> = {

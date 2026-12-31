@@ -1,9 +1,9 @@
-/* Prix : privilégier la lisibilité sans modifier la couleur ni les montants. */
+/* Prix : le montant reste dominant, l'unité reste lisible sans l'écraser. */
 :root {
   --price-size: 1.125rem;
   --price-size-featured: 1.5rem;
-  --price-size-detail: clamp(2.25rem, 5vw, 2.5rem);
-  --price-size-hero: clamp(2.75rem, 6vw, 3rem);
+  --price-size-detail: 1.75rem;
+  --price-size-hero: 2rem;
 }
 
 .text-price { font-size: var(--price-size); line-height: 1.2; }
@@ -11,3 +11,21 @@
 .text-price[class~="text-[20px]"] { font-size: var(--price-size-featured); }
 .text-price[class~="text-[32px]"] { font-size: var(--price-size-detail); }
 .text-price[class~="text-[40px]"] { font-size: var(--price-size-hero); }
+
+.dish-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dish-price .price-amount { font-size: inherit; font-weight: 800; }
+.dish-price .price-unit {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.dish-price-hero { font-size: var(--price-size-hero); }
+.dish-price-detail { font-size: var(--price-size-detail); }
+.vendor-public-menu .dish-price { font-size: 20px; }

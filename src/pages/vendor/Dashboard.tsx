@@ -12,7 +12,7 @@ const PERF_TABS: { id: Metric; label: string }[] = [
   { id: "views", label: "Vues" },
   { id: "visits", label: "Visites" },
   { id: "directions", label: "Itinéraires" },
-  { id: "whatsapp", label: "WhatsApp" },
+  { id: "whatsapp", label: "Contacts" },
 ];
 
 export default function Dashboard() {
@@ -156,13 +156,6 @@ export default function Dashboard() {
             ))}
           </div>
         </div>
-
-        {v.isDemo && (
-          <p className="mx-5 mt-1 flex items-start gap-2 rounded-[10px] bg-warn-bg px-3 py-2 text-[12.5px] font-medium text-warn-ink">
-            <TriangleAlert size={15} className="mt-px shrink-0" aria-hidden />
-            Chiffres de démonstration : ils illustrent l'écran et ne viennent pas de vraies visites.
-          </p>
-        )}
 
         <div className="px-5 pb-5 pt-3">
           <div className="flex flex-wrap items-end gap-3">

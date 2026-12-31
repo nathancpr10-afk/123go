@@ -5,7 +5,7 @@ import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
 import { DAY_ORDER, DAYS_LONG, fmtTime, openStatus } from "../../lib/hours";
 import { directionsUrl, haversineKm, osmEmbedUrl } from "../../lib/geo";
-import { dateFr, distanceLabel, fcfa, relativeDay } from "../../lib/format";
+import { dateFr, distanceLabel, num, relativeDay } from "../../lib/format";
 import { isPublic, ratingOf, subscriptionStatus } from "../../lib/selectors";
 import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
@@ -21,7 +21,23 @@ export default function VendorPage({ id }: { id: string }) {
   const [error, setError] = useState("");
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState<string | null>(null);
+  const [prefsVersion, setPrefsVersion] = useState(0);
   const { addReview } = useStore();
+
+  // La signature et l'ordre peuvent changer dans un autre onglet. Recharger
+  // ces préférences évite d'afficher un ancien plat sous le titre « signature ».
+  useEffect(() => {
+    const refresh = () => setPrefsVersion((version) => version + 1);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === "ou-manger:signature" || event.key === "ou-manger:order") refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("ou-manger:vendor-prefs", refresh);
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("ou-manger:vendor-prefs", refresh);
+    };
+  }, []);
 
   const vendor = db.vendors.find((v) => v.id === id);
   const isOwner = !!vendor && myVendor?.id === vendor.id;
@@ -35,9 +51,12 @@ export default function VendorPage({ id }: { id: string }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [vendor?.id]);
 
-  const sigId = getSignatureDishId(id);
-  const dishes = useMemo(() => sortDishesForVendor(id, db.dishes.filter((d) => d.vendorId === id && !d.archived)), [db.dishes, id]);
-  const reviews = useMemo(() => db.reviews.filter((r) => r.vendorId === id).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)), [db.reviews, id]);
+  const dishes = useMemo(() => sortDishesForVendor(id, db.dishes.filter((d) => d.vendorId === id && !d.archived)), [db.dishes, id, prefsVersion]);
+  // Le premier plat visible est la signature par défaut, sauf retrait explicite.
+  const sigId = getSignatureDishId(id, dishes[0]?.id);
+  const signatureDish = dishes.find((d) => d.id === sigId);
+  const otherDishes = dishes.filter((d) => d.id !== sigId);
+  const reviews = useMemo(() => db.reviews.filter((r) => r.vendorId === id && !r.dishId).sort((a, b) => +new Date(b.createdAt) - +new Date(a.createdAt)), [db.reviews, id]);
   const rating = ratingOf(db.reviews, id);
   const opinions = reviews.filter((r) => r.comment);
   const mine = account ? reviews.find((r) => r.accountId === account.id) : undefined;
@@ -83,13 +102,31 @@ export default function VendorPage({ id }: { id: string }) {
 
   const submitReport = (reason: string) => {
     try {
-      const prev = JSON.parse(localStorage.getItem("123go:reports") ?? "[]");
+      const prev = JSON.parse(localStorage.getItem("ou-manger:reports") ?? "[]");
       prev.unshift({ vendorId: vendor.id, reason, at: new Date().toISOString() });
-      localStorage.setItem("123go:reports", JSON.stringify(prev.slice(0, 50)));
+      localStorage.setItem("ou-manger:reports", JSON.stringify(prev.slice(0, 50)));
     } catch { /* ignore */ }
     setReported(reason);
     setReportOpen(false);
   };
+
+  const renderDish = (d: (typeof dishes)[number]) => (
+    <li key={d.id} className="relative">
+      <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
+          <Img src={d.photo} alt={d.name} className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.02] ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
+          {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
+        </div>
+        <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
+        <p className="dish-price mt-0.5 flex items-center gap-2 text-[15px] font-bold text-price tabular">
+          <span className="price-amount">{num(d.price)}</span>{" "}
+          <span className="price-unit">FCFA</span>
+          {!d.available && <Tag tone="brick">Épuisé</Tag>}
+        </p>
+      </button>
+      <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2" />
+    </li>
+  );
 
   return (
     <div className="anim-rise pb-10">
@@ -114,17 +151,20 @@ export default function VendorPage({ id }: { id: string }) {
         <div className="mt-3 md:flex md:items-start md:justify-between md:gap-8">
           <div>
             <p className="text-[13px] font-semibold text-brand-ink">{categoryLabel(vendor.category)}</p>
-            <h1 className="font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
+            <h1 className="vendor-name font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
               {vendor.name}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
               {rating.count > 0 ? (
                 <a href="#notes" onClick={(e) => { e.preventDefault(); document.getElementById("notes")?.scrollIntoView({ behavior: "smooth" }); }} className="inline-flex min-h-11 items-center gap-1.5 font-semibold">
-                  <Stars value={rating.avg} /> {rating.avg.toFixed(1).replace(".", ",")} <span className="font-normal text-muted">({rating.count} note{rating.count > 1 ? "s" : ""})</span>
+                  <Stars value={rating.avg} /> {rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} <span className="font-normal text-muted">({rating.count} note{rating.count > 1 ? "s" : ""})</span>
                 </a>
-              ) : <Tag tone="orange">Nouveau sur 123go</Tag>}
-              <span className="inline-flex items-center gap-1 text-muted"><MapPin size={14} />{vendor.quartier}{km !== null && ` · ${distanceLabel(km)}`}</span>
+              ) : <Tag tone="orange">Nouveau sur Où Manger</Tag>}
+              <span className="vendor-quartier inline-flex items-center gap-1"><MapPin size={14} />{vendor.quartier}{km !== null && ` · ${distanceLabel(km)}`}</span>
             </div>
+            {vendor.landmark && (
+              <span className="vendor-landmark mt-1 w-full"><MapPin size={15} aria-hidden />{vendor.landmark}</span>
+            )}
             <div className="mt-1.5"><StatusDot vendor={vendor} /></div>
           </div>
 
@@ -135,7 +175,7 @@ export default function VendorPage({ id }: { id: string }) {
               className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
             ><Navigation size={18} />Itinéraire</a>
             <a
-              href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis 123go.`)}`}
+              href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis Où Manger.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(vendor.id, "whatsapp")}
               className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
             ><MessageCircle size={18} />WhatsApp</a>
@@ -150,38 +190,34 @@ export default function VendorPage({ id }: { id: string }) {
         )}
 
         <div className="mt-8 grid gap-10 md:grid-cols-5 md:gap-12">
-          <div className="md:col-span-3">
+          <div className="min-w-0 md:col-span-3">
             {/* À propos */}
             <section>
               <SectionTitle>À propos</SectionTitle>
               <p className="text-[15.5px] leading-relaxed text-ink/90">{vendor.description || "Ce vendeur n'a pas encore ajouté de présentation."}</p>
             </section>
 
-            {/* Menu */}
-            <section className="mt-10">
-              <SectionTitle>{`Le menu (${dishes.length} plat${dishes.length > 1 ? "s" : ""})`}</SectionTitle>
+            {/* Menu : le signature est mis en avant, les autres plats restent cliquables. */}
+            <section className="mt-10 vendor-public-menu">
+              <SectionTitle>{signatureDish ? "Plat signature" : `Le menu (${dishes.length} plat${dishes.length > 1 ? "s" : ""})`}</SectionTitle>
               {dishes.length === 0 ? (
                 <p className="rounded-xl bg-sand/60 p-4 text-sm text-muted">Le menu sera bientôt disponible.</p>
               ) : (
-                /* Grille de cartes à photo dominante (photo d'abord, texte ensuite). */
-                <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                  {dishes.map((d) => (
-                    <li key={d.id} className="relative">
-                      <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left">
-                        <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
-                          <Img src={d.photo} alt={d.name} className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.02] ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
-                          {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
-                        </div>
-                        <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
-                        <p className="mt-0.5 flex items-center gap-2 text-[15px] font-bold text-price tabular">
-                          {fcfa(d.price)}
-                          {!d.available && <Tag tone="brick">Épuisé</Tag>}
-                        </p>
-                      </button>
-                      <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2" />
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <div className={signatureDish ? "signature-dish" : "menu-all-dishes"}>
+                    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                      {(signatureDish ? [signatureDish] : dishes).map(renderDish)}
+                    </ul>
+                  </div>
+                  {signatureDish && otherDishes.length > 0 && (
+                    <div className="other-dishes">
+                      <SectionTitle>Autres plats</SectionTitle>
+                      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+                        {otherDishes.map(renderDish)}
+                      </ul>
+                    </div>
+                  )}
+                </>
               )}
             </section>
 
@@ -228,13 +264,13 @@ export default function VendorPage({ id }: { id: string }) {
                   <div>
                     <p className="font-semibold">{vendor.quartier}, {vendor.city}</p>
                     {vendor.landmark && <p className="text-muted">{vendor.landmark}</p>}
-                    {!vendor.preciseLocation && <p className="mt-1 text-xs text-muted">Position approximative du quartier. Contactez le vendeur sur WhatsApp au besoin.</p>}
+                    {!vendor.preciseLocation && <p className="mt-1 text-xs text-muted">Position approximative du quartier ou du secteur. Le vendeur peut préciser son repère.</p>}
                   </div>
                 </div>
                 <div className="flex gap-3">
                   <Clock size={18} className="mt-0.5 shrink-0 text-brand-ink" />
                   <div className="flex-1">
-                    <p className={`font-semibold ${status.open ? "text-gombo" : "text-closed-ink"}`}>{status.label}</p>
+                    <p className={`font-semibold ${status.open ? "text-gombo" : "text-closed-ink"}`}>{status.open ? "Ouvert" : "Fermé"}</p>
                     <dl className="mt-2 space-y-0.5 text-sm">
                       {DAY_ORDER.map((d) => {
                         const on = vendor.hours.days.includes(d);

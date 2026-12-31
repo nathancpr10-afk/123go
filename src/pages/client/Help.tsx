@@ -7,44 +7,44 @@ import { SUPPORT_EMAIL } from "../../lib/config";
 
 const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
   { title: "Pour les clients", items: [
-    { q: "Comment récupérer un plat ?", a: "Ouvrez le plat et touchez la bulle WhatsApp pour demander s'il est disponible. Touchez ensuite « Itinéraire » et allez le chercher sur place. 123go ne livre pas et ne prend pas de paiement." },
-    { q: "Le vendeur ne répond pas sur WhatsApp", a: "Vérifiez sur sa boutique qu'elle est ouverte et regardez ses horaires. Si elle est fermée, réessayez pendant les heures d'ouverture ou choisissez un autre vendeur." },
-    { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques n'ont qu'une position approximative du quartier. Lisez le repère indiqué dans « Infos pratiques » et demandez confirmation au vendeur sur WhatsApp." },
+    { q: "Comment récupérer un plat ?", a: "Ouvrez le plat, touchez « Itinéraire » et allez le chercher sur place. Pour une question, contactez le support par e-mail. Où Manger ne livre pas et ne prend pas de paiement." },
+    { q: "Le support ne répond pas", a: "Vérifiez les horaires de la boutique et réessayez plus tard. Pour une assistance, utilisez le lien e-mail en haut de cette page." },
+    { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques n'ont qu'une position approximative du quartier. Lisez le repère ou le secteur indiqué dans « Infos pratiques » et contactez le support par e-mail." },
     { q: "Le plat est épuisé ou le prix a changé", a: "Sur la page du plat, touchez « Signaler un souci » et choisissez la raison. Confirmez toujours le prix avec le vendeur avant de vous déplacer." },
     { q: "Comment donner un avis ?", a: "Connectez-vous, ouvrez la boutique et descendez jusqu'à « Avis des clients ». Touchez les étoiles pour noter, puis racontez votre expérience : propreté, qualité, accueil." },
   ] },
   { title: "Pour les vendeurs", items: [
     { q: "Comment ouvrir ma boutique ?", a: "Dans « Compte », créez votre boutique avec le même compte. Ajoutez ensuite vos plats depuis « Boutique », puis « Mes plats »." },
     { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Boutique », coupez l'interrupteur tout en haut. Pour un seul plat, allez dans « Mes plats » et mettez-le sur « Épuisé »." },
-    { q: "Comment changer mon numéro WhatsApp ?", a: "Dans « Boutique », touchez le crayon à droite de votre nom, changez le numéro puis « Enregistrer »." },
+    { q: "Comment modifier les informations de ma boutique ?", a: "Dans « Boutique », touchez votre profil pour modifier le contact, le quartier, le repère ou le secteur, puis « Enregistrer »." },
     { q: "Ma boutique n'apparaît pas aux clients", a: "Vérifiez que vous avez au moins un plat, que la boutique est complète (quartier, numéro, horaires) et regardez l'état de votre abonnement dans « Compte »." },
     { q: "Comment faire de bonnes photos ?", a: "Photographiez à la lumière du jour, l'assiette entière, sur un fond propre. Vous pouvez mettre jusqu'à 5 photos par plat." },
     { q: "Combien coûte l'abonnement ?", a: "Il est gratuit pendant le lancement, jusqu'à nouvel ordre. Rien n'est prélevé automatiquement." },
   ] },
   { title: "Compte et application", items: [
     { q: "J'ai oublié mon mot de passe", a: "La récupération automatique n'existe pas encore. Contactez le support par e-mail en indiquant le numéro utilisé à l'inscription." },
-    { q: "Mes données ont disparu", a: "Dans cette version de démonstration, les comptes et les plats sont enregistrés sur votre téléphone. Effacer les données du navigateur les supprime." },
-    { q: "Comment mettre 123go sur mon écran d'accueil ?", a: "Dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil »." },
+    { q: "Mes données ont disparu", a: "Les comptes et les plats sont enregistrés sur votre téléphone. Effacer les données du navigateur les supprime." },
+    { q: "Comment mettre Où Manger sur mon écran d'accueil ?", a: "Dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil »." },
   ] },
 ];
 
 export default function Help() {
   const { account, role } = useStore();
   const [promoOptIn, setPromoOptIn] = useState(
-    () => { try { return localStorage.getItem("123go:email:promo") === "1"; } catch { return false; } }
+    () => { try { return localStorage.getItem("ou-manger:email:promo") === "1"; } catch { return false; } }
   );
 
   const togglePromo = (v: boolean) => {
     setPromoOptIn(v);
-    try { localStorage.setItem("123go:email:promo", v ? "1" : "0"); } catch { /* stockage indisponible */ }
+    try { localStorage.setItem("ou-manger:email:promo", v ? "1" : "0"); } catch { /* stockage indisponible */ }
   };
 
   const context = account
     ? `Compte : ${account.name} (${account.id}, ${role})`
     : "Visiteur non connecté";
-  const mailHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-    "Aide 123go."
-  )}&body=${encodeURIComponent(`Bonjour l'équipe 123go.,\n\n${context}\n\nMa demande : `)}`;
+  const mailHref = SUPPORT_EMAIL
+    ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Aide Où Manger.")}&body=${encodeURIComponent(`Bonjour l’équipe Où Manger,\n\n${context}\n\nMa demande : `)}`
+    : "";
 
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-12 pt-5">

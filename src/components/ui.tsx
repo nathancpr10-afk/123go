@@ -10,8 +10,8 @@ import { useBackClose, useFocusTrap } from "../lib/ux";
 export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
   const s = size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-xl";
   return (
-    <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="123go.">
-      123go<span className="text-brand-ink">.</span>
+    <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="Où Manger">
+      Où Manger<span className="text-brand-ink">.</span>
     </span>
   );
 }
@@ -116,7 +116,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 /* ---------- Étoiles ---------- */
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${value.toFixed(1)} sur 5`}>
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${value.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Star key={i} size={size} className={i <= Math.round(value) ? "fill-star text-star" : "text-ink/20"} />
       ))}
@@ -138,19 +138,26 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
 }
 
 /* ---------- Image avec squelette et repli ---------- */
-export function Img({ src, alt, className, fallbackLabel }: { src?: string; alt: string; className?: string; fallbackLabel?: string }) {
-  const [state, setState] = useState<"loading" | "ok" | "error">(src ? "loading" : "error");
-  useEffect(() => setState(src ? "loading" : "error"), [src]);
+export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean }) {
+  // L'état est lié à l'URL : changer de plat ne doit pas repeindre l'ancienne
+  // image puis repasser par le squelette après le rendu.
+  const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
+  const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
+  const state = !src ? "error" : failedSrc === src ? "error" : loadedSrc === src ? "ok" : "loading";
   return (
     <div className={clsx("relative overflow-hidden bg-sand", className)}>
       {src && state !== "error" && (
         <img
-          src={src} alt={alt} loading="lazy" decoding="async"
-          onLoad={() => setState("ok")} onError={() => setState("error")}
-          className={clsx("absolute inset-0 size-full object-cover transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")}
+          src={src} alt={alt} loading={feed ? "eager" : "lazy"} decoding={feed ? "sync" : "async"}
+          onLoad={() => { setLoadedSrc(src); setFailedSrc(undefined); }}
+          onError={() => { setFailedSrc(src); setLoadedSrc(undefined); }}
+          className={clsx(
+            "absolute inset-0 size-full object-cover",
+            feed ? "opacity-100" : clsx("transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")
+          )}
         />
       )}
-      {state === "loading" && <div className="skeleton absolute inset-0" />}
+      {!feed && state === "loading" && <div className="skeleton absolute inset-0" />}
       {state === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-sand text-muted">
           <ImageOff size={22} strokeWidth={1.6} />

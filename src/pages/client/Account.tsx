@@ -42,7 +42,7 @@ export default function Account() {
           <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand/15 text-brand-ink">
             <UserRound size={24} aria-hidden />
           </span>
-          <h2 className="font-display mt-4 text-[22px] font-bold leading-tight text-ink">Rejoignez 123go.</h2>
+          <h2 className="font-display mt-4 text-[22px] font-bold leading-tight text-ink">Rejoignez Où Manger.</h2>
           <p className="mt-1.5 text-[14px] leading-relaxed text-muted">Connectez-vous pour noter les vendeurs et retrouver vos favoris.</p>
           <div className="mt-5 flex flex-col gap-2.5">
             <Button className="h-12 w-full" onClick={() => navigate("/connexion")}>Se connecter</Button>
@@ -57,7 +57,7 @@ export default function Account() {
             </span>
             <div className="min-w-0">
               <p className="font-display truncate text-[20px] font-bold leading-tight text-ink">{account.name}</p>
-              <p className="tabular truncate text-[13px] text-muted">{account.identifier.includes("@") ? account.identifier : formatPhone(account.identifier)}</p>
+              <p className="tabular truncate text-[13px] text-muted">{account.id === "acc_demo" ? "Identifiants enregistrés" : account.identifier.includes("@") ? account.identifier : formatPhone(account.identifier)}</p>
             </div>
           </div>
           <span className="mt-3 inline-flex items-center rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-[12px] font-bold text-brand-ink">
@@ -68,7 +68,7 @@ export default function Account() {
             <div className="mt-4 space-y-2.5">
               {!inVendor && <button
                 type="button"
-                onClick={() => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); }}
+                onClick={() => { sessionStorage.removeItem("ou-manger:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); }}
                 className="hidden min-h-14 w-full items-center gap-3 rounded-full bg-brand p-3.5 text-left md:flex text-white transition-opacity hover:opacity-95 active:scale-[0.99]"
               >
                 <Store size={20} aria-hidden /><span className="flex-1 font-bold">Passer en espace vendeur</span><ChevronRight size={18} aria-hidden />
@@ -79,7 +79,7 @@ export default function Account() {
           <Button
             className="mt-4 h-12 w-full !border-danger/60 !text-danger hover:bg-closed-bg"
             variant="outline"
-            onClick={() => { signOut(); sessionStorage.removeItem("123go:clientMode"); toast("Vous êtes déconnecté"); navigate("/"); }}
+            onClick={() => { signOut(); sessionStorage.removeItem("ou-manger:clientMode"); toast("Vous êtes déconnecté"); navigate("/"); }}
           >
             <LogOut size={16} aria-hidden />Se déconnecter
           </Button>
@@ -91,7 +91,7 @@ export default function Account() {
           <Row
             icon={<Store size={20} aria-hidden />}
             title="Vous vendez des plats ?"
-            text="Créez votre boutique sur 123go."
+            text="Créez votre boutique sur Où Manger."
             onClick={() => navigate("/inscription?role=vendor")}
           />
         )}
@@ -99,7 +99,7 @@ export default function Account() {
         {install.canInstall && (
           <Row
             icon={<Smartphone size={20} aria-hidden />}
-            title="Installer 123go sur ce téléphone"
+            title="Installer Où Manger sur ce téléphone"
             text="Accès direct depuis l'écran d'accueil, plus rapide."
             onClick={install.prompt}
             trailing={<Download size={18} className="shrink-0 text-muted" aria-hidden />}
@@ -136,13 +136,12 @@ export default function Account() {
 
       <footer className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
         <Logo size="sm" />
-        <p className="mt-3 leading-relaxed">123go met en relation clients et vendeurs de cuisine locale au Burkina Faso. Click &amp; Collect : pas de livraison, pas de commande en ligne.</p>
-        <p className="mt-2 leading-relaxed">Version de démonstration : vendeurs, plats et notes sont fictifs.</p>
+        <p className="mt-3 leading-relaxed">Où Manger met en relation clients et vendeurs de cuisine locale au Burkina Faso. Click &amp; Collect : pas de livraison, pas de commande en ligne.</p>
         <button
           type="button"
-          onClick={() => { if (confirm("Réinitialiser toutes les données de démonstration de cet appareil ?")) { resetDemo(); sessionStorage.clear(); toast("Données réinitialisées"); navigate("/"); } }}
+          onClick={() => { if (confirm("Réinitialiser toutes les données de cet appareil ?")) { resetDemo(); sessionStorage.clear(); toast("Données réinitialisées"); navigate("/"); } }}
           className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline underline-offset-4"
-        ><RotateCcw size={14} aria-hidden />Réinitialiser les données de démo</button>
+        ><RotateCcw size={14} aria-hidden />Réinitialiser les données de cet appareil</button>
       </footer>
     </div>
   );

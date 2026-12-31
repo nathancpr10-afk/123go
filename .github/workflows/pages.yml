@@ -1,4 +1,4 @@
-name: Deploy 123go to GitHub Pages
+name: Deploy Où Manger to GitHub Pages
 
 on:
   push:

@@ -27,7 +27,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [quartier, setQuartier] = useState(() => {
-    try { return localStorage.getItem("123go:quartier") ?? ""; } catch { return ""; }
+    try { return localStorage.getItem("ou-manger:quartier") ?? ""; } catch { return ""; }
   });
 
   useEffect(() => {
@@ -46,19 +46,19 @@ export function ClientShell({ children }: { children: ReactNode }) {
   // Le quartier choisi dans le panneau de filtres (téléphone) remonte jusqu'ici.
   useEffect(() => {
     const onQ = (e: Event) => { if (typeof (e as CustomEvent<string>).detail === "string") setQuartier((e as CustomEvent<string>).detail ?? ""); };
-    window.addEventListener("123go:quartier", onQ);
-    return () => window.removeEventListener("123go:quartier", onQ);
+    window.addEventListener("ou-manger:quartier", onQ);
+    return () => window.removeEventListener("ou-manger:quartier", onQ);
   }, []);
 
   const onQuartier = (val: string) => {
     setQuartier(val);
     setSheetOpen(false);
-    try { localStorage.setItem("123go:quartier", val); } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent("123go:quartier", { detail: val }));
+    try { localStorage.setItem("ou-manger:quartier", val); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("ou-manger:quartier", { detail: val }));
   };
   // Accueil couvre aussi la fiche boutique ; /aide n'allume aucun onglet (le quai affiche alors tous les noms).
   const isActive = (to: string) => (to === "/" ? path === "/" || path.startsWith("/vendeur") : path === to);
-  const backToVendor = () => { sessionStorage.removeItem("123go:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); };
+  const backToVendor = () => { sessionStorage.removeItem("ou-manger:clientMode"); navigate(myVendor ? "/pro" : "/inscription/commerce"); };
 
   return (
     <div className="min-h-dvh bg-bg">
@@ -142,11 +142,11 @@ export function ClientShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              aria-label={`Choisir un quartier (actuel : ${quartier || "Ouagadougou"})`}
+              aria-label={`Choisir un quartier (actuel : ${quartier || "Bobo-Dioulasso"})`}
               className="inline-flex min-w-0 items-center gap-1 rounded-[8px] px-1.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:bg-sand/70 hover:text-ink"
             >
               <MapPin size={13} className="shrink-0 text-brand-ink" />
-              <span className="max-w-[116px] truncate">{quartier || "Ouagadougou"}</span>
+              <span className="max-w-[116px] truncate">{quartier || "Bobo-Dioulasso"}</span>
               <ChevronDown size={13} className="shrink-0" />
             </button>
           </div>
@@ -219,11 +219,11 @@ export function ClientShell({ children }: { children: ReactNode }) {
 
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Choisir un quartier">
         <div className="px-4 pb-5 pt-2">
-          <p className="mb-3 text-[13px] text-muted">Sélectionnez votre quartier pour repérer plus vite les plats près de vous à Ouagadougou.</p>
+          <p className="mb-3 text-[13px] text-muted">Sélectionnez votre quartier pour repérer plus vite les plats près de vous à Bobo-Dioulasso.</p>
           <ul className="max-h-[55vh] space-y-1 overflow-y-auto">
             {["", ...Object.keys(QUARTIERS)].map((q) => {
               const selected = quartier === q;
-              const label = q || "Tout Ouagadougou";
+              const label = q || "Tout Bobo-Dioulasso";
               return (
                 <li key={label}>
                   <button

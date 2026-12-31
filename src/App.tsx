@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { WifiOff, Lock } from "./components/icons";
 import { StoreProvider, useStore } from "./store/store";
+import { migrateStorage } from "./lib/storage";
 import { GeoProvider } from "./store/geo";
 import { navigate, useRoute, useScrollRestoration } from "./lib/router";
 import { Button, ErrorNotice, ToastProvider } from "./components/ui";
@@ -20,6 +21,8 @@ import Dishes from "./pages/vendor/Dishes";
 import Storefront from "./pages/vendor/Storefront";
 import Subscription from "./pages/vendor/Subscription";
 
+migrateStorage();
+
 /**
  * Règle persistante : un vendeur qui rouvre la PWA retrouve son espace vendeur.
  * `clientMode` (sessionStorage) mémorise uniquement un passage volontaire côté client pendant la session en cours.
@@ -29,9 +32,9 @@ function useLaunchRedirect() {
     try {
       const h = window.location.hash;
       if (h && h !== "#" && h !== "#/") return;
-      const db = JSON.parse(localStorage.getItem("123go:db:v1") ?? "null");
+      const db = JSON.parse(localStorage.getItem("ou-manger:db:v1") ?? "null");
       const acc = db?.accounts?.find((a: { id: string }) => a.id === db.sessionAccountId);
-      if (acc?.role === "vendor" && !sessionStorage.getItem("123go:clientMode")) {
+      if (acc?.role === "vendor" && !sessionStorage.getItem("ou-manger:clientMode")) {
         window.history.replaceState(null, "", acc.vendorId ? "#/pro" : "#/inscription/commerce");
       }
     } catch { /* ignore */ }
@@ -42,7 +45,7 @@ function NetworkBanner() {
   const online = useOnline();
   if (online) return null;
   return (
-    <div role="status" className="fixed inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-mango px-3 py-1.5 text-center text-[13px] font-semibold text-white">
+    <div role="status" className="relative inset-x-0 top-0 z-[70] flex items-center justify-center gap-2 bg-mango px-3 py-1.5 text-center text-[13px] font-semibold text-white">
       <WifiOff size={14} />Hors connexion : les dernières données enregistrées restent consultables.
     </div>
   );
@@ -55,6 +58,17 @@ function Forbidden() {
       <h1 className="font-display text-2xl font-bold">Espace réservé aux vendeurs</h1>
       <p className="mt-1.5 text-muted">Votre compte client n'a pas accès à cette page.</p>
       <Button className="mt-5" variant="dark" onClick={() => navigate("/", { replace: true })}>Retour aux plats</Button>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="anim-rise mx-auto flex min-h-[60dvh] max-w-md flex-col items-center justify-center px-6 py-16 text-center">
+      <p className="font-display text-7xl font-extrabold text-brand" aria-hidden>404</p>
+      <h1 className="font-display mt-3 text-3xl font-extrabold text-ink">Page introuvable</h1>
+      <p className="mt-3 text-muted">Cette adresse n’existe pas ou la page a été retirée.</p>
+      <Button className="mt-6" onClick={() => navigate("/", { replace: true })}>Retour aux plats</Button>
     </div>
   );
 }
@@ -76,7 +90,7 @@ function VendorRoutes({ path }: { path: string }) {
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/recherche": "Recherche", "/carte": "Carte de Ouagadougou", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
+  "/recherche": "Recherche", "/carte": "Carte de Bobo-Dioulasso", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
   "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
@@ -88,8 +102,14 @@ function Routes() {
   // Titre de l'onglet et de l'historique adapté à la page affichée.
   const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
   useEffect(() => {
-    const name = shop ?? PAGE_TITLES[path];
-    document.title = name ? `${name} · 123go` : "123go. — Plats & Maquis à Ouagadougou";
+    const name = shop ?? PAGE_TITLES[path] ?? (path === "/" ? undefined : "Page introuvable");
+    document.title = name ? `${name} · Où Manger` : "Où Manger — Plats & Maquis à Bobo-Dioulasso";
+    const description = shop
+      ? `Découvrez ${shop}, ses plats, son quartier et ses avis à Bobo-Dioulasso.`
+      : name
+        ? `${name} sur Où Manger à Bobo-Dioulasso.`
+        : "Découvre les bons plats locaux et maquis près de chez toi à Bobo-Dioulasso. Click & Collect sur place.";
+    document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [path, shop]);
 
   if (path === "/connexion") return <Login />;
@@ -103,11 +123,12 @@ function Routes() {
   else if (path === "/aide") page = <Help />;
   else if (path === "/carte") page = <MapPage />;
   else if (path.startsWith("/vendeur/")) page = <VendorPage key={path} id={path.split("/")[2]} />;
-  else page = <Home />;
+  else if (path === "/" || path === "/recherche") page = <Home />;
+  else page = <NotFound />;
 
   return (
     <ClientShell>
-      {recovered && <div className="mx-auto max-w-6xl px-4 pt-4"><ErrorNotice title="Données locales réinitialisées" text="Les données enregistrées sur cet appareil étaient illisibles. La version de démonstration a été restaurée." /></div>}
+      {recovered && <div className="mx-auto max-w-6xl px-4 pt-4"><ErrorNotice title="Données locales réinitialisées" text="Les données enregistrées sur cet appareil étaient illisibles. Les données par défaut ont été restaurées." /></div>}
       {page}
       <DishSheet />
     </ClientShell>

@@ -1,18 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
+import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, MapPin, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
-import { useStore } from "../../store/store";
 import { fcfa, norm, num } from "../../lib/format";
-import { CATEGORIES, categoryLabel } from "../../data/categories";
+import { CATEGORIES, categoryLabel, customCategoryId, dishCategoryLabel, isCustomCategoryId, isReservedCategoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
 import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components/ui";
 import { OUAGA_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
-import { Heart } from "../../components/icons";
 import clsx from "clsx";
-import { useBackClose, vibrate } from "../../lib/ux";
+import { useBackClose, useFocusTrap } from "../../lib/ux";
 
 type FilterId = "near" | "open" | "cheap" | "available";
 
@@ -110,12 +108,21 @@ const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
 
 export default function Home() {
   const catalog = useCatalog();
-  const { favorites, toggleFavDish } = useStore();
   const geo = useGeo();
   const toast = useToast();
+  const categoryOptions = useMemo(() => {
+    const custom = new Map<string, { id: string; label: string; short: string }>();
+    catalog.forEach(({ dish }) => {
+      const label = dish.customCategory?.trim();
+      if (!label || isReservedCategoryLabel(label)) return;
+      const id = customCategoryId(label);
+      if (!custom.has(id)) custom.set(id, { id, label, short: label });
+    });
+    return [...CATEGORIES, ...custom.values()];
+  }, [catalog]);
   // Recherche et filtres retrouvés quand on revient sur la liste (le temps de la visite).
   const [saved] = useState(() => {
-    try { return JSON.parse(sessionStorage.getItem("123go:feed") ?? "{}") as { q?: string; filters?: FilterId[]; cat?: CategoryId | "all"; maxPrice?: string }; }
+    try { return JSON.parse(sessionStorage.getItem("ou-manger:feed") ?? "{}") as { q?: string; filters?: FilterId[]; cat?: string; maxPrice?: string }; }
     catch { return {}; }
   });
   const [q, setQ] = useState(saved.q ?? "");
@@ -124,6 +131,7 @@ export default function Home() {
   const { path } = useRoute();
   const [searchOpen, setSearchOpen] = useState(() => path === "/recherche");
   const prevPath = useRef(path);
+  const searchRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (path === "/recherche" && prevPath.current !== "/recherche") setSearchOpen(true);
     prevPath.current = path;
@@ -135,7 +143,7 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKey);
   }, [searchOpen]);
   const [history, setHistory] = useState<string[]>(() => {
-    try { return JSON.parse(localStorage.getItem("123go:search_history") ?? "[]"); } catch { return []; }
+    try { return JSON.parse(localStorage.getItem("ou-manger:search_history") ?? "[]"); } catch { return []; }
   });
   const saveSearch = (term: string) => {
     const clean = term.trim();
@@ -143,42 +151,49 @@ export default function Home() {
     setQ(clean);
     const next = [clean, ...history.filter((h) => h.toLowerCase() !== clean.toLowerCase())].slice(0, 15);
     setHistory(next);
-    try { localStorage.setItem("123go:search_history", JSON.stringify(next)); } catch { /* ignore */ }
+    try { localStorage.setItem("ou-manger:search_history", JSON.stringify(next)); } catch { /* ignore */ }
     setSearchOpen(false);
   };
   const removeSearch = (term: string) => {
     const next = history.filter((h) => h !== term);
     setHistory(next);
-    try { localStorage.setItem("123go:search_history", JSON.stringify(next)); } catch { /* ignore */ }
+    try { localStorage.setItem("ou-manger:search_history", JSON.stringify(next)); } catch { /* ignore */ }
   };
   const clearSearches = () => {
     setHistory([]);
-    try { localStorage.removeItem("123go:search_history"); } catch { /* ignore */ }
+    try { localStorage.removeItem("ou-manger:search_history"); } catch { /* ignore */ }
   };
   const [filters, setFilters] = useState<FilterId[]>(saved.filters ?? []);
-  const [cat, setCat] = useState<CategoryId | "all">(saved.cat ?? "all");
+  const [cat, setCat] = useState<string>(saved.cat ?? "all");
   const [maxPriceInput, setMaxPriceInput] = useState(saved.maxPrice ?? "");
   // Critères compris dans la phrase tapée, retirés un par un depuis les puces de la liste
   // (clé : la phrase exacte qui les a produits).
   const [dismissed, setDismissed] = useState<{ price?: string; near?: string; open?: string }>({});
   // Quartier choisi (en-tête sur ordinateur, panneau de filtres sur téléphone) : il filtre vraiment.
   const [quartier, setQuartier] = useState(() => {
-    try { return localStorage.getItem("123go:quartier") ?? ""; } catch { return ""; }
+    try { return localStorage.getItem("ou-manger:quartier") ?? ""; } catch { return ""; }
   });
   useEffect(() => {
     const onQ = (e: Event) => setQuartier((e as CustomEvent<string>).detail ?? "");
-    window.addEventListener("123go:quartier", onQ);
-    return () => window.removeEventListener("123go:quartier", onQ);
+    window.addEventListener("ou-manger:quartier", onQ);
+    return () => window.removeEventListener("ou-manger:quartier", onQ);
   }, []);
   const applyQuartier = (val: string) => {
     setQuartier(val);
-    try { localStorage.setItem("123go:quartier", val); } catch { /* ignore */ }
-    window.dispatchEvent(new CustomEvent("123go:quartier", { detail: val }));
+    try { localStorage.setItem("ou-manger:quartier", val); } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent("ou-manger:quartier", { detail: val }));
   };
   useEffect(() => {
-    try { sessionStorage.setItem("123go:feed", JSON.stringify({ q, filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
+    try { sessionStorage.setItem("ou-manger:feed", JSON.stringify({ q, filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
   }, [q, filters, cat, maxPriceInput]);
   useBackClose(searchOpen, () => setSearchOpen(false));
+  useFocusTrap(searchRef, searchOpen);
+  useEffect(() => {
+    if (!searchOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [searchOpen]);
   const [filterOpen, setFilterOpen] = useState(false);
   const parsed = useMemo(() => parseQuery(q), [q]);
   const nq = norm(q);
@@ -200,7 +215,7 @@ export default function Home() {
       setFilters((f) => [...f, "near"]);
       if (!geo.pos) {
         const ok = await geo.request();
-        if (!ok) toast("Position indisponible : centre de Ouagadougou utilisé.", "error");
+        if (!ok) toast("Position indisponible : centre de Bobo-Dioulasso utilisé.", "error");
       }
       return;
     }
@@ -211,9 +226,11 @@ export default function Home() {
     const ref = geo.pos ?? OUAGA_CENTER;
     return catalog
       .filter(({ dish, vendor, open }) => {
-        if (cat !== "all" && dish.category !== cat) return false;
+        if (isCustomCategoryId(cat)) {
+          if (norm(dish.customCategory ?? "") !== cat.slice(7)) return false;
+        } else if (cat !== "all" && dish.category !== cat) return false;
         if (quartier && vendor.quartier !== quartier) return false;
-        if (!textMatches(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${categoryLabel(dish.category)}`), parsed.text)) return false;
+        if (!textMatches(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${dishCategoryLabel(dish)}`), parsed.text)) return false;
         if (openActive && !(open && dish.available)) return false;
         if (filters.includes("available") && !dish.available) return false;
         if (filters.includes("cheap") && dish.price >= 1000) return false;
@@ -241,6 +258,22 @@ export default function Home() {
     });
   }, [results, pristine]);
 
+  // Précharge seulement les photos des plats présents dans le fil, une seule fois.
+  const preloadedFeedPhotos = useRef(new Set<string>());
+  useEffect(() => {
+    const sources = new Set<string>();
+    feedList.forEach(({ dish }) => {
+      const photos = dish.photos?.length ? dish.photos : dish.photo ? [dish.photo] : [];
+      photos.forEach((src) => sources.add(src));
+    });
+    sources.forEach((src) => {
+      if (preloadedFeedPhotos.current.has(src)) return;
+      preloadedFeedPhotos.current.add(src);
+      const image = new Image();
+      image.src = src;
+    });
+  }, [feedList]);
+
   const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); applyQuartier(""); };
 
   // Filtres actifs affichés en puces : on voit ce qui réduit la liste et on retire d'un toucher.
@@ -250,7 +283,7 @@ export default function Home() {
     ...(nearActive ? [{ key: "near", label: "Près de moi", remove: () => { if (filters.includes("near")) setFilters((f) => f.filter((i) => i !== "near")); if (parsedNearActive) setDismissed((d) => ({ ...d, near: nq })); } }] : []),
     ...(openActive ? [{ key: "open", label: "Ouvert", remove: () => { if (filters.includes("open")) setFilters((f) => f.filter((i) => i !== "open")); if (parsedOpenActive) setDismissed((d) => ({ ...d, open: nq })); } }] : []),
     ...FILTERS.filter((x) => x.id === "cheap" && filters.includes("cheap")).map((x) => ({ key: x.id, label: x.label, remove: () => setFilters((f) => f.filter((i) => i !== x.id)) })),
-    ...(cat !== "all" ? [{ key: "cat", label: categoryLabel(cat), remove: () => setCat("all") }] : []),
+    ...(cat !== "all" ? [{ key: "cat", label: categoryOptions.find((c) => c.id === cat)?.label ?? (isCustomCategoryId(cat) ? cat : categoryLabel(cat as CategoryId)), remove: () => setCat("all") }] : []),
     ...(quartier ? [{ key: "quartier", label: quartier, remove: () => applyQuartier("") }] : []),
   ];
 
@@ -275,7 +308,7 @@ export default function Home() {
       <div className="bg-orange" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
-        <h1 className="sr-only">Plats près de chez vous à Ouagadougou</h1>
+        <h1 className="sr-only">Plats près de chez vous à Bobo-Dioulasso</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
           <div className="relative min-w-0 flex-1">
@@ -321,7 +354,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => navigate("/carte")}
-            aria-label="Carte de Ouagadougou"
+            aria-label="Carte de Bobo-Dioulasso"
             className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] border border-white/[0.08] bg-surface px-3.5 text-[14px] font-semibold text-ink transition hover:border-white/20 active:scale-[0.98]"
           >
             <MapIcon size={17} aria-hidden />Carte
@@ -349,16 +382,15 @@ export default function Home() {
               action={
                 <div className="flex flex-wrap gap-2">
                   <Button size="sm" onClick={reset}>Tout afficher</Button>
-                  {CATEGORIES.filter((c) => c.id !== cat && catalog.some((i) => i.dish.category === c.id)).slice(0, 3).map((c) => (
+                  {categoryOptions.filter((c) => c.id !== cat && catalog.some((i) => isCustomCategoryId(c.id) ? norm(i.dish.customCategory ?? "") === c.id.slice(7) : i.dish.category === c.id)).slice(0, 3).map((c) => (
                     <Chip key={c.id} onClick={() => { reset(); setCat(c.id); }}>{c.short}</Chip>
                   ))}
                 </div>
               }
             />
           ) : (
-            <div className="flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3 stagger">
+            <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
               {feedList.map((item) => {
-                const liked = favorites.dishes.includes(item.dish.id);
                 return (
                   <article
                     key={item.dish.id}
@@ -371,7 +403,7 @@ export default function Home() {
                         if (list.length > 1) {
                           return (
                             <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                              <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                              <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" feed onTap={() => navigate(`/?plat=${item.dish.id}`)} />
                             </div>
                           );
                         }
@@ -380,35 +412,30 @@ export default function Home() {
                             src={item.dish.photo}
                             alt={item.dish.name}
                             fallbackLabel={item.dish.name}
-                            className="h-full w-full [&_img]:transition-[opacity,transform] [&_img]:duration-500 group-hover:[&_img]:scale-[1.03]"
+                            feed
+                            className="h-full w-full group-hover:[&_img]:scale-[1.03]"
                           />
                         );
                       })()}
-                      <button
-                        type="button"
-                        aria-label={liked ? "Retirer des favoris" : "Ajouter aux favoris"}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          vibrate();
-                          toggleFavDish(item.dish.id);
-                        }}
-                        className="goutte absolute bottom-3.5 right-3.5 flex size-12 items-center justify-center rounded-full border border-white/[0.18] glass-photo text-white transition active:scale-90"
-                      >
-                        <Heart key={String(liked)} size={19} className={liked ? "anim-pop fill-mango stroke-mango" : "stroke-white"} strokeWidth={2.2} />
-                      </button>
                     </div>
 
                     {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}
                     <div className="px-1 pb-1 pt-2.5">
-                      <h3 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
+                      <h2 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
                         {/* Accès clavier : le clic remonte à la carte, qui ouvre la fiche. */}
                         <button type="button" className="block w-full truncate text-left">{item.dish.name}</button>
-                      </h3>
-                      <p className="mt-0.5 text-[16px] font-bold text-price tabular">
-                        {num(item.dish.price)}
-                        <span className="ml-1 text-[11px] font-semibold text-muted">FCFA</span>
+                      </h2>
+                      <p className="dish-price mt-1 text-[24px] font-extrabold text-price tabular">
+                        <span className="price-amount">{num(item.dish.price)}</span>{" "}
+                        <span className="price-unit">FCFA</span>
                       </p>
-                      <p className="mt-1 truncate text-[12px] text-muted">{item.vendor.name} · {item.vendor.quartier}</p>
+                      <div className="feed-location">
+                        <p className="feed-vendor-name">{item.vendor.name}</p>
+                        <p className="feed-location-detail">
+                          <MapPin size={14} aria-hidden />
+                          <span>{item.vendor.quartier}{item.vendor.landmark ? ` · ${item.vendor.landmark}` : ""}</span>
+                        </p>
+                      </div>
                     </div>
                   </article>
                 );
@@ -445,7 +472,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => navigate("/carte")}
-            aria-label="Carte de Ouagadougou"
+            aria-label="Carte de Bobo-Dioulasso"
             className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
           >
             <MapIcon size={21} />
@@ -455,7 +482,7 @@ export default function Home() {
 
       {/* Page de recherche plein écran avec historique (style screenshot) */}
       {searchOpen && (
-        <div className="fixed inset-0 z-50 flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Recherche">
+        <div ref={searchRef} className="fixed inset-0 z-50 flex flex-col bg-bg" role="dialog" aria-modal="true" aria-label="Recherche">
           <form
             onSubmit={(e) => { e.preventDefault(); saveSearch(q); }}
             className="flex items-center gap-2 border-b border-line px-3 py-2.5"
@@ -490,7 +517,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate("/carte")}
-              aria-label="Carte de Ouagadougou"
+              aria-label="Carte de Bobo-Dioulasso"
               className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sand active:scale-90"
             >
               <MapIcon size={20} />
@@ -508,7 +535,7 @@ export default function Home() {
                         setSearchOpen(false);
                         setQ("");
                         // La liste disparaît aussitôt : on enregistre tout de suite la recherche vidée.
-                        try { sessionStorage.setItem("123go:feed", JSON.stringify({ q: "", filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
+                        try { sessionStorage.setItem("ou-manger:feed", JSON.stringify({ q: "", filters, cat, maxPrice: maxPriceInput })); } catch { /* ignore */ }
                         navigate(s.to, { replace: true });
                       }}
                       className="flex min-h-14 w-full items-center gap-3 text-left"
@@ -542,7 +569,7 @@ export default function Home() {
                 <div className="sticky top-0 z-10 -mx-4 bg-bg px-4 pb-3 pt-1">
                 <p className="mb-3 text-[13px] text-muted">Parcourir par type de plat</p>
                 <div className="flex flex-wrap gap-2">
-                  {CATEGORIES.map((c) => (
+                  {categoryOptions.map((c) => (
                     <button
                       key={c.id}
                       type="button"
@@ -658,7 +685,7 @@ export default function Home() {
           <fieldset className="mt-5">
             <legend className="mb-2.5 text-[14px] font-bold text-ink">Quartier</legend>
             <div className="flex max-h-[24vh] flex-wrap gap-2 overflow-y-auto pr-0.5">
-              {[{ value: "", label: "Tout Ouagadougou" }, ...Object.keys(QUARTIERS).map((qq) => ({ value: qq, label: qq }))].map((o) => {
+              {[{ value: "", label: "Tout Bobo-Dioulasso" }, ...Object.keys(QUARTIERS).map((qq) => ({ value: qq, label: qq }))].map((o) => {
                 const selected = quartier === o.value;
                 return (
                   <button
@@ -679,7 +706,7 @@ export default function Home() {
           <fieldset className="mt-5">
             <legend className="mb-2.5 text-[14px] font-bold text-ink">Catégories</legend>
             <div className="flex max-h-[34vh] flex-wrap gap-2 overflow-y-auto pr-0.5">
-              {[{ id: "all" as const, short: "Toutes les catégories" }, ...CATEGORIES].map((c) => {
+              {[{ id: "all" as const, short: "Toutes les catégories" }, ...categoryOptions].map((c) => {
                 const selected = cat === c.id;
                 return (
                   <button

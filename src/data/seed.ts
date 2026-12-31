@@ -27,24 +27,24 @@ interface VSeed {
 }
 
 const V: VSeed[] = [
-  { id: "v1", name: "Chez Mariam", description: "Attiéké et poisson braisé préparés chaque matin. Le poisson est grillé à la commande, avec oignons, tomates et piment à part. Cuisine familiale depuis 2014.", category: "attieke", quartier: "Zogona", landmark: "À côté de la pharmacie, derrière le marché de Zogona", phone: "70112233", days: MON_SAT, open: "10:00", close: "21:00", verified: true, color: "#173D32", expires: 19 },
-  { id: "v2", name: "Tantie Awa — Foutou & Tô", description: "Foutou, tô et sauces maison : graine, gombo, arachide. On pile le foutou tous les jours à partir de 10 h.", category: "foutou", quartier: "Gounghin", landmark: "Face à l'école primaire, rue des Hibiscus", phone: "76445566", days: MON_SAT, open: "11:00", close: "20:00", verified: true, color: "#6B7A2A", expires: 40 },
-  { id: "v3", name: "Le Coin du Riz", description: "Riz gras, riz sauce arachide et plats du jour à petits prix. Service rapide pour les pauses déjeuner.", category: "riz", quartier: "Patte d'Oie", landmark: "Carrefour de la Patte d'Oie, près de la station", phone: "65778899", days: MON_SAT, open: "07:00", close: "16:00", verified: false, color: "#9A3412", expires: 12 },
-  { id: "v4", name: "Braise 226", description: "Poulet braisé, brochettes et grillades au charbon de bois, de la tombée de la nuit jusqu'à tard.", category: "grillades", quartier: "Dassasgho", landmark: "Sur la route principale, après le rond-point", phone: "74203040", days: ALL, open: "17:00", close: "23:30", verified: true, color: "#202020", expires: 25 },
-  { id: "v5", name: "Pizzeria Sahel", description: "Pizzas au feu de bois, burgers maison et sandwichs. À emporter, prêts en 15 minutes.", category: "fastfood", quartier: "Ouaga 2000", landmark: "Boulevard de la Jeunesse, à côté de la boulangerie", phone: "78901234", days: ALL, open: "11:00", close: "23:00", verified: true, color: "#2F5D50", expires: 33 },
-  { id: "v6", name: "Burger Kôrô", description: "Burgers, frites et sandwichs de quartier. Le double burger est la spécialité de la maison.", category: "fastfood", quartier: "Wemtenga", landmark: "En face du terrain de basket", phone: "71556677", days: [2, 3, 4, 5, 6, 0], open: "10:00", close: "22:00", verified: false, color: "#7C4A21", expires: 8 },
-  { id: "v7", name: "Maquis Le Baobab", description: "Maquis de quartier : brochettes, poisson braisé et attiéké, à emporter ou à déguster sur place.", category: "grillades", quartier: "Tanghin", landmark: "Sous le grand baobab, près du dispensaire", phone: "72889900", days: MON_SAT, open: "12:00", close: "22:00", verified: false, color: "#B3321A", expires: 21 },
+  { id: "v1", name: "Chez Mariam", description: "Attiéké et poisson braisé préparés chaque matin. Le poisson est grillé à la commande, avec oignons, tomates et piment à part. Cuisine familiale depuis 2014.", category: "attieke", quartier: "Bindougousso", landmark: "", phone: "70112233", days: MON_SAT, open: "10:00", close: "21:00", verified: true, color: "#173D32", expires: 19 },
+  { id: "v2", name: "Tantie Awa — Foutou & Tô", description: "Foutou, tô et sauces maison : graine, gombo, arachide. On pile le foutou tous les jours à partir de 10 h.", category: "foutou", quartier: "Ouezzinville", landmark: "", phone: "76445566", days: MON_SAT, open: "11:00", close: "20:00", verified: true, color: "#6B7A2A", expires: 40 },
+  { id: "v3", name: "Le Coin du Riz", description: "Riz gras, riz sauce arachide et plats du jour à petits prix. Service rapide pour les pauses déjeuner.", category: "local", quartier: "Dogona", landmark: "", phone: "65778899", days: MON_SAT, open: "07:00", close: "16:00", verified: false, color: "#9A3412", expires: 12 },
+  { id: "v4", name: "Braise 226", description: "Poulet braisé, brochettes et grillades au charbon de bois, de la tombée de la nuit jusqu'à tard.", category: "grillades", quartier: "Bindougousso", landmark: "", phone: "74203040", days: ALL, open: "17:00", close: "23:30", verified: true, color: "#202020", expires: 25 },
+  { id: "v5", name: "Pizzeria Sahel", description: "Pizzas au feu de bois, burgers maison et sandwichs. À emporter, prêts en 15 minutes.", category: "fastfood", quartier: "Ouezzinville", landmark: "", phone: "78901234", days: ALL, open: "11:00", close: "23:00", verified: true, color: "#2F5D50", expires: 33 },
+  { id: "v6", name: "Burger Kôrô", description: "Burgers, frites et sandwichs de quartier. Le double burger est la spécialité de la maison.", category: "fastfood", quartier: "Dogona", landmark: "", phone: "71556677", days: [2, 3, 4, 5, 6, 0], open: "10:00", close: "22:00", verified: false, color: "#7C4A21", expires: 8 },
+  { id: "v7", name: "Maquis Le Baobab", description: "Maquis de quartier : brochettes, poisson braisé et attiéké, à emporter ou à déguster sur place.", category: "grillades", quartier: "Centre-ville", landmark: "", phone: "72889900", days: MON_SAT, open: "12:00", close: "22:00", verified: false, color: "#B3321A", expires: 21 },
 ];
 
 export const seedVendors: Vendor[] = V.map((s) => {
   const pos = QUARTIERS[s.quartier];
   return {
     id: s.id, ownerId: s.id === "v1" ? "acc_demo" : `acc_${s.id}`, name: s.name, description: s.description, category: s.category,
-    quartier: s.quartier, city: "Ouagadougou", landmark: s.landmark,
+    quartier: s.quartier, city: "Bobo-Dioulasso", landmark: s.landmark,
     lat: pos.lat + (parseInt(s.id.slice(1)) % 3) * 0.0017, lng: pos.lng - (parseInt(s.id.slice(1)) % 2) * 0.0013,
     preciseLocation: false, phone: s.phone, hours: { days: s.days, open: s.open, close: s.close },
     forceClosed: s.forceClosed ?? false, verified: s.verified, color: s.color, createdAt: ago(200),
-    subscription: { plan: "Formule de démonstration", expiresAt: ahead(s.expires), isDemo: true }, isDemo: true,
+    subscription: { plan: "Formule de lancement", expiresAt: ahead(s.expires), isDemo: true }, isDemo: true,
   };
 });
 
@@ -59,10 +59,10 @@ const D: DSeed[] = [
   ["d6", "v2", "Foutou sauce graine", "Foutou pilé du jour, sauce graine avec viande et poisson fumé.", 1500, "foutou", foutou],
   ["d7", "v2", "Tô sauce gombo", "Tô de mil à la texture souple, sauce gombo onctueuse.", 800, "foutou", foutou],
   ["d8", "v2", "Haricots et légumes", "Haricots mijotés à l'huile, accompagnés de légumes. Option végétarienne.", 700, "foutou", alloco],
-  ["d9", "v3", "Riz gras au poulet", "Riz cuit dans un bouillon parfumé, morceau de poulet, carottes et chou.", 1500, "riz", rizGras],
-  ["d10", "v3", "Riz sauce arachide", "Riz blanc, sauce arachide veloutée et viande de bœuf.", 900, "riz", foutou],
-  ["d11", "v3", "Riz gras & alloco", "Riz gras accompagné d'alloco doré, sauce pimentée.", 1200, "riz", rizGras],
-  ["d12", "v3", "Riz sauce tomate & œuf", "Le plat de tous les jours : riz, sauce tomate, œuf dur.", 700, "riz", rizGras],
+  ["d9", "v3", "Riz gras au poulet", "Riz cuit dans un bouillon parfumé, morceau de poulet, carottes et chou.", 1500, "local", rizGras],
+  ["d10", "v3", "Riz sauce arachide", "Riz blanc, sauce arachide veloutée et viande de bœuf.", 900, "local", foutou],
+  ["d11", "v3", "Riz gras & alloco", "Riz gras accompagné d'alloco doré, sauce pimentée.", 1200, "local", rizGras],
+  ["d12", "v3", "Riz sauce tomate & œuf", "Le plat de tous les jours : riz, sauce tomate, œuf dur.", 700, "local", rizGras],
   ["d13", "v4", "Poulet braisé (demi)", "Demi-poulet braisé au charbon, mariné toute la nuit, oignons et moutarde.", 3000, "grillades", pouletBraise],
   ["d14", "v4", "Brochettes de bœuf (4 pièces)", "Brochettes tendres grillées sur braise, épices du pays.", 800, "grillades", brochettes],
   ["d15", "v4", "Poulet braisé & frites", "Poulet braisé avec frites croustillantes et salade.", 3500, "grillades", pouletBraise],
@@ -82,20 +82,20 @@ export const seedDishes: Dish[] = D.map(([id, vendorId, name, description, price
 }));
 
 const R: [string, string, string, number, string, string, number][] = [
-  ["v1", "Aminata K.", "Gounghin", 5, "Le poisson est toujours frais et bien grillé. Je passe chaque vendredi.", "r1", 6],
-  ["v1", "Souleymane O.", "Zogona", 4, "Très bon attiéké, un peu d'attente aux heures de pointe.", "r2", 14],
-  ["v1", "Fatoumata B.", "Patte d'Oie", 5, "Sauce pimentée excellente, portion généreuse.", "r3", 31],
-  ["v2", "Rasmané S.", "Cissin", 5, "Le meilleur foutou sauce graine du coin. Rien à dire.", "r4", 4],
-  ["v2", "Salimata T.", "Gounghin", 5, "Tô tendre et sauce gombo comme à la maison.", "r5", 19],
-  ["v3", "Boukary D.", "Patte d'Oie", 4, "Bon rapport qualité-prix pour le midi.", "r6", 9],
-  ["v3", "Issouf Z.", "Koulouba", 3, "Correct mais le riz gras manquait un peu de sel.", "r7", 25],
-  ["v4", "Adama N.", "Dassasgho", 5, "Poulet braisé parfait, bien mariné. Je recommande.", "r8", 3],
-  ["v4", "Christelle P.", "Wemtenga", 4, "Brochettes très bonnes, service un peu lent le week-end.", "r9", 12],
-  ["v4", "Moussa C.", "Zogona", 5, "Le plateau mixte est copieux pour deux.", "r10", 28],
-  ["v5", "Nadège L.", "Ouaga 2000", 4, "Pizza prête vite et chaude, pâte fine.", "r11", 7],
-  ["v5", "Habibou R.", "Zone du Bois", 5, "Burger cheese délicieux.", "r12", 21],
-  ["v6", "Ismaël W.", "Wemtenga", 4, "Le double burger vaut le détour.", "r13", 10],
-  ["v7", "Pascal Y.", "Tanghin", 4, "Brochettes bien épicées, ambiance sympa.", "r14", 16],
+  ["v1", "Aminata K.", "Bindougousso", 5, "Le poisson est toujours frais et bien grillé. Je passe chaque vendredi.", "r1", 6],
+  ["v1", "Souleymane O.", "Bindougousso", 4, "Très bon attiéké, un peu d'attente aux heures de pointe.", "r2", 14],
+  ["v1", "Fatoumata B.", "Bindougousso", 5, "Sauce pimentée excellente, portion généreuse.", "r3", 31],
+  ["v2", "Rasmané S.", "Ouezzinville", 5, "Le meilleur foutou sauce graine du coin. Rien à dire.", "r4", 4],
+  ["v2", "Salimata T.", "Ouezzinville", 5, "Tô tendre et sauce gombo comme à la maison.", "r5", 19],
+  ["v3", "Boukary D.", "Dogona", 4, "Bon rapport qualité-prix pour le midi.", "r6", 9],
+  ["v3", "Issouf Z.", "Dogona", 3, "Correct mais le riz gras manquait un peu de sel.", "r7", 25],
+  ["v4", "Adama N.", "Bindougousso", 5, "Poulet braisé parfait, bien mariné. Je recommande.", "r8", 3],
+  ["v4", "Christelle P.", "Bindougousso", 4, "Brochettes très bonnes, service un peu lent le week-end.", "r9", 12],
+  ["v4", "Moussa C.", "Bindougousso", 5, "Le plateau mixte est copieux pour deux.", "r10", 28],
+  ["v5", "Nadège L.", "Ouezzinville", 4, "Pizza prête vite et chaude, pâte fine.", "r11", 7],
+  ["v5", "Habibou R.", "Ouezzinville", 5, "Burger cheese délicieux.", "r12", 21],
+  ["v6", "Ismaël W.", "Dogona", 4, "Le double burger vaut le détour.", "r13", 10],
+  ["v7", "Pascal Y.", "Centre-ville", 4, "Brochettes bien épicées, ambiance sympa.", "r14", 16],
 ];
 
 export const seedReviews: Review[] = R.map(([vendorId, author, quartier, rating, comment, id, d]) => ({

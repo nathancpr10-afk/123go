@@ -1,6 +1,6 @@
 export type Role = "client" | "vendor";
 
-export type CategoryId = "attieke" | "foutou" | "riz" | "fastfood" | "grillades" | "autre";
+export type CategoryId = "attieke" | "foutou" | "local" | "fastfood" | "grillades" | "patisserie" | "autre";
 
 export interface Hours {
   /** 0 = dimanche … 6 = samedi */
@@ -50,6 +50,8 @@ export interface Dish {
   description: string;
   price: number;
   category: CategoryId;
+  /** Libellé libre du plat ; absent pour les sept rubriques globales. */
+  customCategory?: string;
   photo?: string;
   /** Photos additionnelles du plat (max 5 au total avec `photo`). */
   photos?: string[];
@@ -62,6 +64,8 @@ export interface Dish {
 export interface Review {
   id: string;
   vendorId: string;
+  /** Présent pour une note propre à un plat ; absent pour un avis du restaurant. */
+  dishId?: string;
   accountId: string;
   author: string;
   rating: number;

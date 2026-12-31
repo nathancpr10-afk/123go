@@ -1,12 +1,28 @@
-/* 123go — service worker : coquille hors-ligne + cache d'images */
-const SHELL = "123go-shell-v3";
-const MEDIA = "123go-media-v1";
+/* ou-manger — service worker : coquille hors-ligne + cache d'images */
+const SHELL = "ou-manger-shell-v6";
+const MEDIA = "ou-manger-media-v2";
 const MEDIA_MAX = 80;
 async function trim(cache) {
   const keys = await cache.keys();
   await Promise.all(keys.slice(0, Math.max(0, keys.length - MEDIA_MAX)).map((k) => cache.delete(k)));
 }
-const SHELL_FILES = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+const SHELL_FILES = [
+  "./",
+  "./manifest.webmanifest",
+  "./icon-192.png",
+  "./icon-512.png",
+  "./fonts/plus-jakarta-sans-latin.woff2",
+  "./fonts/fraunces-latin.woff2",
+  "./images/alloco.webp",
+  "./images/brochettes.webp",
+  "./images/burger.webp",
+  "./images/foutou-sauces.webp",
+  "./images/pizza.webp",
+  "./images/poisson-attieke.webp",
+  "./images/poulet-braise.webp",
+  "./images/riz-gras.webp",
+  "./images/sandwich.webp",
+];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
@@ -46,8 +62,10 @@ self.addEventListener("fetch", (e) => {
   if (isMedia) {
     e.respondWith(
       caches.open(MEDIA).then(async (cache) => {
-        const hit = await cache.match(req);
-        const net = fetch(req).then((r) => { if (r.ok || r.type === "opaque") cache.put(req, r.clone()).then(() => trim(cache)); return r; }).catch(() => hit);
+        // La coquille précharge aussi les photos et polices : elle doit servir de repli
+        // lorsqu'un rechargement hors ligne arrive avant leur mise en cache média.
+        const hit = (await cache.match(req)) || (await caches.open(SHELL).then((shell) => shell.match(req)));
+        const net = fetch(req).then((r) => { if (r.ok || r.type === "opaque") cache.put(req, r.clone()).then(() => trim(cache)); return r; }).catch(() => hit || new Response(null, { status: 504, statusText: "Hors ligne" }));
         return hit || net;
       })
     );

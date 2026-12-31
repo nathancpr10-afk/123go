@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Img } from "./ui";
 
@@ -9,21 +9,35 @@ import { Img } from "./ui";
  * - Toucher un point amène directement à la photo correspondante.
  */
 export function PhotoCarousel({
-  photos, alt, className, imgClassName, onTap,
+  photos, alt, className, imgClassName, onTap, feed = false,
 }: {
   photos: string[];
   alt: string;
   className?: string;
   imgClassName?: string;
   onTap?: () => void;
+  feed?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
+  const photoKey = `${alt}\u0000${photos.join("\u0000")}`;
+
+  // Un nouveau plat repart toujours de sa première photo, sans conserver
+  // l'index ou la position horizontale de l'ancien carrousel.
+  useLayoutEffect(() => {
+    setSlide(0);
+    const el = ref.current;
+    if (!el) return;
+    const previous = el.style.scrollBehavior;
+    el.style.scrollBehavior = "auto";
+    el.scrollLeft = 0;
+    el.style.scrollBehavior = previous;
+  }, [photoKey]);
 
   if (photos.length <= 1) {
     return (
       <div className={clsx("h-full w-full", className)} onClick={onTap}>
-        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} />
+        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} feed={feed} />
       </div>
     );
   }
@@ -48,7 +62,7 @@ export function PhotoCarousel({
       >
         {photos.map((src, i) => (
           <div key={i} className="h-full w-full shrink-0 snap-center" onClick={onTap}>
-            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} />
+            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} feed={feed} />
           </div>
         ))}
       </div>

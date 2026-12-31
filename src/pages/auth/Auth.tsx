@@ -37,6 +37,7 @@ function PasswordInput(props: { id: string; value: string; onChange: (v: string)
 
 export function Login() {
   const { signIn } = useStore();
+  const toast = useToast();
   const { query } = useRoute();
   const [id, setId] = useState("");
   const [pw, setPw] = useState("");
@@ -48,15 +49,16 @@ export function Login() {
     const r = await signIn(identifier, password);
     setBusy(false);
     if (!r.ok) return setError(r.error);
-    sessionStorage.removeItem("123go:clientMode");
+    toast("Content de vous revoir");
+    sessionStorage.removeItem("ou-manger:clientMode");
     const next = query.get("next");
     navigate(r.data.role === "vendor" ? "/pro" : next || "/", { replace: true });
   };
 
   return (
     <Shell back={() => navigate("/")}>
-      <h1 className="font-display text-4xl font-extrabold leading-tight">Content de vous revoir</h1>
-      <p className="mt-2 text-muted">Connectez-vous avec votre numéro de téléphone ou votre e-mail.</p>
+      <h1 className="font-display text-4xl font-extrabold leading-tight">Utilisez vos anciens identifiants</h1>
+      <p className="mt-2 text-muted">Connectez-vous avec le téléphone ou l’e-mail utilisés pour votre compte.</p>
       <form className="mt-7 space-y-4" onSubmit={(e) => { e.preventDefault(); go(id, pw); }} noValidate>
         <Field label="Téléphone ou e-mail" htmlFor="l-id"><TextInput id="l-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" htmlFor="l-pw"><PasswordInput id="l-pw" value={pw} onChange={setPw} autoComplete="current-password" /></Field>
@@ -66,9 +68,9 @@ export function Login() {
       <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
-        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Essayer sans créer de compte</p>
-        <p className="mt-1 text-[13px] text-muted">Compte vendeur de démonstration ({DEMO_ACCOUNT.label} / {DEMO_ACCOUNT.password}) avec plats et statistiques fictifs.</p>
-        <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir l'espace vendeur démo</Button>
+        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Espace vendeur</p>
+        <p className="mt-1 text-[13px] text-muted">Accédez au compte vendeur disponible sur cet appareil.</p>
+        <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir l’espace vendeur</Button>
       </div>
     </Shell>
   );
@@ -92,7 +94,7 @@ export function Signup() {
     const r = await signUp({ role, name, identifier: id, password: pw });
     setBusy(false);
     if (!r.ok) return setError(r.error);
-    sessionStorage.removeItem("123go:clientMode");
+    sessionStorage.removeItem("ou-manger:clientMode");
     if (role === "vendor") navigate("/inscription/commerce", { replace: true });
     else navigate(query.get("next") || "/", { replace: true });
   };
@@ -100,7 +102,7 @@ export function Signup() {
   if (!role) {
     return (
       <Shell back={() => navigate("/")}>
-        <h1 className="font-display text-4xl font-extrabold leading-tight">Bienvenue sur 123go</h1>
+        <h1 className="font-display text-4xl font-extrabold leading-tight">Bienvenue sur Où Manger</h1>
         <p className="mt-2 text-muted">Vous êtes là pour…</p>
         <div className="mt-6 space-y-3">
           {[
@@ -149,7 +151,7 @@ export function CommerceSetup() {
     <Shell>
       <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · votre boutique</p>
       <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
-      <p className="mb-6 mt-2 text-muted">Quelques étapes rapides : le nom, WhatsApp, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
+      <p className="mb-6 mt-2 text-muted">Quelques étapes rapides : le nom, le contact, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
       <CommerceForm
         stepped
         submitLabel="Créer ma boutique"

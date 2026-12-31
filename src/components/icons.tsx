@@ -1,5 +1,5 @@
 /**
- * Icônes 123go « sculptées » : aplats, découpes transparentes et accent cuivré (--ic-accent).
+ * Icônes Où Manger « sculptées » : aplats, découpes transparentes et accent cuivré (--ic-accent).
  * Généré par scripts/gen_icons.py : modifier le dessin là-bas, pas ici.
  */
 import { useId, type SVGProps } from "react";

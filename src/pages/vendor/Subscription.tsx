@@ -13,7 +13,7 @@ const PRICE_DISPLAY = LAUNCH_FREE ? "Gratuit" : PRICE_LABEL;
 
 function makeRef(vendorId: string) {
   const code = `${vendorId}${Date.now().toString(36)}`.slice(-5).toUpperCase();
-  return `123GO-${code}`;
+  return `OU-MANGER-${code}`;
 }
 
 export default function Subscription() {
@@ -91,7 +91,7 @@ export default function Subscription() {
           {s.status === "expired" ? <CircleAlert size={16} className="mt-0.5 shrink-0" /> : <CheckCircle2 size={16} className="mt-0.5 shrink-0" />}
           {s.status === "expired"
             ? "Ta boutique n'est plus visible des clients tant que l'abonnement n'est pas renouvelé."
-            : "Ta boutique est visible des clients de 123go."}
+            : "Ta boutique est visible des clients d’Où Manger."}
         </p>
 
         {/* Rien à renouveler pendant le lancement gratuit : le formulaire reste dans le code pour la suite. */}
@@ -107,8 +107,8 @@ export default function Subscription() {
         <p className="font-bold text-ink">Offre de lancement</p>
         <p className="mt-1">
           {LAUNCH_FREE
-            ? "Pendant le lancement, l'abonnement reste gratuit jusqu'à nouvel ordre. Aucun code PIN n'est jamais demandé dans 123go."
-            : "Tous les vendeurs inscrits pendant le lancement bénéficient du 1er mois gratuit. Aucun code PIN n'est jamais demandé dans 123go."}
+            ? "Pendant le lancement, l'abonnement reste gratuit jusqu'à nouvel ordre. Aucun code PIN n'est jamais demandé dans Où Manger."
+            : "Tous les vendeurs inscrits pendant le lancement bénéficient du 1er mois gratuit. Aucun code PIN n'est jamais demandé dans Où Manger."}
         </p>
       </section>
 
@@ -175,7 +175,7 @@ export default function Subscription() {
           </Field>
 
           <p className="rounded-[12px] bg-sand/70 p-3 text-[12.5px] leading-relaxed text-muted">
-            <strong className="text-ink">Mode démonstration :</strong> aucun paiement n'est débité ici. La vérification du paiement sera activée une fois le service de paiement connecté.
+            <strong className="text-ink">Lancement :</strong> aucun paiement n'est débité ici. La vérification du paiement sera activée une fois le service de paiement connecté.
           </p>
 
           <Button full className="h-14 rounded-[16px] text-[15px]" onClick={confirm}>Envoyer la demande</Button>

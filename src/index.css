@@ -159,11 +159,14 @@
   animation: shimmer 1.4s linear infinite;
 }
 
+/* Les photos du fil sont gérées par Img : chargement immédiat, sans squelette
+   ni fondu. Les autres animations d’interface sont inchangées. */
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- Silhouettes 123go ---------- */
+/* ---------- Silhouettes Où Manger ---------- */
 /* Goutte de mangue : boutons ronds avec une pointe en bas à gauche. */
 .goutte { border-radius: 50% 50% 50% 18% !important; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
 .goutte:active { transform: scale(0.88); filter: brightness(1.15); }

@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, Flag, Heart, MapPin, Share2, MessageCircle, Navigation } from "./icons";
 import { useCatalog } from "../lib/catalog";
-import { useRoute, setQuery } from "../lib/router";
+import { useRoute, setQuery, navigate } from "../lib/router";
 import { useStore } from "../store/store";
 import { directionsUrl } from "../lib/geo";
-import { distanceLabel, fcfa } from "../lib/format";
-import { categoryLabel } from "../data/categories";
-import { Button, Img, Sheet, Tag, useToast } from "./ui";
+import { distanceLabel, fcfa, num } from "../lib/format";
+import { categoryLabel, dishCategoryLabel } from "../data/categories";
+import { Button, Img, Sheet, StarInput, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
@@ -17,12 +17,29 @@ export function DishSheet() {
   const { query } = useRoute();
   const id = query.get("plat");
   const catalog = useCatalog();
-  const { track, toggleFavDish, favorites } = useStore();
+  const { track, toggleFavDish, favorites, account, db, addReview } = useStore();
   const item = id ? catalog.find((c) => c.dish.id === id) : undefined;
   const [reportOpen, setReportOpen] = useState(false);
   const [reported, setReported] = useState<string | null>(null);
+  const dishScrollRef = useRef<HTMLDivElement>(null);
+  // La fiche reste montée d'un plat à l'autre : repartir en haut évite de
+  // laisser la photo du nouveau plat hors écran après un menu bas de page.
+  useLayoutEffect(() => {
+    const root = dishScrollRef.current;
+    if (!root) return;
+    const reset = (element: HTMLElement | null) => {
+      if (!element) return;
+      const previous = element.style.scrollBehavior;
+      element.style.scrollBehavior = "auto";
+      element.scrollTop = 0;
+      element.style.scrollBehavior = previous;
+    };
+    reset(root);
+    reset(root.parentElement);
+    root.querySelectorAll<HTMLElement>("[data-dish-scroll]").forEach(reset);
+  }, [id]);
   // La feuille reste montée d'un plat à l'autre : le signalement se réinitialise à chaque plat.
-  // Pas de notation ici (demande de l'utilisateur) : on ne note qu'après avoir goûté, sur la page de la boutique.
+  // La notation de la fiche est propre au plat ; les avis du restaurant restent sur sa boutique.
   useEffect(() => {
     setReportOpen(false);
     setReported(null);
@@ -36,26 +53,26 @@ export function DishSheet() {
     : [];
   // Informations du vendeur qui ressortent dans la fiche (demande de l'utilisateur) : idée rapide
   // du vendeur en un coup d'œil — rubrique, quartier, repère (« près de la mosquée… »), distance,
-  // horaires, note des clients précédents (en texte, sans étoiles dans la fiche).
+  // horaires et note générale du restaurant, séparée de la note propre au plat.
   const vendorInfo = item && (
     <section aria-label="Informations du vendeur" className="mt-4 rounded-[14px] border border-line bg-surface p-3.5">
       <div className="flex items-start gap-3">
         <VendorAvatar vendor={item.vendor} size={48} />
         <span className="min-w-0 flex-1">
           <span className="block text-[11px] font-bold uppercase tracking-wide text-brand-ink">{categoryLabel(item.vendor.category)}</span>
-          <span className="mt-0.5 block truncate font-display text-[16px] font-bold leading-tight text-ink">{item.vendor.name}</span>
-          <span className="mt-1 flex items-center gap-1 text-[12.5px] font-semibold text-ink/85">
+          <span className="vendor-name vendor-name-large mt-0.5 block font-display text-[20px] font-extrabold leading-tight text-ink">{item.vendor.name}</span>
+          <span className="vendor-quartier mt-1 flex items-center gap-1 text-[12.5px] font-semibold">
             <MapPin size={13} className="shrink-0 text-brand-ink" aria-hidden />
             {item.vendor.quartier}{item.km !== null && ` · à ${distanceLabel(item.km)}`}
           </span>
           {item.vendor.landmark && (
-            <span className="mt-0.5 block text-[12.5px] font-medium leading-snug text-ink/75">{item.vendor.landmark}</span>
+            <span className="vendor-landmark mt-1"><MapPin size={15} aria-hidden />{item.vendor.landmark}</span>
           )}
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
             <StatusDot vendor={item.vendor} />
             {item.rating.count > 0 && (
               <span className="inline-flex items-center rounded-[4px] bg-sand px-1.5 py-0.5 text-[11px] font-semibold text-ink">
-                Note {item.rating.avg.toFixed(1).replace(".", ",")} · {item.rating.count} avis
+                Note {item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} · {item.rating.count} avis
               </span>
             )}
           </span>
@@ -71,7 +88,7 @@ export function DishSheet() {
       <ul className="mt-2.5 grid grid-cols-2 gap-3">
         {menuDishes.map((d) => (
           <li key={d.id} className="min-w-0">
-            <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left transition-transform duration-200 active:scale-[0.98]">
+            <button type="button" onClick={() => setQuery("plat", d.id, { replace: true })} className="group block w-full text-left transition-transform duration-200 active:scale-[0.98]">
               <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand">
                 <Img src={d.photo} alt="" fallbackLabel="" className={`size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03] ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
                 {!d.available && (
@@ -88,6 +105,25 @@ export function DishSheet() {
   );
 
   const toast = useToast();
+  const ratingSection = item && (
+    <section className="rating-sheet mt-4 rounded-[14px] border border-line bg-surface p-3.5" aria-label="Noter le plat" data-rating-place="dish">
+      <p className="text-[13px] font-bold text-ink">Votre note du plat</p>
+      <p className="mt-1 text-[12px] text-muted">Touche les étoiles pour noter.</p>
+      <StarInput
+        value={account ? (db.reviews.find((r) => r.vendorId === item.vendor.id && r.accountId === account.id && r.dishId === item.dish.id)?.rating ?? 0) : 0}
+        onChange={(stars) => {
+          if (!account) {
+            navigate(`/connexion?next=${encodeURIComponent(`/?plat=${item.dish.id}`)}`);
+            return;
+          }
+          const oldReview = db.reviews.find((r) => r.vendorId === item.vendor.id && r.accountId === account.id && r.dishId === item.dish.id);
+          const result = addReview({ vendorId: item.vendor.id, dishId: item.dish.id, rating: stars, comment: oldReview?.comment ?? "", quartier: oldReview?.quartier ?? "" });
+          if (result.ok) toast("Merci pour votre note");
+          else toast(result.error, "error");
+        }}
+      />
+    </section>
+  );
   const [burst, setBurst] = useState(0);
   const lastTap = useRef(0);
   useEffect(() => { setBurst(0); }, [id]);
@@ -113,9 +149,9 @@ export function DishSheet() {
   const submitReport = (reason: string) => {
     if (!item) return;
     try {
-      const prev = JSON.parse(localStorage.getItem("123go:reports") ?? "[]");
+      const prev = JSON.parse(localStorage.getItem("ou-manger:reports") ?? "[]");
       prev.unshift({ dishId: item.dish.id, vendorId: item.vendor.id, reason, at: new Date().toISOString() });
-      localStorage.setItem("123go:reports", JSON.stringify(prev.slice(0, 50)));
+      localStorage.setItem("ou-manger:reports", JSON.stringify(prev.slice(0, 50)));
     } catch { /* ignore */ }
     setReported(reason);
     setReportOpen(false);
@@ -125,9 +161,9 @@ export function DishSheet() {
     if (!item) return;
     track(item.vendor.id, "dish_view", item.dish.id);
     try {
-      const prev: string[] = JSON.parse(localStorage.getItem("123go:recent") ?? "[]");
+      const prev: string[] = JSON.parse(localStorage.getItem("ou-manger:recent") ?? "[]");
       const next = [item.dish.id, ...prev.filter((x) => x !== item.dish.id)].slice(0, 20);
-      localStorage.setItem("123go:recent", JSON.stringify(next));
+      localStorage.setItem("ou-manger:recent", JSON.stringify(next));
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item?.dish.id]);
@@ -174,7 +210,7 @@ export function DishSheet() {
           <Button className="mt-4" onClick={close}>Fermer</Button>
         </div>
       ) : (
-        <div className="flex h-[100dvh] flex-col overflow-y-auto bg-bg md:grid md:overflow-hidden md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
+        <div ref={dishScrollRef} className="flex h-[100dvh] flex-col overflow-y-auto bg-bg md:grid md:overflow-hidden md:h-auto md:max-h-[90dvh] md:grid-cols-2 md:bg-transparent">
           {/* En-tête mobile : retour à gauche, partage et favori groupés à droite. */}
           <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between p-3 md:hidden">
             <button onClick={close} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo text-white active:scale-90">
@@ -201,27 +237,29 @@ export function DishSheet() {
             <div className="px-4 pb-4 pt-3 md:hidden">
               {/* Ligne statut */}
               <div className="mb-2 flex flex-wrap items-center gap-2">
-                <Tag>{categoryLabel(item.dish.category)}</Tag>
+                <Tag>{dishCategoryLabel(item.dish)}</Tag>
                 {item.dish.available ? <Tag tone="leaf">Disponible</Tag> : <Tag tone="brick">Épuisé</Tag>}
                 <StatusDot vendor={item.vendor} />
               </div>
 
-              {/* Titre + prix (aucune étoile ici : on ne note qu'après avoir goûté, sur la boutique) */}
+              {/* Titre + prix ; les étoiles de notation sont dans la section dédiée du plat. */}
               <div>
                 <div className="min-w-0">
                   <h2 className="font-display text-[26px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{item.dish.name}</h2>
-                  <p className="my-1 text-[40px] font-extrabold leading-none tabular text-price">
-                    {fcfa(item.dish.price)}
+                  <p className="dish-price dish-price-hero my-1 font-extrabold leading-none tabular text-price">
+                    <span className="price-amount">{num(item.dish.price)}</span>{" "}
+                    <span className="price-unit">FCFA</span>
                   </p>
                 </div>
               </div>
 
+              {/* Le quartier et le repère suivent immédiatement le prix. */}
+              {vendorInfo}
               {item.dish.description && (
-                <p className="text-[13px] leading-snug text-muted">{item.dish.description}</p>
+                <p className="mt-3 text-[13px] leading-snug text-muted">{item.dish.description}</p>
               )}
 
-              {/* Informations du vendeur, sur place dans la fiche (menu juste en dessous). */}
-              {vendorInfo}
+              {ratingSection}
 
               {report}
               {othersBlock}
@@ -240,22 +278,27 @@ export function DishSheet() {
                 ><MessageCircle size={18} />WhatsApp</a>
               </div>
             </div>
-            <div className="hidden flex-1 overflow-y-auto px-5 pb-3 pt-4 md:block">
+            <div data-dish-scroll className="hidden flex-1 overflow-y-auto px-5 pb-3 pt-4 md:block">
               <div className="mb-2.5 flex flex-wrap items-center gap-2">
-                <Tag>{categoryLabel(item.dish.category)}</Tag>
+                <Tag>{dishCategoryLabel(item.dish)}</Tag>
                 {item.dish.available ? <Tag tone="leaf">Disponible</Tag> : <Tag tone="brick">Épuisé</Tag>}
                 <StatusDot vendor={item.vendor} />
               </div>
               <div className="flex items-baseline justify-between gap-3">
                 <h2 className="font-display text-[24px] font-extrabold leading-tight tracking-[-0.02em] text-ink">{item.dish.name}</h2>
-                <p className="shrink-0 text-[32px] font-extrabold tabular text-price">{fcfa(item.dish.price)}</p>
+                <p className="dish-price dish-price-detail shrink-0 font-extrabold tabular text-price">
+                  <span className="price-amount">{num(item.dish.price)}</span>{" "}
+                  <span className="price-unit">FCFA</span>
+                </p>
               </div>
+
+              {/* Le quartier et le repère suivent immédiatement le prix. */}
+              {vendorInfo}
               {item.dish.description && (
-                <p className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-muted">{item.dish.description}</p>
+                <p className="mt-3 line-clamp-2 text-[14px] leading-relaxed text-muted">{item.dish.description}</p>
               )}
 
-              {/* Informations du vendeur, sur place dans la fiche (menu juste en dessous). */}
-              {vendorInfo}
+              {ratingSection}
 
               {report}
               {othersBlock}

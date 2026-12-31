@@ -20,11 +20,11 @@ export function CommerceForm({
   submitLabel: string;
   onSubmit: (v: VendorProfileInput) => Result<unknown>;
   contactFirst?: boolean;
-  /** Création de boutique : nom + WhatsApp, lieu, puis le reste (photo, présentation, horaires). */
+  /** Création de boutique : nom + contact, lieu, puis le reste (photo, présentation, horaires). */
   stepped?: boolean;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
-  const [category, setCategory] = useState<CategoryId>(initial?.category ?? "riz");
+  const [category, setCategory] = useState<CategoryId>(initial?.category ?? "local");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [announcement, setAnnouncement] = useState(initial?.announcement ?? "");
   const [quartier, setQuartier] = useState(initial?.quartier ?? "");
@@ -52,7 +52,8 @@ export function CommerceForm({
     e.preventDefault();
     const er: Record<string, string> = {};
     if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
-    if (!quartier.trim()) er.quartier = "Indiquez votre quartier.";
+    if (!quartier.trim()) er.quartier = "Indiquez votre quartier ou secteur.";
+    if (!landmark.trim()) er.landmark = "Indiquez votre repère ou secteur.";
     const digits = phoneDigits();
     if (digits.length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
     if (hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
@@ -72,7 +73,8 @@ export function CommerceForm({
       if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
       if (phoneDigits().length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
     }
-    if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier.";
+    if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier ou secteur.";
+    if (s === 1 && !landmark.trim()) er.landmark = "Indiquez votre repère ou secteur.";
     if (s === 2 && hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
     setErrors(er);
     return Object.keys(er).length === 0;
@@ -121,14 +123,14 @@ export function CommerceForm({
   );
 
   const quartierField = (
-            <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
-              <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Zogona" />
+            <Field label="Quartier ou secteur" error={errors.quartier} htmlFor="c-q">
+              <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Bindougousso" />
               <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
             </Field>
   );
 
   const phoneField = (
-            <Field label="Numéro WhatsApp" error={errors.phone} hint="Vos clients vous écrivent sur ce numéro." htmlFor="c-phone">
+            <Field label="Téléphone du commerce" error={errors.phone} hint="Numéro de contact du commerce." htmlFor="c-phone">
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted tabular">+226</span>
                 <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
@@ -137,8 +139,8 @@ export function CommerceForm({
   );
 
   const landmarkField = (
-          <Field label="Repère pour vous trouver" hint="Ex. « À côté de la pharmacie, derrière le marché »" htmlFor="c-land">
-            <TextInput id="c-land" value={landmark} onChange={(e) => setLandmark(e.target.value)} />
+          <Field label="Repère ou secteur" error={errors.landmark} hint="Indiquez votre secteur ou un repère pour vous retrouver." htmlFor="c-land">
+            <TextInput id="c-land" required value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Ex. Secteur ou à côté de la pharmacie" />
           </Field>
   );
 
@@ -227,7 +229,7 @@ export function CommerceForm({
 
         {step === 0 && (
           <section aria-labelledby="f-etape1" className={CARD}>
-            <h3 id="f-etape1" className={SECTION_TITLE}>Votre commerce et WhatsApp</h3>
+            <h3 id="f-etape1" className={SECTION_TITLE}>Votre commerce et contact</h3>
             <p className="mt-1 text-[13px] text-muted">Le nom que vos clients verront et le numéro où ils vous écriront.</p>
             <div className="mt-4 space-y-4">
               {nameField}
@@ -267,7 +269,7 @@ export function CommerceForm({
             <Button type="button" variant="ghost" onClick={() => setStep((s) => s - 1)}>Retour</Button>
           )}
           {step < 2 ? (
-            <Button type="button" className="flex-1" onClick={nextStep}>Suivant</Button>
+            <Button type="button" className="flex-1" onClick={(e) => { e.preventDefault(); nextStep(); }}>Suivant</Button>
           ) : (
             <Button type="submit" className="h-12 flex-1 text-[15px]">{submitLabel}</Button>
           )}

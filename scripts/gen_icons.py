@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère src/components/icons.tsx : jeu d'icônes 123go « sculptées », d'après la planche Canva du projet.
+"""Génère src/components/icons.tsx : jeu d'icônes Où Manger « sculptées », d'après la planche Canva du projet.
 
 Chaque icône est faite de formes pleines (couleur du texte), de découpes transparentes, d'un accent
 cuivré (--ic-accent) et d'un reflet léger : elle reste lisible en clair, en sombre et sur un bouton plein.
@@ -104,7 +104,7 @@ icon("MoreVertical", body=C(12, 5, 2.3) + C(12, 19, 2.3), accf=C(12, 12, 2.3))
 icon("X", line=[("M6 6l12 12M18 6 6 18", 2.8)])
 
 HEAD = '''/**
- * Icônes 123go « sculptées » : aplats, découpes transparentes et accent cuivré (--ic-accent).
+ * Icônes Où Manger « sculptées » : aplats, découpes transparentes et accent cuivré (--ic-accent).
  * Généré par scripts/gen_icons.py : modifier le dessin là-bas, pas ici.
  */
 import { useId, type SVGProps } from "react";

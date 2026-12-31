@@ -1,6 +1,9 @@
 /** Empreinte du mot de passe (démo locale). En production : Supabase Auth gère ceci côté serveur. */
-export async function hashPassword(identifier: string, password: string): Promise<string> {
-  const text = `123go:${identifier}:${password}`;
+import { LEGACY_BRAND } from "./storage";
+
+export async function hashPassword(identifier: string, password: string, legacy = false): Promise<string> {
+  // L'ancien sel reste lisible uniquement pour authentifier puis migrer un compte existant.
+  const text = `${legacy ? LEGACY_BRAND : "ou-manger"}:${identifier}:${password}`;
   // Pas de repli : un encodage réversible ne doit jamais servir de « hash ».
   // crypto.subtle n'existe que sur HTTPS ou localhost.
   if (!globalThis.crypto?.subtle) throw new Error("Connexion sécurisée (HTTPS) requise pour vérifier le mot de passe.");

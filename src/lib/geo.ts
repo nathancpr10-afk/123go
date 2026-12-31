@@ -1,6 +1,9 @@
 export interface LatLng { lat: number; lng: number }
 
-export const OUAGA_CENTER: LatLng = { lat: 12.3714, lng: -1.5197 };
+export const BOBO_CENTER: LatLng = { lat: 11.17615, lng: -4.29626 };
+/** Ancien nom d'export conservé pour ne pas modifier les imports internes. */
+export const OUAGA_CENTER = BOBO_CENTER;
+export const CITY = "Bobo-Dioulasso";
 
 export function haversineKm(a: LatLng, b: LatLng): number {
   const R = 6371;
@@ -19,25 +22,12 @@ export const osmEmbedUrl = (p: LatLng) => {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - d},${p.lat - d},${p.lng + d},${p.lat + d}&layer=mapnik&marker=${p.lat},${p.lng}`;
 };
 
-/** Centres approximatifs des quartiers de Ouagadougou (à affiner avec un vrai géocodage). */
+/** Centres approximatifs de Bobo-Dioulasso ; le vendeur peut préciser son secteur. */
 export const QUARTIERS: Record<string, LatLng> = {
-  "Centre-ville": { lat: 12.3703, lng: -1.5247 },
-  "Ouaga 2000": { lat: 12.3, lng: -1.488 },
-  "Zone du Bois": { lat: 12.347, lng: -1.48 },
-  "Patte d'Oie": { lat: 12.349, lng: -1.501 },
-  Gounghin: { lat: 12.378, lng: -1.547 },
-  Zogona: { lat: 12.399, lng: -1.505 },
-  Koulouba: { lat: 12.377, lng: -1.509 },
-  Dapoya: { lat: 12.372, lng: -1.509 },
-  Cissin: { lat: 12.392, lng: -1.56 },
-  Pissy: { lat: 12.34, lng: -1.57 },
-  Tanghin: { lat: 12.406, lng: -1.508 },
-  Tampouy: { lat: 12.415, lng: -1.55 },
-  Wemtenga: { lat: 12.387, lng: -1.48 },
-  Dassasgho: { lat: 12.393, lng: -1.485 },
-  Karpala: { lat: 12.335, lng: -1.45 },
-  Somgandé: { lat: 12.415, lng: -1.48 },
-  Bogodogo: { lat: 12.35, lng: -1.44 },
+  "Centre-ville": { lat: 11.17615, lng: -4.29626 },
+  Bindougousso: { lat: 11.19388, lng: -4.29653 },
+  Ouezzinville: { lat: 11.17362, lng: -4.26961 },
+  Dogona: { lat: 11.20476, lng: -4.28035 },
 };
 
 export function getPosition(timeoutMs = 8000): Promise<LatLng> {

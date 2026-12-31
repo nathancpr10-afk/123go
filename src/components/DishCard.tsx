@@ -2,7 +2,7 @@ import { Star } from "./icons";
 import clsx from "clsx";
 import type { CatalogDish } from "../lib/catalog";
 import { fcfa } from "../lib/format";
-import { categoryLabel } from "../data/categories";
+import { dishCategoryLabel } from "../data/categories";
 import { useStore } from "../store/store";
 import { setQuery } from "../lib/router";
 import { FavButton, Img } from "./shared";
@@ -37,7 +37,7 @@ export function DishCard({ item }: { item: CatalogDish }) {
   const fav = favorites.dishes.includes(dish.id);
   const dim = !dish.available;
   const open = () => setQuery("plat", dish.id);
-  const catText = categoryLabel(dish.category);
+  const catText = dishCategoryLabel(dish);
 
   return (
     <article
@@ -52,7 +52,7 @@ export function DishCard({ item }: { item: CatalogDish }) {
           fallbackLabel="Photo"
         />
         <span className="absolute left-2 top-2 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">
-          {catText.split(" ")[0]}
+          {dish.customCategory?.trim() ? catText : catText.split(" ")[0]}
         </span>
         <FavButton active={fav} label={dish.name} onClick={() => toggleFavDish(dish.id)} className="absolute right-2 top-2 size-8" />
       </div>
@@ -71,7 +71,7 @@ export function DishCard({ item }: { item: CatalogDish }) {
             {rating.count > 0 && (
               <span className="inline-flex items-center gap-0.5 font-semibold text-ink tabular">
                 <Star size={10} className="fill-star text-star" />
-                {rating.avg.toFixed(1)}
+                {rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}
               </span>
             )}
             {(!dish.available || !item.open) && <StatusLabel item={item} />}
