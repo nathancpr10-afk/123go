@@ -1,3 +1,5 @@
+> **Lire d'abord [RELAIS.md](RELAIS.md)** : état actuel et coordination entre assistants.
+
 # HANDOFF — 123go : tout ce qu'il faut pour reprendre là où l'assistant précédent s'est arrêté
 
 > **Lis ce document en entier avant de toucher au code.** Il contient l'état exact du projet,

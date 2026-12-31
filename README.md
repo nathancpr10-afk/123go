@@ -1,3 +1,5 @@
+> **Lire d'abord [RELAIS.md](RELAIS.md)** : état actuel et coordination entre assistants.
+
 # 123go
 
 PWA de découverte et de mise en relation entre clients et vendeurs de cuisine locale au Burkina Faso (**Click & Collect**, sans livraison ni panier).

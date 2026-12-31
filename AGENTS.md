@@ -1,3 +1,5 @@
+> **Lire d'abord [RELAIS.md](RELAIS.md)** : état actuel et coordination entre assistants.
+
 # AGENTS.md — 123go
 
 ## Produit
