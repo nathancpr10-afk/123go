@@ -96,6 +96,7 @@ export default function VendorPage({ id }: { id: string }) {
       {/* Couverture */}
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
         <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
+        <div aria-hidden className="auvent h-5" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
           <div className="flex gap-2">
@@ -110,7 +111,7 @@ export default function VendorPage({ id }: { id: string }) {
 
         {/* Identité */}
         <header className="relative z-10 -mt-9 flex items-end gap-3.5 md:-mt-10">
-          <VendorAvatar vendor={vendor} size={72} className="border-4 border-bg !rounded-[14px]" />
+          <VendorAvatar vendor={vendor} size={72} className="border-4 border-bg" />
         </header>
         <div className="mt-3 md:flex md:items-start md:justify-between md:gap-8">
           <div>

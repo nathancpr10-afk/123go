@@ -200,7 +200,7 @@ export default function MapPage() {
         aria-label="Carte interactive des vendeurs"
       >
         {tiles.map((t) => (
-          <img key={t.key} src={t.src} alt="" aria-hidden className="absolute size-64 max-w-none" style={{ left: t.left, top: t.top }} />
+          <img key={t.key} src={t.src} alt="" aria-hidden onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} className="absolute size-64 max-w-none" style={{ left: t.left, top: t.top }} />
         ))}
 
         {filtered.map((v) => {
@@ -307,7 +307,7 @@ export default function MapPage() {
             <Button className="mt-3" size="sm" onClick={reset}>Tout afficher</Button>
           </div>
         ) : (
-          <ul className="grid gap-2.5 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {filtered.map((v) => {
               const km = geo.pos ? haversineKm(geo.pos, v) : null;
               const from = minPrice(v.id);

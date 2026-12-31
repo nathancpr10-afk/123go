@@ -6,12 +6,12 @@ import { Img } from "./ui";
 
 export function VendorAvatar({ vendor, size = 44, className }: { vendor: Pick<Vendor, "name" | "avatar" | "color">; size?: number; className?: string }) {
   if (vendor.avatar) {
-    return <img src={vendor.avatar} alt="" style={{ width: size, height: size }} className={clsx("shrink-0 rounded-[6px] border border-line object-cover", className)} />;
+    return <img src={vendor.avatar} alt="" style={{ width: size, height: size }} className={clsx("shrink-0 rounded-full border border-line object-cover", className)} />;
   }
   return (
     <span
-      aria-hidden style={{ width: size, height: size, background: vendor.color, fontSize: size * 0.44 }}
-      className={clsx("font-logo flex shrink-0 items-center justify-center rounded-[6px] text-white", className)}
+      aria-hidden style={{ width: size, height: size, background: "var(--color-ink)", fontSize: size * 0.44 }}
+      className={clsx("font-logo flex shrink-0 items-center justify-center rounded-full font-extrabold text-white", className)}
     >
       {vendor.name.trim().charAt(0).toUpperCase()}
     </span>

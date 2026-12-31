@@ -10,8 +10,8 @@ import { useBackClose, useFocusTrap } from "../lib/ux";
 export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
   const s = size === "lg" ? "text-3xl" : size === "sm" ? "text-lg" : "text-xl";
   return (
-    <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="123go.">
-      123go<span className="text-brand-ink">.</span>
+    <span className={clsx("font-logo tracking-[-0.03em] leading-none text-ink", s, className)} aria-label="123go">
+      123go
     </span>
   );
 }

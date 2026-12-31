@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Archive, Camera, Copy, ImagePlus, MoreVertical, Pencil, Plus, RotateCcw, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
@@ -116,14 +117,19 @@ export default function Dishes() {
   }, [query]);
 
   return (
-    <div className="anim-rise">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="font-display text-3xl font-extrabold">Mes plats</h1>
-          <p className="text-sm text-muted">{dishes.length} plat{dishes.length > 1 ? "s" : ""} · {dishes.filter((d) => d.available).length} disponible{dishes.filter((d) => d.available).length > 1 ? "s" : ""}</p>
-        </div>
-        <Button onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
+    <div className="anim-rise pb-20 md:pb-0">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-sm font-bold text-muted">{dishes.length} plat{dishes.length > 1 ? "s" : ""} · {dishes.filter((d) => d.available).length} disponible{dishes.filter((d) => d.available).length > 1 ? "s" : ""}</h2>
+        <span className="hidden md:block"><Button onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button></span>
       </div>
+
+      {/* Téléphone : le bouton reste sous le pouce, au-dessus de la barre du bas. */}
+      {createPortal(
+        <button type="button" onClick={() => setEditing("new")} aria-label="Ajouter un plat" className="jeton fixed bottom-[calc(92px+env(safe-area-inset-bottom))] right-4 z-30 flex h-16 items-center gap-2 rounded-full bg-mango pl-5 pr-6 text-[16px] font-extrabold text-white shadow-[0_14px_30px_-10px_rgba(0,0,0,0.6)] md:hidden">
+          <Plus size={24} />Ajouter
+        </button>,
+        document.body
+      )}
 
       {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
 

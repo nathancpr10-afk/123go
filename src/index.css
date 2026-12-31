@@ -1,76 +1,44 @@
 @import "tailwindcss";
 
 /*
- * Mango Glass — jetons de couleur.
- * Le clair est la valeur par défaut ; le sombre est dessiné à part (fonds verdis, trois profondeurs).
- * Vert = marque et action ; mangue (rouge, orange, jaune) = accents ; jamais de couleur écrite dans un composant.
+ * 123go « L'étal » : orange et crème du cahier des charges, clair uniquement.
+ * Signatures : l'auvent festonné du marché et l'étiquette de prix. Aplats seulement.
+ * Orange = action et prix ; vert = statut positif ; rouge = erreur et destruction.
  */
 @theme {
-  --color-bg: #f6f7f2;
+  --color-bg: #fbf7f0;
   --color-surface: #ffffff;
   --color-raised: #ffffff;
-  --color-sand: #eaeee4;
-  --color-line: #dce2d5;
-  --color-ink: #171a17;
-  --color-muted: #565e55;
-
-  --color-brand: #315b35;
-  --color-brand-deep: #254729;
-  --color-brand-mid: #47733b;
-  --color-brand-ink: #315b35;
-  --color-brand-soft: #e1ecda;
-
-  --color-mango: #c94f42;
-  --color-orange: #e98735;
-  --color-yellow: #e9c34a;
-  --color-price: #a8372c;
-  --color-star: #b07d0c;
-
-  --color-gombo: #256b39;
-  --color-gombo-bg: #dff0e2;
-  --color-closed-ink: #a8372c;
-  --color-closed-bg: #fae7e3;
+  --color-sand: #f4ede4;
+  --color-line: #e8dfd5;
+  --color-ink: #1c1917;
+  --color-muted: #6b625a;
+  --color-brand: #c94a02;
+  --color-brand-deep: #a83e02;
+  --color-brand-mid: #e85d04;
+  --color-brand-ink: #a84000;
+  --color-brand-soft: #fdebdd;
+  --color-mango: #c94a02;
+  --color-orange: #e85d04;
+  --color-yellow: #ffd9b8;
+  --color-price: #b34400;
+  --color-star: #c94a02;
+  --color-gombo: #2d6a4f;
+  --color-gombo-bg: #e4f0ea;
+  --color-closed-ink: #b42318;
+  --color-closed-bg: #fbe9e7;
   --color-warn-ink: #7a4a00;
-  --color-warn-bg: #fcefc9;
-  --color-danger: #a8372c;
+  --color-warn-bg: #fcefd3;
+  --color-danger: #b42318;
 
-  --radius-card: 18px;
+  --radius-card: 16px;
 
-  --font-display: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-logo: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-logo: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-:root[data-theme="dark"] {
-  --color-bg: #0f1511;
-  --color-surface: #172019;
-  --color-raised: #1f2a21;
-  --color-sand: #232e25;
-  --color-line: #324035;
-  --color-ink: #f1f4ec;
-  --color-muted: #abb6a8;
-
-  --color-brand: #47733b;
-  --color-brand-deep: #3a6131;
-  --color-brand-mid: #5a8a4c;
-  --color-brand-ink: #a8d693;
-  --color-brand-soft: #253a22;
-
-  --color-price: #f7a75e;
-  --color-star: #e9c34a;
-
-  --color-gombo: #83d79c;
-  --color-gombo-bg: #173221;
-  --color-closed-ink: #ff9d90;
-  --color-closed-bg: #38201d;
-  --color-warn-ink: #f3d479;
-  --color-warn-bg: #382f16;
-  --color-danger: #ff9d90;
-}
-
-/* Accent cuivré des icônes ; il suit le fond sur lequel l'icône est posée. */
-:root { --ic-accent: #c4663a; }
-:root[data-theme="dark"] { --ic-accent: #f0a06a; }
+:root { --ic-accent: #e85d04; }
 .bg-brand, .bg-mango { --ic-accent: var(--color-yellow); }
 .text-muted, .text-white, .text-danger, .text-closed-ink, .text-brand-ink, .glass-photo { --ic-accent: currentColor; }
 
@@ -81,7 +49,6 @@
     background: var(--color-bg);
     color-scheme: light;
   }
-  html[data-theme="dark"] { color-scheme: dark; }
   body {
     background: var(--color-bg);
     color: var(--color-ink);
@@ -109,28 +76,33 @@
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
-/* ---------- Verre : réservé aux couches flottantes ---------- */
-/* Barres et panneaux posés au-dessus du contenu. */
-.glass, .glass-bar {
-  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
+/* ---------- Couches flottantes : blanc franc, sans flou ---------- */
+.glass, .panel-glass { background: var(--color-surface); border: 1px solid var(--color-line); box-shadow: 0 8px 24px -14px rgb(60 35 10 / 0.35); }
+.glass-bar { background: var(--color-bg); box-shadow: 0 -1px 0 var(--color-line); }
+.glass-photo { color: #fff; background: rgb(28 25 23 / 0.66); }
+.mango-flesh { background: var(--color-bg); }
+.mini-map { background: var(--color-sand); }
+
+/* ---------- Signature 1 : l'auvent du marché (rayures et festons pleins) ---------- */
+.auvent {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='8'%3E%3Crect width='32' height='8' fill='%23e85d04'/%3E%3Crect x='32' width='32' height='8' fill='%23c94a02'/%3E%3C/svg%3E") repeat-x left top / 64px 100%;
+  position: relative;
+  margin-bottom: 16px;
 }
-/* Commandes posées sur une photo : lisibles sur fond clair comme sombre. */
-.glass-photo {
-  color: #fff;
-  background: rgb(16 22 17 / 0.5);
-  border: 1px solid rgb(255 255 255 / 0.22);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+.auvent::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 16px; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='16'%3E%3Cpath d='M0 0h32a16 16 0 0 1-32 0z' fill='%23e85d04'/%3E%3Cpath d='M32 0h32a16 16 0 0 1-32 0z' fill='%23c94a02'/%3E%3C/svg%3E") repeat-x left top / 64px 16px;
 }
-/* Repli : navigateur sans flou, ou appareil modeste / économie de données. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass, .glass-bar { background: var(--color-surface); }
-  .glass-photo { background: rgb(16 22 17 / 0.82); }
+
+/* ---------- Signature 2 : l'étiquette de prix, percée comme au marché ---------- */
+.etiquette {
+  display: inline-flex; align-items: baseline; gap: 3px; padding: 5px 12px 5px 24px;
+  background: var(--color-surface); color: var(--color-price); font-weight: 800; font-size: 19px; line-height: 1.15;
+  font-variant-numeric: tabular-nums; border-radius: 0 8px 8px 0;
+  -webkit-mask: radial-gradient(circle 3.5px at 14px 50%, transparent 98%, #000 100%);
+  mask: radial-gradient(circle 3.5px at 14px 50%, transparent 98%, #000 100%);
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
 }
-:root[data-lite] .glass, :root[data-lite] .glass-bar { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
-:root[data-lite] .glass-photo { background: rgb(16 22 17 / 0.82); -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes sheet-up { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -153,11 +125,8 @@
 .stagger > :nth-child(n+6) { animation-delay: 0.24s; }
 @keyframes burst { 0% { opacity: 0; transform: scale(0.4); } 30% { opacity: 1; transform: scale(1.2); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35); } }
 .anim-burst { animation: burst 0.7s ease-out both; }
-.skeleton {
-  background: linear-gradient(90deg, var(--color-sand) 30%, var(--color-surface) 50%, var(--color-sand) 70%);
-  background-size: 300% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
+@keyframes pulse-doux { 50% { opacity: 0.55; } }
+.skeleton { background: var(--color-sand); animation: pulse-doux 1.4s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
@@ -168,7 +137,7 @@
 .goutte { border-radius: 50% 50% 50% 18% !important; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
 .goutte:active { transform: scale(0.88); filter: brightness(1.15); }
 /* Jeton : capsule dont l'icône est posée dans un disque. */
-.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #315b35; --ic-accent: #c4663a; margin-left: -10px; }
+.jeton > svg:first-child { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 999px; background: #fff; color: #c94a02; --ic-accent: #e85d04; margin-left: -10px; }
 /* Appui élastique des gros boutons d'action : ils s'écrasent sous le doigt et rebondissent au relâchement. */
 .jeton { transition: transform 0.2s cubic-bezier(0.34, 1.8, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease; }
 .jeton:active { transform: scale(0.95); filter: brightness(1.09); }

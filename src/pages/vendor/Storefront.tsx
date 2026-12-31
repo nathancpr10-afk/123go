@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { openStatus } from "../../lib/hours";
-import { ArrowLeft, ChevronRight, Copy, UtensilsCrossed } from "../../components/icons";
+import { ArrowLeft, ChevronRight, Copy } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { CommerceForm } from "../../components/CommerceForm";
 import { VendorAvatar } from "../../components/shared";
 import { Switch, useToast } from "../../components/ui";
-import { Link } from "../../lib/router";
 import { useBackClose } from "../../lib/ux";
+import Dishes from "./Dishes";
 
 export default function Storefront() {
   const { myVendor, updateVendor } = useStore();
@@ -108,14 +108,8 @@ export default function Storefront() {
         </div>
       </section>
 
-      <Link
-        to="/pro/plats"
-        className="jeton flex min-h-16 w-full items-center justify-center gap-2 rounded-full bg-brand px-4 text-[17px] font-extrabold text-white active:scale-[0.99]"
-      >
-        <UtensilsCrossed size={18} aria-hidden />
-        Mes plats
-      </Link>
-
+      {/* La liste des plats est ici même : plus de bouton intermédiaire. */}
+      <Dishes />
     </div>
   );
 }

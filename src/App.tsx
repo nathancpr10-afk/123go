@@ -16,7 +16,6 @@ import Help from "./pages/client/Help";
 import { Login, Signup, CommerceSetup } from "./pages/auth/Auth";
 import { VendorShell } from "./pages/vendor/VendorShell";
 import Dashboard from "./pages/vendor/Dashboard";
-import Dishes from "./pages/vendor/Dishes";
 import Storefront from "./pages/vendor/Storefront";
 import Subscription from "./pages/vendor/Subscription";
 
@@ -71,14 +70,14 @@ function VendorRoutes({ path }: { path: string }) {
   if (account.role !== "vendor") return <Forbidden />;
   if (!myVendor) return null;
 
-  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : path === "/pro/compte" ? <Account /> : path === "/pro/aide" ? <Help /> : <Dashboard />;
+  const page = path === "/pro/plats" || path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : path === "/pro/compte" ? <Account /> : path === "/pro/aide" ? <Help /> : <Dashboard />;
   return <VendorShell>{page}</VendorShell>;
 }
 
 const PAGE_TITLES: Record<string, string> = {
   "/recherche": "Recherche", "/carte": "Carte de Ouagadougou", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
-  "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
+  "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Ma boutique", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
 
 function Routes() {
@@ -89,7 +88,7 @@ function Routes() {
   const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
   useEffect(() => {
     const name = shop ?? PAGE_TITLES[path];
-    document.title = name ? `${name} · 123go` : "123go. — Plats & Maquis à Ouagadougou";
+    document.title = name ? `${name} · 123go` : "123go — Plats & Maquis à Ouagadougou";
   }, [path, shop]);
 
   if (path === "/connexion") return <Login />;
