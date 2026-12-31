@@ -86,36 +86,3 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 }
 @media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
-
-/* ───── Verre « façon Apple » : clair, transparent, boutons plus petits ───── */
-.glass-photo, .quai, .quai.glass {
-  background:rgb(255 255 255 / .5) !important; border:1px solid rgb(255 255 255 / .65) !important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8);
-  box-shadow:inset 0 1px 0 rgb(255 255 255 / .6), 0 4px 16px rgb(23 25 27 / .14) !important;
-}
-.glass-photo, .glass-photo > button { color:#17191B !important; }
-.glass-photo svg.stroke-white { stroke:#17191B; }
-.glass-photo > button.bg-brand { color:#fff !important; }
-.glass-photo > button { height:40px; width:42px; min-width:42px; }
-.glass-photo svg { width:19px; height:19px; }
-button.glass-photo { width:40px; height:40px; }
-.quai>a, .quai>.quai-vendeur { min-height:46px; height:46px; color:#25282B; }
-.quai>a[aria-current=page] { color:#fff; }
-.quai svg { width:19px; height:19px; }
-a.cta-wa, a.cta-route, .fav-barre { height:46px !important; min-height:46px; }
-.fav-barre { width:46px !important; }
-a.cta-route { background:rgb(255 255 255 / .55); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
-:root[data-lite] .glass-photo, :root[data-lite] .quai { background:rgb(255 255 255 / .94) !important; -webkit-backdrop-filter:none; backdrop-filter:none; }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) { .glass-photo, .quai { background:rgb(255 255 255 / .94) !important; } }
-
-/* Fil : photo détachée des bords, sans ombre en bas */
-@media (max-width:767px) {
-  .fil > article > div:first-child { position:absolute !important; top:calc(8px + env(safe-area-inset-top)); left:8px; right:8px; width:auto !important; height:auto !important; bottom:calc(76px + env(safe-area-inset-bottom)); border-radius:26px; }
-  .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:first-child > button { bottom:14px !important; right:12px; }
-  .fil > article > div:last-child { left:20px; right:auto; max-width:calc(100% - 100px); bottom:calc(90px + env(safe-area-inset-bottom)); padding:8px 14px 9px; border-radius:18px; background:rgb(255 255 255 / .55); border:1px solid rgb(255 255 255 / .65); -webkit-backdrop-filter:blur(18px) saturate(1.8); backdrop-filter:blur(18px) saturate(1.8); }
-  .fil > article > div:last-child, .fil > article > div:last-child * { color:#17191B !important; }
-  .fil > article > div:last-child h3 { font-size:17px; }
-  .fil > article > div:last-child p { margin-top:0; }
-  .glass-photo.p-1 { margin:6px 6px 0 0; }
-}
