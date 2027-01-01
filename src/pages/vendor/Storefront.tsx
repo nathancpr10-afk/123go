@@ -28,11 +28,12 @@ export default function Storefront() {
   };
 
   const scheduled = openStatus({ hours: v.hours, forceClosed: false, forceOpen: false }).open;
+  const manual = v.forceClosed || v.forceOpen;
 
   // Si le choix du vendeur correspond à ses horaires, ils reprennent la main.
   const toggleOpen = (open: boolean) => {
     updateVendor({ forceClosed: !open && scheduled, forceOpen: open && !scheduled });
-    toast(open ? "Ouvert" : "Fermé");
+    toast(open ? "Boutique ouverte" : "Boutique fermée");
   };
 
   if (editing) {
@@ -101,9 +102,9 @@ export default function Storefront() {
       <section className="flex min-h-20 items-center gap-3 rounded-[28px_28px_28px_8px] border border-line bg-surface px-5 py-3">
         <div className="min-w-0 flex-1">
           <p className={`font-display text-[20px] font-extrabold leading-tight ${status.open ? "text-gombo" : "text-closed-ink"}`}>
-            {status.open ? "Ouvert" : "Fermé"}
+            {status.open ? "Boutique ouverte" : "Boutique fermée"}
           </p>
-          <p className="text-[12px] text-muted">{status.label.split(" · ")[1] ?? "Statut du commerce"}</p>
+          <p className="text-[12px] text-muted">{manual ? "Réglée à la main" : status.label.split(" · ")[1] ?? status.label}</p>
         </div>
         <div className="origin-right scale-125">
           <Switch checked={status.open} onChange={toggleOpen} label="Boutique ouverte" />

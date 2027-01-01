@@ -104,7 +104,6 @@ interface Store {
   deleteDish: (id: string) => Result;
   restoreDish: (dish: Dish) => Result;
   toggleFavDish: (id: string) => boolean;
-  toggleFavVendor: (id: string) => boolean;
   addReview: (i: ReviewInput) => Result<Review>;
   track: (vendorId: string, type: EventType, dishId?: string) => void;
   resetDemo: () => void;
@@ -302,22 +301,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     update((s) => ({ ...s, events: [...s.events, e].slice(-4000) }));
   }, [update]);
 
-  const toggleFav = useCallback((kind: "dishes" | "vendors", id: string, vendorId: string): boolean => {
+  const toggleFavDish = useCallback((id: string) => {
     const d = dbRef.current;
+    const dish = d.dishes.find((item) => item.id === id);
+    if (!dish) return false;
     const key = d.sessionAccountId ?? GUEST;
-    const cur = d.favorites[key] ?? EMPTY_FAV;
-    const has = cur[kind].includes(id);
-    const next: Favorites = { ...cur, [kind]: has ? cur[kind].filter((x) => x !== id) : [...cur[kind], id] };
+    const current = d.favorites[key] ?? EMPTY_FAV;
+    const has = current.dishes.includes(id);
+    const next: Favorites = {
+      ...current,
+      dishes: has ? current.dishes.filter((item) => item !== id) : [...current.dishes, id],
+    };
     update((s) => ({ ...s, favorites: { ...s.favorites, [key]: next } }));
-    if (!has) track(vendorId, "favorite", kind === "dishes" ? id : undefined);
+    if (!has) track(dish.vendorId, "favorite", id);
     return !has;
   }, [update, track]);
-
-  const toggleFavDish = useCallback((id: string) => {
-    const dish = dbRef.current.dishes.find((d) => d.id === id);
-    return toggleFav("dishes", id, dish?.vendorId ?? "");
-  }, [toggleFav]);
-  const toggleFavVendor = useCallback((id: string) => toggleFav("vendors", id, id), [toggleFav]);
 
   const addReview: Store["addReview"] = useCallback((i) => {
     const d = dbRef.current;
@@ -347,7 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
-    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish, toggleFavVendor,
+    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish,
     addReview, track, resetDemo,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

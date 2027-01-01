@@ -3,7 +3,7 @@ export type ThemePref = "auto" | "light" | "dark";
 
 const THEME_KEY = "ou-manger:theme";
 const LITE_KEY = "ou-manger:lite";
-const BAR = { light: "#f6f7f2", dark: "#0f1511" };
+const BAR = { light: "#F4F4F2", dark: "#171717" };
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => {

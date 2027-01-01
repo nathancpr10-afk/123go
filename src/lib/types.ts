@@ -97,6 +97,7 @@ export interface AnalyticsEvent {
 
 export interface Favorites {
   dishes: string[];
+  /** Anciennes IDs vendeuses conservées pour l'archive réversible ; jamais utilisés dans l'UI. */
   vendors: string[];
 }
 

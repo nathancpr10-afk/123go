@@ -202,7 +202,7 @@ export function DishSheet() {
   );
 
   return (
-    <Sheet open routed onClose={close} wide full>
+    <Sheet open routed onClose={close} wide full ariaLabel={item ? `Fiche plat — ${item.dish.name}` : "Fiche plat"}>
       {!item ? (
         <div className="p-8 text-center">
           <p className="font-display text-xl font-bold">Ce plat n'est plus disponible</p>

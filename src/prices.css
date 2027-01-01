@@ -18,12 +18,15 @@
   flex-wrap: wrap;
   gap: 6px;
 }
-.dish-price .price-amount { font-size: inherit; font-weight: 800; }
-.dish-price .price-unit {
+.dish-price .price-amount,
+.fil > article .text-price,
+.fil > article .dish-price .price-amount { font-size: inherit; font-weight: 800; color: #B27E15 !important; }
+.dish-price .price-unit,
+.fil > article .dish-price .price-unit {
   font-size: 14px;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--color-muted);
+  color: #171717 !important;
   white-space: nowrap;
 }
 .dish-price-hero { font-size: var(--price-size-hero); }

@@ -7,32 +7,60 @@ const EASE = "cubic-bezier(.22,1,.36,1)";
 // 1. Apparition des cartes au défilement
 if ("IntersectionObserver" in window && Element.prototype.animate) {
   const seen = new WeakSet();
+  const selector = "main article, main li, main section";
   const io = new IntersectionObserver((entries) => {
     let i = 0;
     for (const e of entries) {
       if (!e.isIntersecting) continue;
       io.unobserve(e.target);
       if (off()) continue;
-      e.target.animate(
-        [{ opacity: 0, translate: "0 28px", scale: ".96" }, { opacity: 1, translate: "0 0", scale: "1" }],
-        { duration: 420, delay: Math.min(i++, 5) * 60, easing: EASE, fill: "backwards" },
+      // transform + opacity restent sur le compositeur : pas de recalcul de
+      // layout à chaque frame. Le délai est court pour éviter d'attendre.
+      e.target.style.willChange = "transform, opacity";
+      const animation = e.target.animate(
+        [
+          { opacity: 0, transform: "translate3d(0, 10px, 0) scale(.99)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+        ],
+        { duration: 260, delay: Math.min(i++, 3) * 35, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" },
+      );
+      animation.finished.then(
+        () => { e.target.style.willChange = ""; },
+        () => { e.target.style.willChange = ""; },
       );
     }
   }, { threshold: 0.08 });
-  const scan = () => {
-    for (const el of document.querySelectorAll("main article, main li, main section")) {
+  const scan = (root = document) => {
+    const elements = [];
+    if (root instanceof Element && root.matches(selector)) elements.push(root);
+    elements.push(...root.querySelectorAll(selector));
+    for (const el of elements) {
       // Le fil Découvrir est plein écran et snappé : aucune animation d'entrée
       // ne doit modifier son opacity, son échelle ou ses coins pendant le scroll.
-      // On exclut aussi la section parente, qui contient tout le fil.
-      if (el.closest(".fil") || el.querySelector(".fil")) continue;
-      if (!seen.has(el)) { seen.add(el); io.observe(el); }
+      if (el.closest(".fil") || el.querySelector(".fil") || seen.has(el)) continue;
+      seen.add(el);
+      io.observe(el);
     }
   };
+  // Ne scanner que les nœuds ajoutés, au lieu de parcourir toute la page à
+  // chaque mise à jour React pendant un chargement.
+  const pending = new Set();
   let queued = false;
-  new MutationObserver(() => {
+  new MutationObserver((records) => {
+    for (const record of records) {
+      for (const node of record.addedNodes) {
+        if (node instanceof Element) pending.add(node);
+      }
+    }
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; scan(); });
+    requestAnimationFrame(() => {
+      queued = false;
+      for (const node of pending) {
+        if (node.isConnected) scan(node);
+      }
+      pending.clear();
+    });
   }).observe(document.getElementById("root"), { childList: true, subtree: true });
   scan();
 }

@@ -16,12 +16,14 @@
 - Coordonnées de paiement et de support lues depuis `VITE_PAYMENT_PHONE`, `VITE_SUPPORT_PHONE`, `VITE_SUPPORT_EMAIL` ; afficher `Non configuré` si absentes.
 - Un seul compte utilisateur pour client et vendeur.
 
-## Direction artistique (Braise et safran)
-- Couleurs : fond sombre `#0C0907`, accent principal `#FF7A33` (orange), accent profond `#E85D04`, braise `#C23B06`, safran `#F0B45C`. Le vert (`#3FA774`) est réservé aux états (ouvert, succès), jamais à la décoration.
-- Boutons : un seul bouton plein par écran (action principale) ; les autres sont en contour.
+## Direction artistique (Terre cuite, safran et gris — thème clair effectif)
+- Palette effective : fond gris `#F4F4F2`, surfaces `#FFFFFF`, texte principal `#242424`, texte secondaire gris `#626262`, terre cuite `#A34A2A`, safran `#E8AD24`. Le Safran foncé `#8A5E0B` est réservé aux petits textes sur blanc.
+- Terre cuite pour les actions principales et les grands accents ; Safran pour les notes, favoris, sélections et petits détails. Les anciens tokens sombres ou le braise vif de `src/index.css` ne doivent pas être restaurés.
+- Les interrupteurs fonctionnels restent vert `#1F7A3D` si actifs et gris `#D8D8D4` si inactifs, conformément à la règle prioritaire de `RELAIS.md`.
+- Boutons : un seul bouton plein par écran (action principale) ; les autres sont en contour ou en verre gris. Le texte des CTA terre cuite est blanc pour conserver un contraste AA.
 - Typographie : police d'affichage pour les titres, police de corps pour l'interface, `tabular-nums` pour les prix (`1 500 F`).
-- Mode sombre : piloté par `data-theme="dark"` sur `<html>` (`localStorage["123go:theme"]`).
-- `.glass-bar` réservé aux couches flottantes (header, bottom nav, bouton favori sur image). Pas de `backdrop-filter` sur les cartes ni les boutons.
+- Liquid glass ciblé sur le quai, les actions principales et les commandes photo, avec des gris translucides. Pas de flou général sur les cartes, les champs ou les feuilles. `data-lite` et `prefers-reduced-motion` retirent les effets coûteux.
+- Les règles fonctionnelles et les priorités utilisateur de `RELAIS.md` restent prioritaires.
 
 ## Conventions & sécurité
 - TypeScript strict, composants réutilisables dans `src/components/`.

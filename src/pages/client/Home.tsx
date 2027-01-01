@@ -258,22 +258,6 @@ export default function Home() {
     });
   }, [results, pristine]);
 
-  // Précharge seulement les photos des plats présents dans le fil, une seule fois.
-  const preloadedFeedPhotos = useRef(new Set<string>());
-  useEffect(() => {
-    const sources = new Set<string>();
-    feedList.forEach(({ dish }) => {
-      const photos = dish.photos?.length ? dish.photos : dish.photo ? [dish.photo] : [];
-      photos.forEach((src) => sources.add(src));
-    });
-    sources.forEach((src) => {
-      if (preloadedFeedPhotos.current.has(src)) return;
-      preloadedFeedPhotos.current.add(src);
-      const image = new Image();
-      image.src = src;
-    });
-  }, [feedList]);
-
   const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); applyQuartier(""); };
 
   // Filtres actifs affichés en puces : on voit ce qui réduit la liste et on retire d'un toucher.

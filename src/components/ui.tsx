@@ -148,7 +148,7 @@ export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?
     <div className={clsx("relative overflow-hidden bg-sand", className)}>
       {src && state !== "error" && (
         <img
-          src={src} alt={alt} loading={feed ? "eager" : "lazy"} decoding={feed ? "sync" : "async"}
+          src={src} alt={alt} loading="lazy" decoding="async"
           onLoad={() => { setLoadedSrc(src); setFailedSrc(undefined); }}
           onError={() => { setFailedSrc(src); setLoadedSrc(undefined); }}
           className={clsx(
@@ -157,7 +157,12 @@ export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?
           )}
         />
       )}
-      {!feed && state === "loading" && <div className="skeleton absolute inset-0" />}
+      {!feed && state !== "error" && (
+        <div
+          className={clsx("skeleton absolute inset-0", state === "ok" && "skeleton-loaded")}
+          aria-hidden
+        />
+      )}
       {state === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-sand text-muted">
           <ImageOff size={22} strokeWidth={1.6} />
@@ -196,7 +201,7 @@ export function ErrorNotice({ title, text, onRetry }: { title: string; text: str
 }
 
 /* ---------- Feuille modale ---------- */
-export function Sheet({ open, onClose, title, children, wide, routed, full }: { open: boolean; onClose: () => void; title?: string; children: ReactNode; wide?: boolean; /** Panneau déjà lié à l'adresse : le retour le ferme sans aide. */ routed?: boolean; /** Plein écran sur téléphone. */ full?: boolean }) {
+export function Sheet({ open, onClose, title, ariaLabel, children, wide, routed, full }: { open: boolean; onClose: () => void; title?: string; /** Nom accessible lorsque le panneau n'a pas de titre visible. */ ariaLabel?: string; children: ReactNode; wide?: boolean; /** Panneau déjà lié à l'adresse : le retour le ferme sans aide. */ routed?: boolean; /** Plein écran sur téléphone. */ full?: boolean }) {
   const titleId = useId();
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
@@ -240,7 +245,7 @@ export function Sheet({ open, onClose, title, children, wide, routed, full }: { 
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
       <div className="anim-fade absolute inset-0 bg-[rgba(10,8,7,0.78)]" onClick={onClose} aria-hidden />
       <div
-        ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}
+        ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : ariaLabel}
         className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline-none md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg", full && "!h-[100dvh] !max-h-none !rounded-t-none border-0 md:!h-auto md:!max-h-[92dvh] md:!rounded-[8px] md:border")}
       >
         {title && (
