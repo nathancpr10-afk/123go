@@ -8,7 +8,7 @@ const write = (k: string, v: string | null) => {
 
 function applyTheme() {
   document.documentElement.dataset.theme = "light";
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#F5F0E7");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#F4F4F2");
 }
 
 /** Économie de données demandée au navigateur, ou appareil à très petite mémoire. */

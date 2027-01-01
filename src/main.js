@@ -6,5 +6,8 @@ import "./braise-safran.css";
 import "./prices.css";
 import "./glass.css";
 import "./targeted-glass.css";
+import "./palette-braise-safran.css";
+import "./pwa-install.css";
+import "./pwa-install.js";
 import "./main.tsx";
 import "./motion.js";

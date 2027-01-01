@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Heart, HelpCircle, House, LayoutDashboard, MapPin, Menu, Search, Store, UserRound, UtensilsCrossed, Wallet, X } from "./icons";
+import { Check, Heart, HelpCircle, House, LayoutDashboard, MapPin, Menu, Search, Store, UserRound, UtensilsCrossed, Wallet, X } from "./icons";
 import clsx from "clsx";
 import { useStore } from "../store/store";
 import { Link, navigate, useRoute } from "../lib/router";
@@ -112,7 +112,7 @@ export function ClientShell({ children }: { children: ReactNode }) {
               {role === "vendor" && (
                 <>
                   <div className="my-2 border-t border-line" />
-                  <Link to="/pro/vitrine" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Store size={18} />Vitrine</Link>
+                  <Link to="/pro/boutique" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Store size={18} />Vitrine</Link>
                   <Link to="/pro/plats" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><UtensilsCrossed size={18} />Mes plats</Link>
                   <Link to="/pro" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><LayoutDashboard size={18} />Statistiques</Link>
                   <Link to="/pro/abonnement" className="flex items-center gap-3 rounded-[10px] px-3 py-2.5 text-[14px] font-semibold text-ink/80 hover:bg-sand hover:text-ink"><Wallet size={18} />Abonnement</Link>
@@ -142,12 +142,11 @@ export function ClientShell({ children }: { children: ReactNode }) {
             <button
               type="button"
               onClick={() => setSheetOpen(true)}
-              aria-label={`Choisir un quartier (actuel : ${quartier || "Bobo-Dioulasso"})`}
+              aria-label={`Choisir un quartier (actuel : ${quartier || "tous"})`}
               className="inline-flex min-w-0 items-center gap-1 rounded-[8px] px-1.5 py-1 text-[12px] font-semibold text-muted transition-colors hover:bg-sand/70 hover:text-ink"
             >
               <MapPin size={13} className="shrink-0 text-brand-ink" />
-              <span className="max-w-[116px] truncate">{quartier || "Bobo-Dioulasso"}</span>
-              <ChevronDown size={13} className="shrink-0" />
+              <span className="max-w-[116px] truncate">{quartier || "Tout"}</span>
             </button>
           </div>
 
@@ -219,11 +218,15 @@ export function ClientShell({ children }: { children: ReactNode }) {
 
       <Sheet open={sheetOpen} onClose={() => setSheetOpen(false)} title="Choisir un quartier">
         <div className="px-4 pb-5 pt-2">
-          <p className="mb-3 text-[13px] text-muted">Sélectionnez votre quartier pour repérer plus vite les plats près de vous à Bobo-Dioulasso.</p>
+          <p className="mb-3 text-[13px] text-muted">Sélectionnez votre quartier pour repérer plus vite les plats autour de vous.</p>
+          <form className="mb-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); onQuartier(String(new FormData(e.currentTarget).get("quartier") ?? "").trim()); }}>
+            <input name="quartier" aria-label="Écrire un quartier" placeholder="Écrire un quartier" maxLength={80} defaultValue={quartier} key={quartier} className="h-11 min-w-0 flex-1 rounded-[10px] border border-line bg-surface px-3 text-[16px] text-ink" />
+            <button type="submit" className="h-11 rounded-[10px] bg-brand px-4 text-[14px] font-bold text-white">Valider</button>
+          </form>
           <ul className="max-h-[55vh] space-y-1 overflow-y-auto">
             {["", ...Object.keys(QUARTIERS)].map((q) => {
               const selected = quartier === q;
-              const label = q || "Tout Bobo-Dioulasso";
+              const label = q || "Tous les quartiers";
               return (
                 <li key={label}>
                   <button

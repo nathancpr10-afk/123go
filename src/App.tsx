@@ -85,14 +85,14 @@ function VendorRoutes({ path }: { path: string }) {
   if (account.role !== "vendor") return <Forbidden />;
   if (!myVendor) return null;
 
-  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : path === "/pro/compte" ? <Account /> : path === "/pro/aide" ? <Help /> : <Dashboard />;
+  const page = path === "/pro/plats" ? <Dishes /> : path === "/pro/boutique" || path === "/pro/vitrine" ? <Storefront /> : path === "/pro/abonnement" ? <Subscription /> : path === "/pro/compte" ? <Account /> : path === "/pro/aide" ? <Help /> : <Dashboard />;
   return <VendorShell>{page}</VendorShell>;
 }
 
 const PAGE_TITLES: Record<string, string> = {
-  "/recherche": "Recherche", "/carte": "Carte de Bobo-Dioulasso", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
+  "/recherche": "Recherche", "/carte": "Carte", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
   "/connexion": "Connexion", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
-  "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
+  "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/boutique": "Ma boutique", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
 
 function Routes() {
@@ -103,12 +103,12 @@ function Routes() {
   const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
   useEffect(() => {
     const name = shop ?? PAGE_TITLES[path] ?? (path === "/" ? undefined : "Page introuvable");
-    document.title = name ? `${name} · Où Manger` : "Où Manger — Plats & Maquis à Bobo-Dioulasso";
+    document.title = name ? `${name} · Où Manger` : "Où Manger — Plats & Maquis près de chez vous";
     const description = shop
-      ? `Découvrez ${shop}, ses plats, son quartier et ses avis à Bobo-Dioulasso.`
+      ? `Découvrez ${shop}, ses plats, son quartier et ses avis sur Où Manger.`
       : name
-        ? `${name} sur Où Manger à Bobo-Dioulasso.`
-        : "Découvre les bons plats locaux et maquis près de chez toi à Bobo-Dioulasso. Click & Collect sur place.";
+        ? `${name} sur Où Manger.`
+        : "Découvre les bons plats locaux et maquis près de chez toi. Click & Collect sur place.";
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [path, shop]);
 

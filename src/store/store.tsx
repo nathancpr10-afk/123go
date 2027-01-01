@@ -198,15 +198,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const d = dbRef.current;
     const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
     if (!acc || acc.role !== "vendor") return { ok: false, error: "Réservé aux comptes vendeur." };
-    if (acc.vendorId) return { ok: false, error: "Votre vitrine existe déjà." };
+    if (acc.vendorId) return { ok: false, error: "Votre boutique existe déjà." };
     if (i.name.trim().length < 2) return { ok: false, error: "Indiquez le nom de votre commerce." };
-    if (!i.quartier.trim()) return { ok: false, error: "Indiquez votre quartier ou secteur." };
-    if (!i.landmark.trim()) return { ok: false, error: "Indiquez votre repère ou secteur." };
+    if (!i.quartier.trim()) return { ok: false, error: "Indiquez votre quartier." };
+    if (!i.landmark.trim()) return { ok: false, error: "Indiquez votre point de référence." };
     if (localPhone(i.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     const base = QUARTIERS[i.quartier] ?? QUARTIERS["Centre-ville"];
     const v: Vendor = {
       id: uid("v"), ownerId: acc.id, name: i.name.trim(), description: i.description.trim(), announcement: i.announcement?.trim() || undefined, category: i.category,
-      quartier: i.quartier.trim(), city: "Bobo-Dioulasso", landmark: i.landmark.trim(),
+      quartier: i.quartier.trim(), city: "", landmark: i.landmark.trim(),
       lat: i.lat ?? base.lat, lng: i.lng ?? base.lng, preciseLocation: !!i.preciseLocation,
       phone: localPhone(i.phone), hours: i.hours, forceClosed: false, verified: false,
       avatar: i.avatar, color: COLORS[d.vendors.length % COLORS.length], createdAt: new Date().toISOString(),
@@ -228,8 +228,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const updateVendor: Store["updateVendor"] = useCallback((patch) => {
     const own = ownVendorId();
     if (!own) return { ok: false, error: "Accès refusé." };
-    if (patch.quartier !== undefined && !patch.quartier.trim()) return { ok: false, error: "Indiquez votre quartier ou secteur." };
-    if (patch.landmark !== undefined && !patch.landmark.trim()) return { ok: false, error: "Indiquez votre repère ou secteur." };
+    if (patch.quartier !== undefined && !patch.quartier.trim()) return { ok: false, error: "Indiquez votre quartier." };
+    if (patch.landmark !== undefined && !patch.landmark.trim()) return { ok: false, error: "Indiquez votre point de référence." };
     if (patch.phone !== undefined && localPhone(patch.phone).length !== 8) return { ok: false, error: "Indiquez un numéro à 8 chiffres." };
     update((s) => ({
       ...s,
@@ -301,28 +301,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     update((s) => ({ ...s, events: [...s.events, e].slice(-4000) }));
   }, [update]);
 
-  const toggleFav = useCallback((kind: "dishes" | "vendors", id: string, vendorId: string): boolean => {
+  const toggleFavDish = useCallback((id: string) => {
     const d = dbRef.current;
+    const dish = d.dishes.find((item) => item.id === id);
+    if (!dish) return false;
     const key = d.sessionAccountId ?? GUEST;
-    const cur = d.favorites[key] ?? EMPTY_FAV;
-    const has = cur[kind].includes(id);
-    const next: Favorites = { ...cur, [kind]: has ? cur[kind].filter((x) => x !== id) : [...cur[kind], id] };
+    const current = d.favorites[key] ?? EMPTY_FAV;
+    const has = current.dishes.includes(id);
+    const next: Favorites = {
+      ...current,
+      dishes: has ? current.dishes.filter((item) => item !== id) : [...current.dishes, id],
+    };
     update((s) => ({ ...s, favorites: { ...s.favorites, [key]: next } }));
-    if (!has) track(vendorId, "favorite", kind === "dishes" ? id : undefined);
+    if (!has) track(dish.vendorId, "favorite", id);
     return !has;
   }, [update, track]);
-
-  const toggleFavDish = useCallback((id: string) => {
-    const dish = dbRef.current.dishes.find((d) => d.id === id);
-    return toggleFav("dishes", id, dish?.vendorId ?? "");
-  }, [toggleFav]);
 
   const addReview: Store["addReview"] = useCallback((i) => {
     const d = dbRef.current;
     const acc = d.accounts.find((a) => a.id === d.sessionAccountId);
     if (!acc) return { ok: false, error: "Connectez-vous pour noter ou donner un avis." };
     const vendor = d.vendors.find((v) => v.id === i.vendorId);
-    if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre vitrine." };
+    if (!vendor || vendor.ownerId === acc.id) return { ok: false, error: "Vous ne pouvez pas noter votre propre boutique." };
     if (i.dishId && !d.dishes.some((dish) => dish.id === i.dishId && dish.vendorId === i.vendorId)) {
       return { ok: false, error: "Ce plat appartient à une autre boutique." };
     }

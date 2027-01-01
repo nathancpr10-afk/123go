@@ -7,9 +7,9 @@ import { Logo } from "../../components/ui";
 import { vibrate } from "../../lib/ux";
 
 /** Rail de gauche, ordinateur seulement : les trois destinations principales d'abord,
- *  puis les écrans secondaires (« Mes plats » reste accessible depuis la vitrine et le profil). */
+ *  puis les écrans secondaires (« Mes plats » reste accessible depuis la boutique et le profil). */
 const RAIL_MAIN = [
-  { to: "/pro/vitrine", label: "Vitrine", icon: Store },
+  { to: "/pro/boutique", label: "Boutique", icon: Store },
   { to: "/pro", label: "Statistiques", icon: LayoutDashboard },
   { to: "/pro/compte", label: "Profil", icon: UserRound },
 ];
@@ -19,9 +19,9 @@ const RAIL_SECONDARY = [
   { to: "/pro/aide", label: "Aide", icon: HelpCircle },
 ];
 
-/** Barre du bas, téléphone. « Mes plats » s'ouvre depuis la vitrine, pas de doublon ici. */
+/** Barre du bas, téléphone. « Mes plats » s'ouvre depuis la boutique, pas de doublon ici. */
 const DOCK = [
-  { to: "/pro/vitrine", label: "Vitrine", icon: Store, also: ["/pro/plats"] },
+  { to: "/pro/boutique", label: "Boutique", icon: Store, also: ["/pro/plats"] },
   { to: "/pro", label: "Stats", icon: LayoutDashboard, also: [] },
   { to: "/pro/compte", label: "Profil", icon: UserRound, also: ["/pro/aide", "/pro/abonnement"] },
 ];

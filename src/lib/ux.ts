@@ -64,13 +64,20 @@ export function vibrate(ms = 12) {
   try { navigator.vibrate?.(ms); } catch { /* ignore */ }
 }
 
-/** Partage natif du téléphone, avec copie du lien en repli. Renvoie "copied", "shared" ou "failed". */
+/** Partage natif du téléphone, avec copie du lien après un refus ou un échec. */
 export async function shareOrCopy(data: { title: string; text?: string; url: string }): Promise<"shared" | "copied" | "failed"> {
+  if (navigator.share) {
+    try {
+      await navigator.share(data);
+      return "shared";
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return "shared";
+    }
+  }
   try {
-    if (navigator.share) { await navigator.share(data); return "shared"; }
     await navigator.clipboard.writeText(data.url);
     return "copied";
-  } catch (e) {
-    return (e as Error)?.name === "AbortError" ? "shared" : "failed";
+  } catch {
+    return "failed";
   }
 }

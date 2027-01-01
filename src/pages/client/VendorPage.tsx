@@ -249,7 +249,7 @@ export default function VendorPage({ id }: { id: string }) {
                 <div className="flex gap-3">
                   <MapPin size={18} className="mt-0.5 shrink-0 text-brand-ink" />
                   <div>
-                    <p className="font-semibold">{vendor.quartier}, {vendor.city}</p>
+                    <p className="font-semibold">{vendor.quartier}{vendor.city ? `, ${vendor.city}` : ""}</p>
                     {vendor.landmark && <p className="text-muted">{vendor.landmark}</p>}
                     {!vendor.preciseLocation && <p className="mt-1 text-xs text-muted">Position approximative du quartier ou du secteur. Le vendeur peut préciser son repère.</p>}
                   </div>

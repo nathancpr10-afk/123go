@@ -26,6 +26,34 @@ function migrateDb(raw: string): string {
   }
 }
 
+const VENDOR_FAVORITE_ARCHIVE_KEY = "ou-manger:vendor-favorites-archive:v1";
+
+/**
+ * Archive les anciens favoris vendeurs sans supprimer les données sources.
+ * Les vendeurs restent consultables ; seule leur logique de favori est retirée.
+ */
+function archiveLegacyVendorFavorites(raw: string): void {
+  try {
+    const db = JSON.parse(raw) as { favorites?: Record<string, { vendors?: unknown }> };
+    if (!db.favorites || typeof db.favorites !== "object") return;
+    const archiveRaw = localStorage.getItem(VENDOR_FAVORITE_ARCHIVE_KEY);
+    const archive = archiveRaw ? JSON.parse(archiveRaw) as Record<string, { vendors?: string[]; archivedAt?: string }> : {};
+    let changed = false;
+    for (const [accountId, favorites] of Object.entries(db.favorites)) {
+      if (!Array.isArray(favorites?.vendors)) continue;
+      const ids = favorites.vendors.filter((id): id is string => typeof id === "string");
+      const previous = Array.isArray(archive[accountId]?.vendors) ? archive[accountId].vendors! : [];
+      const merged = [...new Set([...previous, ...ids])];
+      if (merged.length === previous.length) continue;
+      archive[accountId] = { vendors: merged, archivedAt: new Date().toISOString() };
+      changed = true;
+    }
+    if (changed) localStorage.setItem(VENDOR_FAVORITE_ARCHIVE_KEY, JSON.stringify(archive));
+  } catch {
+    // Une archive illisible ne doit jamais empêcher l'ouverture de l'application.
+  }
+}
+
 /**
  * Copie les anciennes clés vers « ou-manger: » avant toute lecture par l'application.
  * En cas de conflit, l'ancienne clé est conservée plutôt que d'écraser une donnée plus récente.
@@ -59,6 +87,7 @@ export function migrateStorage() {
     if (raw) {
       const migrated = migrateDb(raw);
       if (migrated !== raw) globalThis.localStorage.setItem(DB_KEY, migrated);
+      archiveLegacyVendorFavorites(globalThis.localStorage.getItem(DB_KEY) ?? migrated);
     }
   } catch { /* stockage indisponible */ }
 }

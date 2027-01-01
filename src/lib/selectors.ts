@@ -26,9 +26,9 @@ export type Metric = "views" | "visits" | "directions" | "favorites" | "whatsapp
 
 export const METRICS: { id: Metric; label: string; hint: string }[] = [
   { id: "views", label: "Vues des plats", hint: "Fois où la fiche d'un de vos plats a été ouverte" },
-  { id: "visits", label: "Visites du profil", hint: "Ouvertures de votre vitrine" },
+  { id: "visits", label: "Visites du profil", hint: "Ouvertures de votre boutique" },
   { id: "directions", label: "Clics itinéraire", hint: "Clients ayant ouvert l'itinéraire vers vous" },
-  { id: "favorites", label: "Ajouts aux favoris", hint: "Plats ou vitrine ajoutés en favoris" },
+  { id: "favorites", label: "Ajouts aux favoris", hint: "Plats ajoutés en favoris" },
   { id: "whatsapp", label: "Contacts", hint: "Contacts via le support" },
 ];
 

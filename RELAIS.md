@@ -33,7 +33,7 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 ## État du code
 - En ligne : https://nathancpr10-afk.github.io/123go/ (déploiement par `.github/workflows/pages.yml`).
 - Chaîne utilisée : `index.html` -> `src/main.js` -> `braise-safran.css`, `prices.css`, `glass.css`,
-  `targeted-glass.css`, `app-bundle.js`, `motion.js`.
+  `targeted-glass.css`, `palette-braise-safran.css`, `app-bundle.js`, `motion.js`.
 - `app-bundle.js` est du code compilé (React inclus) : modifier par remplacements ciblés et exacts.
   Le code de l'application est à la fin du fichier.
 - `motion.js` enrichit les `.quai` existants avec un indicateur Liquid Glass décoratif ;
@@ -51,11 +51,40 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Vrai téléphone, lecteur d'écran et INP terrain : non testés ; performances Lab variables (voir le rapport final).
 - Inscription complète, abonnement et paiement : non testés ; publication d'un avis vendeur testée.
 - Tuiles OSM en ligne validées ; repli schématique hors ligne validé.
-- Pas de lint configuré. Étude des applications de référence du brief non faite.
+- Lint syntaxique local configuré (`npm run lint`) ; pas de configuration ESLint. Étude des applications de référence du brief non faite.
 - Certaines zones tactiles restent sous 40 px.
 - URL publique canonique : à fournir par l’utilisateur. Les URLs techniques `/123go/` sont conservées temporairement ; aucune nouvelle URL n’a été inventée.
 
 ## Journal (le plus récent en haut)
+### 31/12/2026 — Arena — TERMINÉ (terre cuite, gris et liquid glass, non publié)
+- Demande utilisateur : remplacer le braise trop vif par une terre cuite plus mate, conserver le liquid glass et ne pas oublier le gris. La palette effective utilise terre cuite `#A34A2A`, survol `#873A20`, fond gris `#F4F4F2`, surfaces `#E9E9E6`, bordures `#D8D8D4`, champs `#C9C9C4` et texte secondaire `#626262`.
+- Les CTA terre cuite ont du texte blanc (contraste 5,882:1). Le quai, les CTA et les commandes photo conservent le liquid glass en mode normal ; `data-lite` et `prefers-reduced-motion` retirent les flous coûteux. Les interrupteurs restent vert `#1F7A3D` si actifs et gris `#D8D8D4` si inactifs.
+- Manifeste PWA et couleur de thème alignés sur `#F4F4F2`. Le 404 reste en 72 px, en terre cuite, sans débordement de 240 à 1280 px.
+- Build local final : **482 994 octets**, SHA-256 `d8bedba4a524299b15ec5aeb7e516a248dc2354c64c9e5759ebf248c98198d7c`.
+- Vérifié sur ce build : typecheck, lint, syntaxe, unitaires **3/3**, UX **6/6**, E2E **13/13** avec `erreurs JS []`, audit qualité **30/30**, dix routes sans ancien orange vif et aucun texte sombre sur CTA terre cuite. Passe de mouvement isolée : **0 frame >20 ms**, `errors=[]` ; shimmer masqué en `data-lite` et mouvement réduit.
+- Rapports mis à jour : `performance-vivid.md` et `performance-vivid.json`. Non vérifié : vrai téléphone, lecteur d’écran et INP terrain. Aucun commit, push, déploiement ou publication.
+### 31/12/2026 — Arena — TERMINÉ (braise vif, fluidité et audit local, non publié)
+- Palette effective alignée sur le thème clair : braise vif `#FF5A1F` sur les grands CTA/navigation, Safran `#E8AD24` sur les notes, favoris, sélections et petits repères, texte charcoal `#171717` sur les CTA. Les pastilles de statut et le point du wordmark utilisent le Safran foncé `#8A5E0B` pour garder un contraste lisible sur blanc.
+- Les boutons `aria-pressed` utilisent Safran pâle avec texte charcoal, y compris avec l’ancienne classe `bg-brand`. Les interrupteurs fonctionnels restent vert `#1F7A3D` si actifs et gris si inactifs, conformément à la règle prioritaire de `RELAIS.md`.
+- Le « 404 » retrouve sa taille de 72 px avec une règle `text-7xl` dans `src/palette-braise-safran.css` (utility absente du bundle précompilé). Le manifeste PWA utilise `#FFFFFF` pour ses couleurs de fond et de thème.
+- `DESIGN.md`, `AGENTS.md` et la chaîne documentée dans `RELAIS.md` sont alignés sur la couche effective ; le worktree et l’historique Git n’ont pas été réinitialisés.
+- Build local : **482 076 octets**, SHA-256 `a391bc9bde3f0a99abecfe31722c596944cbd5560a82a0a48a5e76d13d023fe1`.
+- Mesuré sur ce build, Chromium headless 390×844, avec défilement réel et snap : cinq roulettes donnent **45 frames mobiles**, médiane **16,7 ms**, p95 **16,7–16,8 ms**, **0 frame >20 ms**, dans les modes normal et `data-lite`. Quai, fiche et chargement d’image retardé également mesurés à 60 fps. Rapport : `performance-vivid.md` et `performance-vivid.json`.
+- Vérifié : typecheck, lint, syntaxe, unitaires **3/3**, UX **6/6**, E2E **13/13** avec `erreurs JS []`, audit qualité **30/30**, dix routes sans ancien Braise visible ni petit texte braise vif détecté. Shimmer normal mesuré ; shimmer masqué en `data-lite` et mouvement réduit.
+- Non vérifié : vrai téléphone, lecteur d’écran et INP terrain. Aucun commit, push, déploiement ou publication.
+### 31/12/2026 — Arena — demande GitHub ou-manger, accès écriture bloqué
+- Choix utilisateur : renommer le dépôt `123go` en **`ou-manger`** et autoriser la mise à jour de `main` puis le déploiement public après tests. Le build de référence est celui du port 4173, SHA-256 `f78a58c93290a6c35049ccd9460f1624a596c503e1c47ac46c786467de5a1f9f`.
+- Archive locale de la version courante : `/home/user/ou-manger-port-4173-latest.zip`, 134 fichiers, 2 024 245 octets, SHA-256 `a3006f8e086e8649958472c6e8dfce7ea37fc13cd2abe207e954785565deaefc`, `testzip=OK`.
+- **Aucun renommage, commit, push ou déploiement distant n’a été effectué.** Le connecteur GitHub est `unsupported` et aucun identifiant d’écriture Git n’est configuré. Le dépôt local `origin` pointe encore vers `nathancpr10-afk/123go.git`; la branche locale est `travail/audit-design-system`, avec des commits et modifications non intégrés à `origin/main`.
+- Pour poursuivre : renommer le dépôt dans GitHub et disposer d’un accès d’écriture compatible, puis intégrer sans force les changements et les commits locaux dans `main`, relancer les tests et déployer.
+### 31/12/2026 — Arena — favoris vendeurs retirés, build local non poussé
+- Les sources TS et la chaîne effective `src/app-bundle.js` ont été synchronisées : les favoris vendeurs et le partage vendeur sont retirés de l’interface et du store. Les favoris de plats, leur partage natif avec copie de secours et les liens directs sont conservés.
+- Les anciennes valeurs `Favorites.vendors` restent des données historiques uniquement. La clé réversible `ou-manger:vendor-favorites-archive:v1` archive leurs identifiants sans supprimer la source ; les migrations `123go:* → ou-manger:*` et `riz → local` sont conservées.
+- Build local : **473 572 octets**, SHA-256 `f78a58c93290a6c35049ccd9460f1624a596c503e1c47ac46c786467de5a1f9f`. Les ports 4173 et 4174 servent ce HTML ; aucun serveur existant n’a été interrompu.
+- Vérifié : tests ciblés favoris/share/archive **10/10**, sonde projet **13/13**, tests unitaires migration/archive **3/3**, contrôle fonctionnel actualisé **16/16**, scroll/rubriques **23/23**, flash **92 frames** sans shimmer/fondu/image masquée, PWA active après rechargement, `npm test`, TypeScript, lint syntaxique, `git diff --check` et `npm audit` à zéro vulnérabilité.
+- Dépendances : Vite **7.3.8**, Playwright **1.63.0** (paquet officiel Microsoft, licence Apache-2.0), `npm ci --dry-run` réussi. Les entrées `qrcode` retirées du lock étaient orphelines et sans référence active.
+- Scripts npm configurés : `test`, `test:e2e`, `test:unit`, `lint`, `typecheck` et `build`. La sonde E2E utilise un port temporaire pour ne pas interrompre les aperçus existants ; le lint est un contrôle syntaxique local, pas une configuration ESLint.
+- Reste non appliqué : migration Supabase/PostgreSQL et centre d’administration ; Supabase est déconnecté et aucun serveur PostgreSQL local complet n’est disponible. Audit statique consigné dans `/home/user/audit/admin-mission-sql-audit.md`, sans modifier les SQL existants. Aucun commit, push ou déploiement.
 ### 31/12/2026 — Arena — correctifs boutique et flash du fil, local non poussé
 - Informations de boutique : le libellé **« Quartier de Bobo-Dioulasso »** est remplacé par **« Quartier ou secteur »**. **« Repère ou secteur »** n’est plus marqué facultatif ; il est obligatoire dans le formulaire, aux étapes de création et dans les validations du store. Un repère vide affiche une erreur et bloque l’enregistrement. Le bouton « Suivant » annule aussi la soumission implicite au changement d’étape : la boutique n’est créée qu’au bouton final.
 - Découvrir : la cause du flash a été identifiée dans `src/motion.js`, pas seulement masquée en CSS. L’observateur global exclut désormais les cartes du fil **et la section parente du fil** de l’animation `opacity / translate / scale`. Le flash blanc, le trait vertical à droite et le bas arrondi pendant le scroll ont ainsi disparu. Sur mobile, le conteneur de photo conserve des angles à **0px / 90°** ; plein écran, snap `y mandatory`, capsules fixes et quai sont conservés.
@@ -209,3 +238,18 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Thème verre et charbon, onglets Recherche et Carte, animations, fil plein écran, WhatsApp en avant.
 - Essai « verre clair / photos 4:5 » mis en ligne puis annulé à la demande.
 - Ajout de ce relais. Aucune tâche en attente de l'utilisateur.
+
+### 31/12/2026 — Arena — TERMINÉ (local, non poussé)
+- Partage du plat : après un échec du partage natif, le lien est copié ; une annulation ne déclenche
+  pas de copie et un échec de copie affiche le message d'erreur. Le dialogue de la fiche plat a un
+  nom accessible (`Fiche plat — …`) sans ajouter de titre visible.
+- Fil mobile : suppression du préchargement forcé de toutes les photos et chargement paresseux avec
+  décodage asynchrone. Au départ, 4 photos uniques sont chargées au lieu de 8 (211 636 au lieu de
+  441 356 octets décodés) ; toutes les photos visibles se chargent pendant le défilement.
+- Vérifié : typecheck, lint, build, unitaires 3/3, partage 6/6 (dont copie réelle du presse-papiers),
+  parcours E2E 13/13 et audit qualité 30/30 (PWA hors ligne, responsive 240–1280 px, accessibilité
+  ciblée, CSP et secrets). Build
+  `dist/index.html` : 473 431 octets, SHA-256 `cd05bffc200cbb52515240c1292168a19e4deebc16d638273029a54281c589a2`.
+- Rapports : `/home/user/audit/grand-chantier/performance-comparison.json`, `quality-report.json`,
+  `ux-regression-final.log` et `e2e-final.log`. Non vérifié : vrai téléphone, lecteur d'écran et INP
+  terrain. Aucun push, déploiement ou migration Supabase.

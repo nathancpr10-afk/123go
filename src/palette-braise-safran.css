@@ -1,0 +1,459 @@
+/* ================================================================
+   Où Manger — palette Terre cuite, Safran & gris
+   Chargée en dernier dans main.js. Les anciennes couleurs restent dans
+   l'historique CSS, mais aucun composant ne doit en dépendre visuellement.
+   ================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Structure et respiration : gris neutres, surfaces blanches et charbon. */
+  --color-bg: #F4F4F2;
+  --color-surface: #FFFFFF;
+  --color-raised: #FFFFFF;
+  --color-ink: #242424;
+  --color-ink-deep: #171717;
+  --color-muted: #626262;
+  --color-line: #D8D8D4;
+  --color-sand: #E9E9E6;
+
+  /* Terre cuite : actions principales, CTA et états actifs. */
+  --color-brand: #A34A2A;
+  --color-brand-deep: #873A20;
+  --color-brand-ink: #A34A2A;
+  --color-brand-soft: rgb(163 74 42 / .10);
+  --color-orange: #A34A2A;
+
+  /* Safran : notes, favoris et petits repères, jamais un fond général.
+     La version foncée est réservée aux petits textes sur fond blanc. */
+  --color-star: #E8AD24;
+  --color-yellow: #E8AD24;
+  --color-safran-ink: #8A5E0B;
+
+  /* Les anciens états sémantiques restent lisibles avec la même palette. */
+  --color-price: #242424;
+  --color-gombo: #A34A2A;
+  --color-gombo-bg: rgb(232 173 36 / .24);
+  --color-danger: #A34A2A;
+  --color-mango: #A34A2A;
+  --color-closed-ink: #A34A2A;
+  --color-closed-bg: rgb(163 74 42 / .10);
+  --color-warn-ink: #626262;
+  --color-warn-bg: rgb(232 173 36 / .24);
+  --ic-accent: #A34A2A;
+  --shadow-glass: 0 8px 24px rgb(23 23 23 / .12);
+}
+
+html,
+body {
+  background: #F4F4F2;
+  color: #242424;
+}
+body { background-image: none; }
+
+/* Le bundle précompilé ne contient pas la utility text-7xl. La définir ici
+   évite que le « 404 » retombe à la taille par défaut de 16 px. */
+.text-7xl {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+/* Surfaces et textes neutres : gris clair pour le fond, blanc pour les cartes. */
+.bg-surface,
+.bg-raised,
+.bg-white {
+  background-color: #FFFFFF;
+  border-color: #D8D8D4;
+}
+.bg-bg {
+  background-color: #F4F4F2;
+  border-color: #D8D8D4;
+}
+.bg-ink,
+.bg-ink-deep {
+  background-color: #3F3F3F;
+  color: #FFFFFF;
+}
+.bg-sand { background-color: #E9E9E6; }
+.bg-sand\/50,
+.bg-sand\/60,
+.bg-sand\/70,
+.bg-sand\/80 { background-color: #E9E9E6; }
+.bg-line { background-color: #D8D8D4; }
+
+.text-ink { color: #242424; }
+.text-ink-deep,
+.text-price { color: #B27E15; }
+.text-muted { color: #626262; }
+.text-gombo,
+.text-warn-ink { color: #626262; }
+/* La terre cuite est assez profonde pour être utilisée comme accent texte. */
+.text-brand { color: #A34A2A; }
+.text-brand-ink { color: #A34A2A; }
+.text-orange { color: #A34A2A; }
+/* Le point du wordmark est un petit détail Safran ; sa teinte foncée conserve
+   un contraste AA sur blanc au lieu du braise vif réservé aux grands accents. */
+.font-logo .text-brand-ink { color: var(--color-safran-ink); }
+.text-star { color: #E8AD24; }
+.text-white { color: #FFFFFF; }
+.text-danger,
+.text-closed-ink { color: #171717; }
+/* Les cœurs de sélection sont des petits accents Safran. */
+.text-mango,
+.fill-mango { color: #E8AD24; fill: #E8AD24; }
+
+.border-line,
+.border-ink,
+.border-sand { border-color: #D8D8D4; }
+.border-brand,
+.border-brand-deep,
+.border-orange { border-color: #A34A2A; }
+.border-gombo,
+.border-closed-ink { border-color: #A34A2A; }
+.border-white { border-color: #FFFFFF; }
+
+/* Les CTA terre cuite utilisent du blanc, dont le contraste est de 5,88:1. */
+button.bg-brand,
+a.bg-brand,
+.bg-brand.text-white,
+.jeton.bg-brand,
+button.bg-mango,
+a.bg-mango,
+div.bg-mango,
+.bg-mango.text-white {
+  background-color: #A34A2A !important;
+  background-image: none !important;
+  color: #FFFFFF !important;
+  --ic-accent: #FFFFFF;
+}
+button.bg-brand:hover,
+a.bg-brand:hover,
+.jeton.bg-brand:hover,
+button.bg-mango:hover,
+a.bg-mango:hover {
+  background-color: #873A20 !important;
+  color: #FFFFFF !important;
+}
+.bg-brand .text-brand-ink,
+.bg-mango .text-brand-ink { color: #FFFFFF !important; }
+
+/* Les actions secondaires sont des capsules gris clair en verre translucide. */
+.jeton-doux,
+a.cta-route,
+a.cta-wa:not(.bg-brand),
+a.jeton[aria-label="Contacter sur WhatsApp"]:not(.bg-brand) {
+  background-color: rgb(244 244 242 / .78) !important;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .46), rgb(255 255 255 / .12));
+  color: #242424 !important;
+  border-color: rgb(23 23 23 / .20) !important;
+  --ic-accent: #A34A2A;
+}
+.jeton-doux.bg-sand {
+  background-color: #3F3F3F !important;
+  color: #FFFFFF !important;
+  border-color: #3F3F3F !important;
+  --ic-accent: #FFFFFF;
+}
+
+/* Le quai conserve son liquid glass : gris dépoli et reflets, sans changer
+   la navigation ni les liens React. */
+.quai,
+.quai.glass,
+.quai.liquid-glass {
+  background-color: rgb(244 244 242 / .68) !important;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .58), rgb(255 255 255 / .24) 52%, rgb(255 255 255 / .46));
+  border-color: rgb(255 255 255 / .78) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.25) !important;
+  backdrop-filter: blur(24px) saturate(1.25) !important;
+  box-shadow: 0 12px 30px rgb(23 23 23 / .14), inset 0 1px 0 rgb(255 255 255 / .72) !important;
+}
+:root[data-lite] .quai,
+:root[data-lite] .quai.liquid-glass {
+  background-color: #F4F4F2 !important;
+  background-image: none !important;
+  border-color: #D8D8D4 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.quai-indicator {
+  background-color: #A34A2A !important;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .24), transparent 58%) !important;
+  box-shadow: 0 7px 18px rgb(23 23 23 / .24), inset 0 1px 0 rgb(255 255 255 / .34) !important;
+}
+.quai > a,
+.quai > .quai-vendeur,
+.quai.liquid-glass > a,
+.quai.liquid-glass > a > span {
+  color: #626262;
+}
+.quai > a:hover,
+.quai.liquid-glass > a:hover,
+.quai.liquid-glass > a:hover > span { color: #242424; }
+.quai > .quai-vendeur {
+  background: #E9E9E6;
+  border-color: #D8D8D4;
+  color: #242424;
+}
+.quai:not(.liquid-glass) > a[aria-current="page"] {
+  background: #A34A2A;
+  color: #FFFFFF;
+  --ic-accent: #FFFFFF;
+}
+.quai.liquid-glass > a[aria-current="page"],
+.quai.liquid-glass > a[aria-current="page"] > span,
+.quai.liquid-glass > a[aria-current="page"] > svg {
+  color: #FFFFFF;
+  --ic-accent: #FFFFFF;
+}
+.quai.liquid-glass > a[aria-current="page"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Les commandes posées sur les photos restent gris foncé et lisibles. */
+.glass-photo {
+  background-color: rgb(63 63 63 / .82) !important;
+  background-image: linear-gradient(135deg, rgb(255 255 255 / .16), transparent 62%);
+  border-color: rgb(255 255 255 / .38) !important;
+  color: #FFFFFF !important;
+  --ic-accent: #FFFFFF;
+}
+.fav-button.glass-photo,
+.fav-button.fav-barre.glass-photo {
+  background: #3F3F3F !important;
+  border-color: #FFFFFF !important;
+  color: #FFFFFF !important;
+}
+:root[data-lite] .glass-photo {
+  background: #3F3F3F !important;
+  background-image: none !important;
+}
+.fav-button.glass-photo svg {
+  color: #FFFFFF !important;
+  fill: none !important;
+}
+.fav-button.glass-photo[aria-pressed="true"],
+.fav-button.fav-barre.glass-photo[aria-pressed="true"] {
+  border-color: #E8AD24 !important;
+}
+.fav-button.glass-photo[aria-pressed="true"] svg,
+.fav-button.fav-barre.glass-photo[aria-pressed="true"] svg {
+  color: #E8AD24 !important;
+  fill: #E8AD24 !important;
+}
+.heart-ring {
+  border-color: #FFFFFF;
+  box-shadow: 0 0 0 2px #E8AD24;
+}
+
+/* Notes et indicateurs : Safran uniquement sur les petits éléments. */
+.text-star,
+.fill-star,
+.dish-rating svg,
+.rating-sheet [role="radiogroup"] svg.fill-star {
+  color: #E8AD24;
+  fill: #E8AD24;
+  /* Le contour charbon rend les étoiles lisibles même sur blanc. */
+  stroke: #171717;
+}
+.dish-rating {
+  background: #FFFFFF;
+  border-color: rgb(23 23 23 / .16);
+  color: #171717;
+  box-shadow: 0 4px 14px rgb(23 23 23 / .16);
+}
+.fil .dish-rating,
+.fil .dish-rating > span { color: #171717 !important; }
+.fil .dish-rating svg { color: #E8AD24 !important; fill: #E8AD24 !important; }
+.rating-sheet [role="radiogroup"] svg:not(.fill-star) { color: rgb(23 23 23 / .25); }
+
+/* États ouverts/fermés : Safran pour le repère, Braise pour l'alerte. */
+/* Les petites pastilles de statut sont Safran foncé pour rester visibles sur
+   leur fond pâle. Les interrupteurs conservent leur règle dédiée plus bas. */
+.bg-gombo { background-color: var(--color-safran-ink); }
+.bg-gombo-bg,
+.bg-warn-bg { background-color: rgb(232 173 36 / .24); }
+.bg-closed-bg { background-color: rgb(163 74 42 / .10); }
+.bg-closed-ink,
+.bg-danger { background-color: #A34A2A; }
+.text-gombo,
+.text-warn-ink { color: #626262; }
+.text-closed-ink,
+.text-danger { color: #A34A2A; }
+.vendor-landmark,
+.vendor-public-menu .signature-dish {
+  background: rgb(232 173 36 / .24);
+  border-color: rgb(232 173 36 / .55);
+  color: #171717;
+}
+.vendor-landmark svg { color: #171717; }
+
+/* Interrupteurs : vert si actifs, gris neutre si inactifs. */
+[role="switch"] > span:first-child {
+  border-color: #C9C9C4 !important;
+  background-color: #D8D8D4 !important;
+}
+/* Règle utilisateur prioritaire de RELAIS : vert si actif, gris si inactif.
+   Le vert est fonctionnel ici, jamais décoratif. */
+[role="switch"][aria-checked="true"] > span:first-child {
+  border-color: #1F7A3D !important;
+  background-color: #1F7A3D !important;
+}
+[role="switch"] > span:first-child > span { background-color: #FFFFFF !important; }
+
+/* Sélections : Safran sur fond clair, avec texte charbon pour le contraste.
+   Les favoris et les CTA Braise gardent leur propre traitement ci-dessus. */
+button[aria-pressed="true"]:not(.fav-button),
+label:has(input[type="radio"]:checked) {
+  background-color: rgb(232 173 36 / .24) !important;
+  border-color: #E8AD24 !important;
+  color: #171717 !important;
+}
+button[aria-pressed="true"]:not(.fav-button) .text-brand-ink,
+label:has(input[type="radio"]:checked) .text-brand-ink { color: #171717; }
+input[type="radio"],
+input[type="checkbox"] { accent-color: #A34A2A; }
+
+/* La carte utilise les mêmes repères, sans bleu résiduel. */
+.map-shell,
+.map-tile { background-color: rgb(23 23 23 / .06); }
+.map-shell {
+  background-image: linear-gradient(rgb(23 23 23 / .14) 1px, transparent 1px), linear-gradient(90deg, rgb(23 23 23 / .14) 1px, transparent 1px);
+}
+.map-shell button[aria-pressed="true"].bg-mango {
+  background-color: #E8AD24 !important;
+  color: #171717 !important;
+  --ic-accent: #171717;
+}
+.map-shell button[aria-pressed="true"].bg-mango svg { color: #171717 !important; }
+[class~="bg-[#2f6fed]"] {
+  background-color: #E8AD24 !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Les avatars sans photo suivent la structure charcoal au lieu des anciennes
+   couleurs de données. Les photos elles-mêmes ne sont pas modifiées. */
+.font-logo[style*="background"] {
+  background: #171717 !important;
+  color: #FFFFFF !important;
+}
+
+/* Icônes des jetons : pas d'ancien cercle or ou charcoal résiduel.
+   Le cercle blanc des CTA reste une surface blanche ; les actions secondaires
+   ont un icône charcoal avec son détail Braise. */
+.jeton.bg-brand > svg:first-child,
+.jeton.bg-mango > svg:first-child,
+.bg-brand > svg:first-child,
+.bg-mango > svg:first-child {
+  background: #FFFFFF !important;
+  color: #171717 !important;
+  --ic-accent: #A34A2A !important;
+}
+.jeton-doux > svg:first-child,
+a.cta-route > svg:first-child,
+a.cta-wa:not(.bg-brand) > svg:first-child,
+a.jeton[aria-label="Contacter sur WhatsApp"]:not(.bg-brand) > svg:first-child {
+  background: transparent !important;
+  color: #171717 !important;
+  --ic-accent: #A34A2A !important;
+}
+.jeton-doux.bg-sand > svg:first-child {
+  background: transparent !important;
+  color: #FFFFFF !important;
+  --ic-accent: #E8AD24 !important;
+}
+
+/* Les champs conservent un contour gris neutre, sans teinte bleue résiduelle. */
+input.bg-surface,
+textarea.bg-surface,
+select.bg-surface,
+button.bg-surface,
+label.bg-surface,
+input[class*="border-line"],
+textarea[class*="border-line"],
+select[class*="border-line"] {
+  border-color: #C9C9C4;
+}
+
+/* Focus et sélection texte : deux accents courts et lisibles. */
+:focus-visible { outline: 2px solid #A34A2A; outline-offset: 3px; }
+::selection { background: #E8AD24; color: #171717; }
+
+/* ================================================================
+   Chargements fluides — animations du compositeur, sans repeint complet
+   ================================================================ */
+
+/* L'image passe au-dessus du squelette pendant son fondu. Le squelette reste
+   mounted jusqu'à la fin du fondu, puis devient invisible sans animation. */
+.relative.overflow-hidden:has(> .skeleton) { isolation: isolate; }
+.relative.overflow-hidden:has(> .skeleton) > img.absolute {
+  z-index: 1;
+  transition-duration: 180ms;
+}
+.skeleton {
+  z-index: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #E9E9E6;
+  animation: none;
+  pointer-events: none;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / .78) 50%, transparent 85%);
+  transform: translate3d(-100%, 0, 0);
+  animation: skeleton-shimmer 1.15s cubic-bezier(.4, 0, .2, 1) infinite;
+  will-change: transform;
+}
+.skeleton-loaded {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+.skeleton-loaded::after {
+  animation: none;
+  will-change: auto;
+}
+@keyframes skeleton-shimmer {
+  from { transform: translate3d(-100%, 0, 0); }
+  to { transform: translate3d(100%, 0, 0); }
+}
+.animate-spin { will-change: transform; }
+
+/* Les feuilles, notes et en-têtes restent stables pendant le scroll.
+   Le liquid glass des CTA et des commandes photo est conservé en mode normal. */
+[role="dialog"] .anim-sheet,
+.dish-rating,
+header.sticky {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { display: none; }
+  .skeleton-loaded { transition: none !important; visibility: hidden; }
+}
+:root[data-lite] .skeleton::after { display: none; }
+:root[data-lite] .skeleton-loaded { transition: none !important; visibility: hidden; }
+
+/* Mouvement réduit : conserver les teintes et les reflets statiques, sans flou
+   coûteux sur le quai, les CTA ou les commandes photo. */
+@media (prefers-reduced-motion: reduce) {
+  .quai,
+  .quai.glass,
+  .quai.liquid-glass,
+  :is(
+    button.juicy.bg-brand,
+    a.jeton.bg-brand,
+    a.cta-route,
+    a.cta-wa,
+    a.jeton[aria-label="Contacter sur WhatsApp"],
+    .vendor-add-fab,
+    .glass-photo
+  ) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

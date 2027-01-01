@@ -52,8 +52,8 @@ export function CommerceForm({
     e.preventDefault();
     const er: Record<string, string> = {};
     if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
-    if (!quartier.trim()) er.quartier = "Indiquez votre quartier ou secteur.";
-    if (!landmark.trim()) er.landmark = "Indiquez votre repère ou secteur.";
+    if (!quartier.trim()) er.quartier = "Indiquez votre quartier.";
+    if (!landmark.trim()) er.landmark = "Indiquez votre point de référence.";
     const digits = phoneDigits();
     if (digits.length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
     if (hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
@@ -73,8 +73,8 @@ export function CommerceForm({
       if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
       if (phoneDigits().length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
     }
-    if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier ou secteur.";
-    if (s === 1 && !landmark.trim()) er.landmark = "Indiquez votre repère ou secteur.";
+    if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier.";
+    if (s === 1 && !landmark.trim()) er.landmark = "Indiquez votre point de référence.";
     if (s === 2 && hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
     setErrors(er);
     return Object.keys(er).length === 0;
@@ -123,7 +123,7 @@ export function CommerceForm({
   );
 
   const quartierField = (
-            <Field label="Quartier ou secteur" error={errors.quartier} htmlFor="c-q">
+            <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
               <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Bindougousso" />
               <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
             </Field>
@@ -139,7 +139,7 @@ export function CommerceForm({
   );
 
   const landmarkField = (
-          <Field label="Repère ou secteur" error={errors.landmark} hint="Indiquez votre secteur ou un repère pour vous retrouver." htmlFor="c-land">
+          <Field label="Point de référence" error={errors.landmark} hint="Indiquez votre secteur ou un repère pour vous retrouver." htmlFor="c-land">
             <TextInput id="c-land" required value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Ex. Secteur ou à côté de la pharmacie" />
           </Field>
   );

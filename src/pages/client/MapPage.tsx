@@ -155,7 +155,7 @@ export default function MapPage() {
     setNearOnly(next);
     if (next && !geo.pos) {
       const ok = await geo.request();
-      if (!ok) toast("Position indisponible : centre de Bobo-Dioulasso utilisé.", "error");
+      if (!ok) toast("Position indisponible : centre-ville utilisé.", "error");
     }
   };
 
@@ -174,8 +174,8 @@ export default function MapPage() {
           <ArrowLeft size={19} />
         </button>
         <div className="min-w-0">
-          <h1 className="verre-texte font-display truncate text-[22px] font-extrabold leading-tight">Carte de Bobo-Dioulasso</h1>
-          <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} à Bobo-Dioulasso</p>
+          <h1 className="verre-texte font-display truncate text-[22px] font-extrabold leading-tight">Carte</h1>
+          <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} près de chez vous</p>
         </div>
       </header>
 

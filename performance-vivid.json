@@ -1,0 +1,465 @@
+{
+  "measuredAt": "2027-01-01T12:26:25.707Z",
+  "build": {
+    "path": "/home/user/123go/dist/index.html",
+    "bytes": 482994,
+    "sha256": "d8bedba4a524299b15ec5aeb7e516a248dc2354c64c9e5759ebf248c98198d7c"
+  },
+  "browser": "Chromium headless via Playwright",
+  "viewport": "390×844",
+  "base": "http://127.0.0.1:4173/",
+  "conditions": {
+    "serviceWorkers": "block",
+    "externalRequests": "blocked for local performance probes",
+    "scroll": "real wheel input with CSS scroll-snap mandatory",
+    "liteModes": [
+      "false",
+      "true"
+    ],
+    "note": "FPS calculated from rAF intervals; moving frames are those where scrollY changes. The final isolated pass has no frame over 20 ms; headless measurements remain variable."
+  },
+  "palette": {
+    "terracotta": "#A34A2A",
+    "terracottaDeep": "#873A20",
+    "backgroundGray": "#F4F4F2",
+    "surfaceGray": "#E9E9E6",
+    "lineGray": "#D8D8D4",
+    "fieldGray": "#C9C9C4",
+    "mutedGray": "#626262",
+    "ink": "#242424",
+    "safran": "#E8AD24",
+    "ctaText": "#FFFFFF",
+    "switchActive": "#1F7A3D",
+    "switchInactive": "#D8D8D4"
+  },
+  "results": [
+    {
+      "label": "roue 500px × 1 lite=false",
+      "frames": 19,
+      "durationMs": 316.7,
+      "fps": 59.99,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.7,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 9,
+      "movingMedianFrameMs": 16.7,
+      "movingP95FrameMs": 16.7,
+      "movingMaxFrameMs": 16.7,
+      "scrollStart": 0,
+      "scrollEnd": 844,
+      "scrollMin": 0,
+      "scrollMax": 844,
+      "state": {
+        "lite": false,
+        "snap": "y mandatory",
+        "scrollY": 844,
+        "scrollHeight": 11912
+      }
+    },
+    {
+      "label": "roue 500px × 5 lite=false",
+      "frames": 88,
+      "durationMs": 1466.7,
+      "fps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 45,
+      "movingMedianFrameMs": 16.7,
+      "movingP95FrameMs": 16.7,
+      "movingMaxFrameMs": 16.8,
+      "scrollStart": 0,
+      "scrollEnd": 4220,
+      "scrollMin": 0,
+      "scrollMax": 4220,
+      "state": {
+        "lite": false,
+        "snap": "y mandatory",
+        "scrollY": 4220,
+        "scrollHeight": 11912
+      }
+    },
+    {
+      "label": "transition indicateur quai",
+      "frames": 41,
+      "durationMs": 683.4,
+      "fps": 59.99,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.7,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 1,
+      "movingMedianFrameMs": 16.7,
+      "movingP95FrameMs": 16.7,
+      "movingMaxFrameMs": 16.7,
+      "scrollStart": 4220,
+      "scrollEnd": 0,
+      "scrollMin": 0,
+      "scrollMax": 4220,
+      "before": {
+        "transform": "matrix(1, 0, 0, 1, 6, 6)",
+        "transition": "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s"
+      },
+      "after": {
+        "transform": "matrix(1, 0, 0, 1, 122.656, 6)",
+        "transition": "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s"
+      },
+      "route": "#/favoris"
+    },
+    {
+      "label": "ouverture fiche plat",
+      "frames": 42,
+      "durationMs": 700,
+      "fps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 0,
+      "movingMedianFrameMs": null,
+      "movingP95FrameMs": null,
+      "movingMaxFrameMs": null,
+      "scrollStart": 0,
+      "scrollEnd": 0,
+      "scrollMin": 0,
+      "scrollMax": 0,
+      "dialogCount": 1,
+      "animation": {
+        "animation": "0.5s linear(0 0%, 0.009 1.05%, 0.035 2.1%, 0.141 4.4%, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017 18.6%, 1.077 20.5%, 1.121 22.4%, 1.149 24.3%, 1.159 25.7%, 1.163 27.1%, 1.161 28.5%, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991 47.05%, 0.977 51%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1 100%) backwards sheet-spring",
+        "transform": "none"
+      }
+    },
+    {
+      "label": "roue 500px × 1 lite=true",
+      "frames": 18,
+      "durationMs": 300,
+      "fps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.7,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 9,
+      "movingMedianFrameMs": 16.7,
+      "movingP95FrameMs": 16.7,
+      "movingMaxFrameMs": 16.7,
+      "scrollStart": 0,
+      "scrollEnd": 844,
+      "scrollMin": 0,
+      "scrollMax": 844,
+      "state": {
+        "lite": true,
+        "snap": "y mandatory",
+        "scrollY": 844,
+        "scrollHeight": 11912
+      }
+    },
+    {
+      "label": "roue 500px × 5 lite=true",
+      "frames": 87,
+      "durationMs": 1449.9,
+      "fps": 60,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.7,
+      "maxFrameMs": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 45,
+      "movingMedianFrameMs": 16.7,
+      "movingP95FrameMs": 16.7,
+      "movingMaxFrameMs": 16.8,
+      "scrollStart": 0,
+      "scrollEnd": 4220,
+      "scrollMin": 0,
+      "scrollMax": 4220,
+      "state": {
+        "lite": true,
+        "snap": "y mandatory",
+        "scrollY": 4220,
+        "scrollHeight": 11912
+      }
+    },
+    {
+      "label": "chargement image retardée",
+      "frames": 42,
+      "durationMs": 699.9,
+      "fps": 60.01,
+      "medianFrameMs": 16.7,
+      "p95FrameMs": 16.8,
+      "maxFrameMs": 16.8,
+      "over20ms": 0,
+      "over33ms": 0,
+      "movedFrames": 0,
+      "movingMedianFrameMs": null,
+      "movingP95FrameMs": null,
+      "movingMaxFrameMs": null,
+      "scrollStart": 0,
+      "scrollEnd": 0,
+      "scrollMin": 0,
+      "scrollMax": 0,
+      "state": {
+        "skeletons": [
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -390, 0)"
+          },
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -332, 0)"
+          },
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -173, 0)"
+          },
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -173, 0)"
+          },
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -173, 0)"
+          },
+          {
+            "class": "skeleton absolute inset-0 skeleton-loaded",
+            "afterAnimation": "none",
+            "afterTransform": "matrix(1, 0, 0, 1, -173, 0)"
+          }
+        ],
+        "imagesLoaded": 6,
+        "imagesTotal": 6
+      }
+    }
+  ],
+  "loadingModes": {
+    "normal": {
+      "lite": false,
+      "reducedMotion": false,
+      "loadingSkeletonsAtStart": 6,
+      "skeletonShimmerAnimation": "skeleton-shimmer",
+      "skeletonShimmerDisplay": "block",
+      "uniqueSkeletonTransformsDuringLoad": 35,
+      "uniqueImageOpacitiesDuringLoad": 12,
+      "imageTransitionAtStart": "0.18s",
+      "maxFrameMs": 16.8,
+      "loadingSkeletonsAtEnd": 0,
+      "imageOpacityAtEnd": "1"
+    },
+    "lite": {
+      "lite": true,
+      "reducedMotion": false,
+      "loadingSkeletonsAtStart": 6,
+      "skeletonShimmerAnimation": "skeleton-shimmer",
+      "skeletonShimmerDisplay": "none",
+      "uniqueSkeletonTransformsDuringLoad": 1,
+      "uniqueImageOpacitiesDuringLoad": 12,
+      "imageTransitionAtStart": "0.18s",
+      "maxFrameMs": 16.8,
+      "loadingSkeletonsAtEnd": 0,
+      "imageOpacityAtEnd": "1"
+    },
+    "reduced": {
+      "lite": false,
+      "reducedMotion": true,
+      "loadingSkeletonsAtStart": 6,
+      "skeletonShimmerAnimation": "skeleton-shimmer",
+      "skeletonShimmerDisplay": "none",
+      "uniqueSkeletonTransformsDuringLoad": 1,
+      "uniqueImageOpacitiesDuringLoad": 2,
+      "imageTransitionAtStart": "1e-05s",
+      "maxFrameMs": 16.7,
+      "loadingSkeletonsAtEnd": 0,
+      "imageOpacityAtEnd": "1"
+    }
+  },
+  "visualChecks": {
+    "routes": [
+      "#/",
+      "#/?plat=d1",
+      "#/vendeur/v1",
+      "#/recherche",
+      "#/carte",
+      "#/favoris",
+      "#/compte",
+      "#/connexion",
+      "#/inscription",
+      "#/introuvable"
+    ],
+    "legacyOrangeCount": 0,
+    "badTerraTextCount": 0,
+    "bodyBackground": "rgb(244, 244, 242)",
+    "bodyText": "rgb(36, 36, 36)",
+    "normalQuai": {
+      "tag": "DIV",
+      "cls": "quai glass liquid-glass is-ready",
+      "text": "AccueilFavorisProfil",
+      "color": "rgb(36, 36, 36)",
+      "background": "rgba(244, 244, 242, 0.68)",
+      "backgroundImage": "linear-gradient(135deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.24) 52%, rgba(255, 255, 255, 0.46))",
+      "border": "rgba(255, 255, 255, 0.78)",
+      "backdrop": "blur(24px) saturate(1.25)",
+      "fontSize": "16px"
+    },
+    "normalIndicator": {
+      "tag": "SPAN",
+      "cls": "quai-indicator",
+      "text": "",
+      "color": "rgb(36, 36, 36)",
+      "background": "rgb(163, 74, 42)",
+      "backgroundImage": "linear-gradient(135deg, rgba(255, 255, 255, 0.24), rgba(0, 0, 0, 0) 58%)",
+      "border": "rgb(36, 36, 36)",
+      "backdrop": "none",
+      "fontSize": "11px"
+    },
+    "normalActiveTab": {
+      "tag": "A",
+      "cls": "",
+      "text": "Accueil",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgba(0, 0, 0, 0)",
+      "backgroundImage": "none",
+      "border": "rgb(255, 255, 255)",
+      "backdrop": "none",
+      "fontSize": "11px"
+    },
+    "normalCta": {
+      "tag": "A",
+      "cls": "jeton cta-wa flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-[14px] font-extrabold text-white active:scale-[0.98]",
+      "text": "WhatsApp",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgb(163, 74, 42)",
+      "backgroundImage": "linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0) 58%)",
+      "border": "rgba(0, 0, 0, 0)",
+      "backdrop": "blur(18px) saturate(1.6)",
+      "fontSize": "14px"
+    },
+    "normalSecondaryCta": {
+      "tag": "A",
+      "cls": "jeton jeton-doux cta-route flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink activ",
+      "text": "Itinéraire",
+      "color": "rgb(36, 36, 36)",
+      "background": "rgba(244, 244, 242, 0.78)",
+      "backgroundImage": "linear-gradient(135deg, rgba(255, 255, 255, 0.46), rgba(255, 255, 255, 0.12))",
+      "border": "rgba(23, 23, 23, 0.2)",
+      "backdrop": "blur(18px) saturate(1.6)",
+      "fontSize": "15px"
+    },
+    "normalPhotoControl": {
+      "tag": "DIV",
+      "cls": "flex items-center gap-0.5 rounded-full border border-white/20 glass-photo p-1 text-white",
+      "text": "",
+      "color": "rgb(255, 255, 255)",
+      "background": "rgba(63, 63, 63, 0.82)",
+      "backgroundImage": "linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(0, 0, 0, 0) 62%)",
+      "border": "rgba(255, 255, 255, 0.38)",
+      "backdrop": "blur(12px)",
+      "fontSize": "16px"
+    },
+    "liteQuai": {
+      "lite": true,
+      "background": "rgb(244, 244, 242)",
+      "backdrop": "none",
+      "image": "none"
+    },
+    "reducedMotion": {
+      "lite": false,
+      "reduced": true,
+      "quai": {
+        "backdrop": "none",
+        "background": "rgba(244, 244, 242, 0.68)",
+        "transition": "1e-05s"
+      },
+      "cta": {
+        "backdrop": "none",
+        "background": "rgb(163, 74, 42)",
+        "transition": "1e-05s"
+      },
+      "image": {
+        "backdrop": "none",
+        "background": "rgba(0, 0, 0, 0)",
+        "transition": "1e-05s"
+      }
+    },
+    "notFound": {
+      "text": "404",
+      "fontSize": "72px",
+      "lineHeight": "72px",
+      "color": "rgb(163, 74, 42)",
+      "overflow": false
+    },
+    "wordmark": [
+      {
+        "text": ".",
+        "color": "rgb(138, 94, 11)",
+        "fontSize": "20px"
+      }
+    ],
+    "responsive404": [
+      {
+        "width": 240,
+        "scrollWidth": 240,
+        "overflow": false,
+        "fontSize": "72px"
+      },
+      {
+        "width": 320,
+        "scrollWidth": 320,
+        "overflow": false,
+        "fontSize": "72px"
+      },
+      {
+        "width": 390,
+        "scrollWidth": 390,
+        "overflow": false,
+        "fontSize": "72px"
+      },
+      {
+        "width": 768,
+        "scrollWidth": 768,
+        "overflow": false,
+        "fontSize": "72px"
+      },
+      {
+        "width": 1280,
+        "scrollWidth": 1280,
+        "overflow": false,
+        "fontSize": "72px"
+      }
+    ],
+    "contrast": {
+      "whiteOnTerracotta": 5.882,
+      "whiteOnTerracottaDeep": 7.906,
+      "mutedGrayOnWhite": 6.1,
+      "mutedGrayOnBackgroundGray": 5.539,
+      "inkOnBackgroundGray": 14.096,
+      "terracottaOnWhite": 5.882
+    },
+    "manifest": {
+      "background_color": "#F4F4F2",
+      "theme_color": "#F4F4F2"
+    },
+    "screenshots": [
+      "/tmp/terracotta-home.png",
+      "/tmp/terracotta-dish.png",
+      "/tmp/terracotta-login.png",
+      "/tmp/terracotta-404.png",
+      "/tmp/terracotta-lite.png"
+    ]
+  },
+  "errors": [],
+  "limitations": [
+    "Chromium headless local, pas un vrai téléphone ni une mesure INP terrain.",
+    "Les images paresseuses sous le viewport restent attendues non chargées ; le cas d’image retardée teste explicitement le chargement.",
+    "Aucun commit, push, déploiement ou publication n’a été effectué."
+  ]
+}

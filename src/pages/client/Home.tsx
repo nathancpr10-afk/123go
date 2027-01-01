@@ -215,7 +215,7 @@ export default function Home() {
       setFilters((f) => [...f, "near"]);
       if (!geo.pos) {
         const ok = await geo.request();
-        if (!ok) toast("Position indisponible : centre de Bobo-Dioulasso utilisé.", "error");
+        if (!ok) toast("Position indisponible : centre-ville utilisé.", "error");
       }
       return;
     }
@@ -229,7 +229,7 @@ export default function Home() {
         if (isCustomCategoryId(cat)) {
           if (norm(dish.customCategory ?? "") !== cat.slice(7)) return false;
         } else if (cat !== "all" && dish.category !== cat) return false;
-        if (quartier && vendor.quartier !== quartier) return false;
+        if (quartier && !norm(vendor.quartier).includes(norm(quartier))) return false;
         if (!textMatches(norm(`${dish.name} ${dish.description} ${vendor.name} ${vendor.quartier} ${dishCategoryLabel(dish)}`), parsed.text)) return false;
         if (openActive && !(open && dish.available)) return false;
         if (filters.includes("available") && !dish.available) return false;
@@ -257,22 +257,6 @@ export default function Home() {
       return true;
     });
   }, [results, pristine]);
-
-  // Précharge seulement les photos des plats présents dans le fil, une seule fois.
-  const preloadedFeedPhotos = useRef(new Set<string>());
-  useEffect(() => {
-    const sources = new Set<string>();
-    feedList.forEach(({ dish }) => {
-      const photos = dish.photos?.length ? dish.photos : dish.photo ? [dish.photo] : [];
-      photos.forEach((src) => sources.add(src));
-    });
-    sources.forEach((src) => {
-      if (preloadedFeedPhotos.current.has(src)) return;
-      preloadedFeedPhotos.current.add(src);
-      const image = new Image();
-      image.src = src;
-    });
-  }, [feedList]);
 
   const reset = () => { setQ(""); setFilters([]); setCat("all"); setMaxPriceInput(""); setDismissed({}); applyQuartier(""); };
 
@@ -308,7 +292,7 @@ export default function Home() {
       <div className="bg-orange" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
-        <h1 className="sr-only">Plats près de chez vous à Bobo-Dioulasso</h1>
+        <h1 className="sr-only">Plats près de chez vous</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
           <div className="relative min-w-0 flex-1">
@@ -354,7 +338,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => navigate("/carte")}
-            aria-label="Carte de Bobo-Dioulasso"
+            aria-label="Carte"
             className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-[14px] border border-white/[0.08] bg-surface px-3.5 text-[14px] font-semibold text-ink transition hover:border-white/20 active:scale-[0.98]"
           >
             <MapIcon size={17} aria-hidden />Carte
@@ -478,7 +462,7 @@ export default function Home() {
           <button
             type="button"
             onClick={() => navigate("/carte")}
-            aria-label="Carte de Bobo-Dioulasso"
+            aria-label="Carte"
             className="flex h-11 w-12 items-center justify-center rounded-full transition active:scale-90"
           >
             <MapIcon size={21} />
@@ -523,7 +507,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => navigate("/carte")}
-              aria-label="Carte de Bobo-Dioulasso"
+              aria-label="Carte"
               className="flex size-11 shrink-0 items-center justify-center rounded-full text-ink hover:bg-sand active:scale-90"
             >
               <MapIcon size={20} />
@@ -690,8 +674,9 @@ export default function Home() {
 
           <fieldset className="mt-5">
             <legend className="mb-2.5 text-[14px] font-bold text-ink">Quartier</legend>
+            <input aria-label="Écrire un quartier" placeholder="Écrire un quartier" maxLength={80} value={quartier} onChange={(e) => applyQuartier(e.target.value)} className="mb-3 h-11 w-full rounded-[10px] border border-line bg-surface px-3 text-[16px] text-ink" />
             <div className="flex max-h-[24vh] flex-wrap gap-2 overflow-y-auto pr-0.5">
-              {[{ value: "", label: "Tout Bobo-Dioulasso" }, ...Object.keys(QUARTIERS).map((qq) => ({ value: qq, label: qq }))].map((o) => {
+              {[{ value: "", label: "Tous les quartiers" }, ...Object.keys(QUARTIERS).map((qq) => ({ value: qq, label: qq }))].map((o) => {
                 const selected = quartier === o.value;
                 return (
                   <button
