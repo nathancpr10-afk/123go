@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs>
+  <linearGradient id="verre" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
+    <stop offset=".45" stop-color="#D5DCE3" stop-opacity=".7"/>
+    <stop offset=".55" stop-color="#8E98A3" stop-opacity=".8"/>
+    <stop offset="1" stop-color="#F2F5F7" stop-opacity=".9"/>
+  </linearGradient>
+  <linearGradient id="reflet" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity=".9"/><stop offset=".35" stop-color="#FFFFFF" stop-opacity="0"/>
+    <stop offset=".7" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF" stop-opacity=".5"/>
+  </linearGradient>
+  <filter id="relief" x="-20%" y="-20%" width="140%" height="140%">
+    <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b"/>
+    <feSpecularLighting in="b" surfaceScale="6" specularConstant="1.2" specularExponent="26" lighting-color="#fff" result="s">
+      <feDistantLight azimuth="225" elevation="50"/>
+    </feSpecularLighting>
+    <feComposite in="s" in2="SourceAlpha" operator="in" result="sc"/>
+    <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="sc"/></feMerge>
+  </filter>
+  <filter id="flou" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+  <clipPath id="icone"><rect width="512" height="512" rx="112"/></clipPath>
+<linearGradient id="terre" gradientUnits="userSpaceOnUse" x1="0" y1="180" x2="0" y2="360"><stop offset="0" stop-color="#BC5A36"/><stop offset=".45" stop-color="#A34A2A"/><stop offset="1" stop-color="#A34A2A"/></linearGradient><radialGradient id="lueur" cx=".3" cy=".2" r=".9"><stop offset="0" stop-color="#3A4149"/><stop offset="1" stop-color="#17191B"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="#17191B"/><rect width="512" height="512" rx="112" fill="url(#lueur)" opacity=".7"/><circle cx="256" cy="256" r="168" fill="none" stroke="#F2F5F7" stroke-width="56"/><path d="M180 340 V190 L256 300 L332 190 V340" fill="none" stroke="#B5532F" stroke-width="56" stroke-linejoin="round" stroke-linecap="round"/></svg>

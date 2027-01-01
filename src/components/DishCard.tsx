@@ -59,7 +59,7 @@ export function DishCard({ item }: { item: CatalogDish }) {
       <div className="flex flex-col gap-0.5 px-0.5 py-2">
         <div className="flex flex-col gap-0.5">
           <h3 className="truncate text-[13.5px] font-bold leading-tight text-ink">
-            <button className="text-left" onClick={open}>{dish.name}</button>
+            <button className="-my-2 py-2 text-left" onClick={open}>{dish.name}</button>
           </h3>
           <p className="shrink-0 text-[13.5px] font-bold text-price tabular">{fcfa(dish.price)}</p>
         </div>

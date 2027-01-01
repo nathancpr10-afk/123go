@@ -425,7 +425,7 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
     background-image:linear-gradient(168deg,#17191b 0%,#4b5158 30%,#6b7280 44%,#25282b 52%,#17191b 70%,#5b626b 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
     /* liseré clair en haut, ombre douce en bas : le relief du verre */
-    filter:drop-shadow(0 -1px 0 rgb(255 255 255 / .95)) drop-shadow(0 1px 0 rgb(255 255 255 / .9)) drop-shadow(0 4px 6px rgb(23 25 27 / .18));
+    filter:drop-shadow(0 1px 0 rgb(255 255 255 / .85));
     padding-bottom:.06em;
   }
 }

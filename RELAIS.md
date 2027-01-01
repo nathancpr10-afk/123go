@@ -253,3 +253,12 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Rapports : `/home/user/audit/grand-chantier/performance-comparison.json`, `quality-report.json`,
   `ux-regression-final.log` et `e2e-final.log`. Non vérifié : vrai téléphone, lecteur d'écran et INP
   terrain. Aucun push, déploiement ou migration Supabase.
+
+### 01/01/2027 — Claude — fusion, logo terre cuite, animation d'ouverture (local, non poussé)
+- Une seule source : `index.html` → `src/main.js` → `src/main.tsx`. **`app-bundle.js` n'est plus importé** : modifier les `.tsx`.
+- Travail Arena (build 9c7a247d) fusionné par Git ; textes sans ville imposée reportés ; saisie libre du quartier côté client.
+- Logo : M en terre cuite `#A34A2A`, un dessin par format (`node brand/generer.cjs`). Ouverture animée dans `index.html`.
+- Base Supabase préparée dans `supabase/migrations/` (testée en local, non branchée). Anciens SQL à ne pas exécuter.
+- Skills d'animation (MIT, Emil Kowalski) dans `.agents/skills/`.
+- Vérifié : unitaires 9/9, parcours, partage, base 48/48. Non vérifié : vrai téléphone, installation réelle, hors ligne, npm audit (réseau coupé).
+- Reste : compte Supabase + envoi d'e-mails, couche de données en ligne, rapports sécurité, conditions et confidentialité, sauvegardes, formalités données personnelles.
