@@ -42,7 +42,7 @@ export default function Storefront() {
           <button type="button" onClick={() => setEditing(false)} aria-label="Retour" className="goutte flex size-11 shrink-0 items-center justify-center bg-sand text-ink">
             <ArrowLeft size={20} />
           </button>
-          <h1 className="font-display text-2xl font-extrabold text-ink">Mon profil</h1>
+          <h1 className="verre-texte font-display text-2xl font-extrabold text-ink">Mon profil</h1>
         </div>
 
         {/* Lien de la boutique à partager : tout en haut du profil. */}

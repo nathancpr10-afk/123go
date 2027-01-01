@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Clock, Flag, Map, MapPin, Megaphone, MessageCircle, Navigation, Share2, Store as StoreIcon } from "../../components/icons";
+import { ArrowLeft, Clock, Flag, Map, MapPin, Megaphone, MessageCircle, Navigation, Store as StoreIcon } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate, setQuery } from "../../lib/router";
@@ -13,7 +13,7 @@ import { FavButton, Img, StatusDot, VendorAvatar } from "../../components/shared
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function VendorPage({ id }: { id: string }) {
-  const { db, track, toggleFavVendor, toggleFavDish, favorites, account, myVendor } = useStore();
+  const { db, track, toggleFavDish, favorites, account, myVendor } = useStore();
   const { pos } = useGeo();
   const toast = useToast();
   const [showMap, setShowMap] = useState(false);
@@ -89,16 +89,7 @@ export default function VendorPage({ id }: { id: string }) {
   const km = pos ? haversineKm(pos, vendor) : null;
   const cover = dishes.find((d) => d.photo)?.photo;
   const lastUpdate = [vendor.createdAt, ...dishes.map((d) => d.createdAt)].sort().at(-1)!;
-  const favV = favorites.vendors.includes(vendor.id);
   const hiddenNotice = isOwner && subscriptionStatus(vendor.subscription).status === "expired";
-
-  const share = async () => {
-    const url = `${location.origin}${location.pathname}#/vendeur/${vendor.id}`;
-    try {
-      if (navigator.share) await navigator.share({ title: vendor.name, url });
-      else { await navigator.clipboard.writeText(url); toast("Lien copié"); }
-    } catch { /* annulé */ }
-  };
 
   const submitReport = (reason: string) => {
     try {
@@ -135,9 +126,6 @@ export default function VendorPage({ id }: { id: string }) {
         <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
-          <div className="flex gap-2">
-            <button onClick={share} aria-label="Partager" className="goutte flex size-11 items-center justify-center glass-photo"><Share2 size={17} /></button>
-          </div>
         </div>
       </div>
 
@@ -151,7 +139,7 @@ export default function VendorPage({ id }: { id: string }) {
         <div className="mt-3 md:flex md:items-start md:justify-between md:gap-8">
           <div>
             <p className="text-[13px] font-semibold text-brand-ink">{categoryLabel(vendor.category)}</p>
-            <h1 className="vendor-name font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
+            <h1 className="verre-texte vendor-name font-display mt-0.5 flex items-center gap-2 text-[2rem] font-extrabold leading-tight md:text-4xl">
               {vendor.name}
             </h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -169,7 +157,6 @@ export default function VendorPage({ id }: { id: string }) {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-3 md:mt-1 md:w-80">
-            <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} className="fav-barre size-14 shrink-0" />
             <a
               href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
               className="jeton jeton-doux cta-route flex h-14 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-5 text-[15px] font-extrabold text-ink active:scale-[0.98]"

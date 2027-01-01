@@ -22,15 +22,33 @@
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Où Manger","url":"https://nathancpr10-afk.github.io/123go/","inLanguage":"fr","description":"Découverte de plats locaux à retirer sur place à Bobo-Dioulasso."}</script>
     <link rel="manifest" href="./manifest.webmanifest" />
-    <link rel="icon" type="image/png" href="./icon-192.png" />
-    <link rel="apple-touch-icon" href="./icon-192.png" />
-    <link rel="preload" href="/fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="preload" href="./fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/plus-jakarta-sans-latin.woff2") format("woff2")}
-      @font-face{font-family:"Fraunces";font-style:normal;font-weight:500 700;font-display:swap;src:url("/fonts/fraunces-latin.woff2") format("woff2")}
+      @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2")}
+      @font-face{font-family:"Fraunces";font-style:normal;font-weight:500 700;font-display:swap;src:url("./fonts/fraunces-latin.woff2") format("woff2")}
+      /* Ouverture de marque : une fois par session, ne bloque jamais les touches. */
+      #ouverture{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#F1F3F5;pointer-events:none;animation:ouv-fin .32s ease 1.05s forwards}
+      #ouverture .marque{position:relative;width:104px;height:104px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgb(23 25 27/.22);animation:ouv-logo .6s cubic-bezier(.22,1,.36,1) both}
+      #ouverture img{display:block;width:100%;height:100%}
+      #ouverture .marque::after{content:"";position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 42%,rgb(255 255 255/.75) 50%,transparent 58%);transform:translateX(-70%);animation:ouv-reflet .7s ease .3s forwards}
+      #ouverture p{margin:0;font:700 27px/1.2 "Fraunces",Georgia,serif;color:#25282B;animation:ouv-nom .5s cubic-bezier(.22,1,.36,1) .28s both}
+      @keyframes ouv-logo{from{opacity:0;transform:scale(.86) translateY(10px)}to{opacity:1;transform:none}}
+      @keyframes ouv-reflet{to{transform:translateX(70%)}}
+      @keyframes ouv-nom{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+      @keyframes ouv-fin{to{opacity:0;visibility:hidden}}
+      @media (prefers-reduced-motion:reduce){#ouverture{display:none}}
     </style>
   </head>
   <body>
+    <div id="ouverture" aria-hidden="true"><div class="marque"><img src="./icon-192.png" alt="" width="104" height="104" /></div><p>Où Manger</p></div>
+    <script>
+      (function(){var o=document.getElementById("ouverture"),k="ou-manger:ouverture";
+        try{if(sessionStorage.getItem(k)){o.remove();return}sessionStorage.setItem(k,"1")}catch(e){}
+        setTimeout(function(){o.remove()},1500)})();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.js"></script>
   </body>

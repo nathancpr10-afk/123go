@@ -53,7 +53,7 @@ export default function Subscription() {
   return (
     <div className="anim-rise space-y-5">
       <div>
-        <h1 className="font-display text-2xl font-bold tracking-[-0.02em]">Abonnement</h1>
+        <h1 className="verre-texte font-display text-2xl font-bold tracking-[-0.02em]">Abonnement</h1>
         <p className="text-[13px] text-muted">
           {LAUNCH_FREE
             ? "Gratuit pendant le lancement, jusqu'à nouvel ordre. Aucun prélèvement automatique."

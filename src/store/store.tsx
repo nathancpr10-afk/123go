@@ -104,7 +104,6 @@ interface Store {
   deleteDish: (id: string) => Result;
   restoreDish: (dish: Dish) => Result;
   toggleFavDish: (id: string) => boolean;
-  toggleFavVendor: (id: string) => boolean;
   addReview: (i: ReviewInput) => Result<Review>;
   track: (vendorId: string, type: EventType, dishId?: string) => void;
   resetDemo: () => void;
@@ -317,7 +316,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const dish = dbRef.current.dishes.find((d) => d.id === id);
     return toggleFav("dishes", id, dish?.vendorId ?? "");
   }, [toggleFav]);
-  const toggleFavVendor = useCallback((id: string) => toggleFav("vendors", id, id), [toggleFav]);
 
   const addReview: Store["addReview"] = useCallback((i) => {
     const d = dbRef.current;
@@ -347,7 +345,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const value: Store = {
     db, account, role: account?.role ?? null, myVendor, recovered: initial.current.state === "recovered", favorites, storageError,
-    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish, toggleFavVendor,
+    signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish,
     addReview, track, resetDemo,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

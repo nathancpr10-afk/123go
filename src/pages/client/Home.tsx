@@ -304,7 +304,7 @@ export default function Home() {
   }, [catalog, parsed]);
 
   return (
-    <div className="anim-rise relative">
+    <div className="relative">
       <div className="bg-orange" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">

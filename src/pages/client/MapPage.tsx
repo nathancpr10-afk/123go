@@ -174,7 +174,7 @@ export default function MapPage() {
           <ArrowLeft size={19} />
         </button>
         <div className="min-w-0">
-          <h1 className="font-display truncate text-[22px] font-extrabold leading-tight">Carte de Bobo-Dioulasso</h1>
+          <h1 className="verre-texte font-display truncate text-[22px] font-extrabold leading-tight">Carte de Bobo-Dioulasso</h1>
           <p className="text-[13px] text-muted">{filtered.length} vendeur{filtered.length > 1 ? "s" : ""} à Bobo-Dioulasso</p>
         </div>
       </header>

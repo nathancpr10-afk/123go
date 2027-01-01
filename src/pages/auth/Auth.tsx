@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { VENDOR_WELCOME } from "../../lib/config";
 import { ArrowLeft, Eye, EyeOff, Store, UtensilsCrossed, ChevronRight } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { Link, navigate, useRoute } from "../../lib/router";
@@ -102,7 +103,7 @@ export function Signup() {
   if (!role) {
     return (
       <Shell back={() => navigate("/")}>
-        <h1 className="font-display text-4xl font-extrabold leading-tight">Bienvenue sur Où Manger</h1>
+        <h1 className="verre-texte font-display text-4xl font-extrabold leading-tight">Bienvenue sur Où Manger</h1>
         <p className="mt-2 text-muted">Vous êtes là pour…</p>
         <div className="mt-6 space-y-3">
           {[
@@ -124,7 +125,7 @@ export function Signup() {
   return (
     <Shell back={() => setRole(null)}>
       <p className="text-[13px] font-semibold text-brand-ink">{role === "vendor" ? "Compte vendeur · étape 1 sur 2" : "Compte client"}</p>
-      <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Créer mon compte</h1>
+      <h1 className="verre-texte font-display mt-1 text-4xl font-extrabold leading-tight">Créer mon compte</h1>
       <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
         <Field label="Votre nom" htmlFor="s-name"><TextInput id="s-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Prénom Nom" /></Field>
         <Field label="Téléphone ou e-mail" hint="Numéro burkinabè à 8 chiffres ou adresse e-mail." htmlFor="s-id"><TextInput id="s-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
@@ -150,8 +151,9 @@ export function CommerceSetup() {
   return (
     <Shell>
       <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · votre boutique</p>
-      <h1 className="font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
-      <p className="mb-6 mt-2 text-muted">Quelques étapes rapides : le nom, le contact, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
+      <h1 className="verre-texte font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
+      <p role="note" className="mt-3 rounded-[14px] bg-brand-soft px-3.5 py-3 text-[14px] font-medium text-ink">{VENDOR_WELCOME}</p>
+      <p className="mb-6 mt-3 text-muted">Quelques étapes rapides : le nom, le contact, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
       <CommerceForm
         stepped
         submitLabel="Créer ma boutique"

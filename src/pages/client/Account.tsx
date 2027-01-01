@@ -34,7 +34,7 @@ export default function Account() {
   return (
     <div className="anim-rise mx-auto max-w-2xl px-4 pb-10 pt-6 md:pt-10">
       <header>
-        <h1 className="font-display text-3xl font-extrabold text-ink md:text-4xl">Profil</h1>
+        <h1 className="verre-texte font-display text-3xl font-extrabold text-ink md:text-4xl">Profil</h1>
       </header>
 
       {!account ? (

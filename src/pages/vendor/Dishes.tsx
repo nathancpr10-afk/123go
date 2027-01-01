@@ -118,7 +118,7 @@ export default function Dishes() {
 
   return (
     <div className="anim-rise vendor-menu">
-      <h1 className="vendor-menu-title font-display text-3xl font-extrabold">Mon menu</h1>
+      <h1 className="verre-texte vendor-menu-title font-display text-3xl font-extrabold">Mon menu</h1>
       <Button className="vendor-add-fab" onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
 
       {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}

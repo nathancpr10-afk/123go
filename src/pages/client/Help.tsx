@@ -56,7 +56,7 @@ export default function Help() {
         <ArrowLeft size={20} />
       </button>
 
-      <h1 className="font-display text-2xl font-bold tracking-[-0.02em]">Aide et assistance</h1>
+      <h1 className="verre-texte font-display text-2xl font-bold tracking-[-0.02em]">Aide et assistance</h1>
       <p className="mt-1 text-[14px] text-muted">
         Une question sur un compte, une boutique ou un abonnement ?
       </p>
