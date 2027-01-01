@@ -1,3 +1,4 @@
+-- OBSOLÈTE au lancement : ne pas exécuter. Voir supabase/migrations/ (testées par supabase/tests/run.sh).
 -- 123go — schéma Supabase prévu (à brancher à la place du stockage local)
 -- Principe : les autorisations sont appliquées PAR LA BASE (RLS), jamais seulement par l'interface.
 

@@ -1,3 +1,4 @@
+-- OBSOLÈTE au lancement : ne pas exécuter. Voir supabase/migrations/ (testées par supabase/tests/run.sh).
 -- 123go — Migration : Abonnements, demandes de paiement Mobile Money & détection APK
 -- Décisions verrouillées :
 --   1. Mois gratuit : tous les vendeurs inscrits pendant le lancement, puis 1 000 F / mois.
