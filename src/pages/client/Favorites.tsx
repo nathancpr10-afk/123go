@@ -55,7 +55,7 @@ export default function Favorites() {
         ) : vendors.length === 0 ? (
           <EmptyState icon={<Heart size={26} />} title="Aucun vendeur en favori" text="Ouvrez une boutique et touchez le cœur pour la suivre." action={<Button onClick={() => navigate("/")}>Voir les vendeurs</Button>} />
         ) : (
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {vendors.map((v) => (
               <li key={v.id}>
                 <button onClick={() => navigate(`/vendeur/${v.id}`)} className="flex w-full items-center gap-3 rounded-[8px] border border-line bg-surface p-3 text-left transition-colors hover:border-ink active:scale-[0.99]">

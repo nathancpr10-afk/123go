@@ -1,14 +1,14 @@
 import type { Account, DB, Dish, Review, Vendor, CategoryId } from "../lib/types";
 import { QUARTIERS } from "../lib/geo";
-import attieke from "../assets/attieke.webp";
-import foutou from "../assets/foutou.webp";
-import rizGras from "../assets/riz_gras.webp";
-import pouletBraise from "../assets/poulet_braise.webp";
-import brochettes from "../assets/brochettes.webp";
-import alloco from "../assets/alloco.webp";
-import pizza from "../assets/pizza.webp";
-import burger from "../assets/burger.webp";
-import sandwich from "../assets/sandwich.webp";
+const attieke = "images/poisson-attieke.webp";
+const foutou = "images/foutou-sauces.webp";
+const rizGras = "images/riz-gras.webp";
+const pouletBraise = "images/poulet-braise.webp";
+const brochettes = "images/brochettes.webp";
+const alloco = "images/alloco.webp";
+const pizza = "images/pizza.webp";
+const burger = "images/burger.webp";
+const sandwich = "images/sandwich.webp";
 
 export const DEMO_ACCOUNT = { identifier: "70112233", password: "demo1234", label: "70 11 22 33" };
 const DEMO_HASH = "0f5fa024863964f71ec0da83ffd5d357c7ba3b2f16f49b67b1d3b6a89e6b639c";
@@ -27,13 +27,13 @@ interface VSeed {
 }
 
 const V: VSeed[] = [
-  { id: "v1", name: "Chez Mariam", description: "Attiéké et poisson braisé préparés chaque matin. Le poisson est grillé à la commande, avec oignons, tomates et piment à part. Cuisine familiale depuis 2014.", category: "attieke", quartier: "Bindougousso", landmark: "", phone: "70112233", days: MON_SAT, open: "10:00", close: "21:00", verified: true, color: "#173D32", expires: 19 },
-  { id: "v2", name: "Tantie Awa — Foutou & Tô", description: "Foutou, tô et sauces maison : graine, gombo, arachide. On pile le foutou tous les jours à partir de 10 h.", category: "foutou", quartier: "Ouezzinville", landmark: "", phone: "76445566", days: MON_SAT, open: "11:00", close: "20:00", verified: true, color: "#6B7A2A", expires: 40 },
-  { id: "v3", name: "Le Coin du Riz", description: "Riz gras, riz sauce arachide et plats du jour à petits prix. Service rapide pour les pauses déjeuner.", category: "local", quartier: "Dogona", landmark: "", phone: "65778899", days: MON_SAT, open: "07:00", close: "16:00", verified: false, color: "#9A3412", expires: 12 },
-  { id: "v4", name: "Braise 226", description: "Poulet braisé, brochettes et grillades au charbon de bois, de la tombée de la nuit jusqu'à tard.", category: "grillades", quartier: "Bindougousso", landmark: "", phone: "74203040", days: ALL, open: "17:00", close: "23:30", verified: true, color: "#202020", expires: 25 },
-  { id: "v5", name: "Pizzeria Sahel", description: "Pizzas au feu de bois, burgers maison et sandwichs. À emporter, prêts en 15 minutes.", category: "fastfood", quartier: "Ouezzinville", landmark: "", phone: "78901234", days: ALL, open: "11:00", close: "23:00", verified: true, color: "#2F5D50", expires: 33 },
-  { id: "v6", name: "Burger Kôrô", description: "Burgers, frites et sandwichs de quartier. Le double burger est la spécialité de la maison.", category: "fastfood", quartier: "Dogona", landmark: "", phone: "71556677", days: [2, 3, 4, 5, 6, 0], open: "10:00", close: "22:00", verified: false, color: "#7C4A21", expires: 8 },
-  { id: "v7", name: "Maquis Le Baobab", description: "Maquis de quartier : brochettes, poisson braisé et attiéké, à emporter ou à déguster sur place.", category: "grillades", quartier: "Centre-ville", landmark: "", phone: "72889900", days: MON_SAT, open: "12:00", close: "22:00", verified: false, color: "#B3321A", expires: 21 },
+  { id: "v1", name: "Chez Mariam", description: "Attiéké et poisson braisé préparés chaque matin. Le poisson est grillé à la commande, avec oignons, tomates et piment à part. Cuisine familiale depuis 2014.", category: "attieke", quartier: "Bindougousso", landmark: "", phone: "70112233", days: MON_SAT, open: "10:00", close: "21:00", verified: true, color: "#6E3A22", expires: 19 },
+  { id: "v2", name: "Tantie Awa — Foutou & Tô", description: "Foutou, tô et sauces maison : graine, gombo, arachide. On pile le foutou tous les jours à partir de 10 h.", category: "foutou", quartier: "Ouezzinville", landmark: "", phone: "76445566", days: MON_SAT, open: "11:00", close: "20:00", verified: true, color: "#8A5E0B", expires: 40 },
+  { id: "v3", name: "Le Coin du Riz", description: "Riz gras, riz sauce arachide et plats du jour à petits prix. Service rapide pour les pauses déjeuner.", category: "local", quartier: "Dogona", landmark: "", phone: "65778899", days: MON_SAT, open: "07:00", close: "16:00", verified: false, color: "#A9432E", expires: 12 },
+  { id: "v4", name: "Braise 226", description: "Poulet braisé, brochettes et grillades au charbon de bois, de la tombée de la nuit jusqu'à tard.", category: "grillades", quartier: "Bindougousso", landmark: "", phone: "74203040", days: ALL, open: "17:00", close: "23:30", verified: true, color: "#292522", expires: 25 },
+  { id: "v5", name: "Pizzeria Sahel", description: "Pizzas au feu de bois, burgers maison et sandwichs. À emporter, prêts en 15 minutes.", category: "fastfood", quartier: "Ouezzinville", landmark: "", phone: "78901234", days: ALL, open: "11:00", close: "23:00", verified: true, color: "#3D2B1F", expires: 33 },
+  { id: "v6", name: "Burger Kôrô", description: "Burgers, frites et sandwichs de quartier. Le double burger est la spécialité de la maison.", category: "fastfood", quartier: "Dogona", landmark: "", phone: "71556677", days: [2, 3, 4, 5, 6, 0], open: "10:00", close: "22:00", verified: false, color: "#7D3F25", expires: 8 },
+  { id: "v7", name: "Maquis Le Baobab", description: "Maquis de quartier : brochettes, poisson braisé et attiéké, à emporter ou à déguster sur place.", category: "grillades", quartier: "Centre-ville", landmark: "", phone: "72889900", days: MON_SAT, open: "12:00", close: "22:00", verified: false, color: "#52402C", expires: 21 },
 ];
 
 export const seedVendors: Vendor[] = V.map((s) => {

@@ -45,7 +45,7 @@ export default function Dashboard() {
         </div>
       )}
 
-      <section className="grid gap-3 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-[20px] border border-line bg-surface p-5">
           <h2 className="font-display text-[16px] font-bold text-ink">Plats les plus vus</h2>
           {(() => {

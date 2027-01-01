@@ -1,31 +1,14 @@
-/** Apparence : thème (automatique, clair, sombre) et mode « économie de données ». */
-export type ThemePref = "auto" | "light" | "dark";
-
-const THEME_KEY = "ou-manger:theme";
+/** Apparence : thème unique (clair) et mode « économie de données ». */
 const LITE_KEY = "ou-manger:lite";
-const BAR = { light: "#f6f7f2", dark: "#0f1511" };
 
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string | null) => {
   try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* stockage indisponible */ }
 };
 
-const systemDark = () => window.matchMedia?.("(prefers-color-scheme: dark)") ?? null;
-
-export function getThemePref(): ThemePref {
-  const v = read(THEME_KEY);
-  return v === "light" || v === "dark" ? v : "auto";
-}
-
-function applyTheme(pref: ThemePref) {
-  const mode = pref === "auto" ? (systemDark()?.matches ? "dark" : "light") : pref;
-  document.documentElement.dataset.theme = mode;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BAR[mode]);
-}
-
-export function setThemePref(pref: ThemePref) {
-  write(THEME_KEY, pref === "auto" ? null : pref);
-  applyTheme(pref);
+function applyTheme() {
+  document.documentElement.dataset.theme = "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#F5F0E7");
 }
 
 /** Économie de données demandée au navigateur, ou appareil à très petite mémoire. */
@@ -50,8 +33,6 @@ export function setLite(on: boolean) {
 }
 
 export function initAppearance() {
-  applyTheme(getThemePref());
+  applyTheme();
   applyLite(getLite());
-  // En mode automatique, on suit le téléphone quand il change.
-  systemDark()?.addEventListener?.("change", () => applyTheme(getThemePref()));
 }

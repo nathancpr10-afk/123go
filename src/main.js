@@ -1,9 +1,10 @@
-// Où Manger — identité visuelle « Braise & Safran »
-// Point d'entrée : styles de marque, migration des données puis application.
+// Où Manger : point d'entrée.
+// Une seule source de vérité : les fichiers TypeScript de src/. L'ancien bundle
+// compilé (app-bundle.js) n'est plus importé ; il reste dans le dépôt le temps de
+// la vérification sur téléphone réel.
 import "./braise-safran.css";
 import "./prices.css";
 import "./glass.css";
 import "./targeted-glass.css";
-// La migration des anciennes clés est incluse dans app-bundle.js.
-import "./app-bundle.js";
+import "./main.tsx";
 import "./motion.js";

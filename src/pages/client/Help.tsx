@@ -43,7 +43,7 @@ export default function Help() {
     ? `Compte : ${account.name} (${account.id}, ${role})`
     : "Visiteur non connecté";
   const mailHref = SUPPORT_EMAIL
-    ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Aide Où Manger.")}&body=${encodeURIComponent(`Bonjour l’équipe Où Manger,\n\n${context}\n\nMa demande : `)}`
+    ? `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent("Aide Où Manger.")}&body=${encodeURIComponent(`Bonjour l'équipe Où Manger,\n\n${context}\n\nMa demande : `)}`
     : "";
 
   return (

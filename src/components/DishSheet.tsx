@@ -269,12 +269,12 @@ export function DishSheet() {
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                  className="jeton jeton-doux cta-route flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
                   target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
-                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                  className="jeton cta-wa flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-[14px] font-extrabold text-white active:scale-[0.98]"
                 ><MessageCircle size={18} />WhatsApp</a>
               </div>
             </div>
@@ -310,12 +310,12 @@ export function DishSheet() {
                 <a
                   href={directionsUrl(item.vendor)} target="_blank" rel="noopener noreferrer"
                   onClick={() => track(item.vendor.id, "directions", item.dish.id)}
-                  className="jeton flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
+                  className="jeton jeton-doux cta-route flex h-14 min-w-0 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
                 ><Navigation size={18} />Itinéraire</a>
                 <a
                   href={`https://wa.me/226${item.vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${item.vendor.name}, est-ce que "${item.dish.name}" est disponible ?`)}`}
                   target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(item.vendor.id, "whatsapp", item.dish.id)}
-                  className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-3.5 text-[14px] font-extrabold text-ink active:scale-[0.98]"
+                  className="jeton cta-wa flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3.5 text-[14px] font-extrabold text-white active:scale-[0.98]"
                 ><MessageCircle size={18} />WhatsApp</a>
               </div>
             </div>

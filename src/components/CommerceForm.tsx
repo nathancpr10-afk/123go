@@ -230,7 +230,7 @@ export function CommerceForm({
         {step === 0 && (
           <section aria-labelledby="f-etape1" className={CARD}>
             <h3 id="f-etape1" className={SECTION_TITLE}>Votre commerce et contact</h3>
-            <p className="mt-1 text-[13px] text-muted">Le nom que vos clients verront et le numéro où ils vous écriront.</p>
+            <p className="mt-1 text-[13px] text-muted">Le nom que vos clients verront et le contact du commerce.</p>
             <div className="mt-4 space-y-4">
               {nameField}
               {categoryField}

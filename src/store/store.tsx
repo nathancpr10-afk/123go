@@ -17,7 +17,7 @@ import { migrateStorage } from "../lib/storage";
 migrateStorage();
 
 const KEY = "ou-manger:db:v1";
-const COLORS = ["#173D32", "#102C26", "#202522", "#B96B45", "#5C635C", "#7D3F25"];
+const COLORS = ["#292522", "#6E3A22", "#A9432E", "#8A5E0B", "#51453A", "#7A4A21"];
 const GUEST = "guest";
 const EMPTY_FAV: Favorites = { dishes: [], vendors: [] };
 

@@ -290,7 +290,7 @@ export default function MapPage() {
 
       {selected && (
         <div className="sticky bottom-[calc(84px+env(safe-area-inset-bottom))] z-20 mt-3 md:bottom-4">
-          <div className="flex items-center gap-3 rounded-[16px] border border-line bg-surface p-3 shadow-[0_14px_34px_rgba(10,18,11,0.18)]">
+          <div className="flex items-center gap-3 rounded-[16px] border border-line bg-surface p-3 shadow-[0_14px_34px_rgba(41,37,34,0.18)]">
             <VendorAvatar vendor={selected} size={44} />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-[15px] font-bold leading-tight text-ink">{selected.name}</p>
@@ -323,7 +323,7 @@ export default function MapPage() {
             <Button className="mt-3" size="sm" onClick={reset}>Tout afficher</Button>
           </div>
         ) : (
-          <ul className="grid gap-2.5 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {filtered.map((v) => {
               const km = geo.pos ? haversineKm(geo.pos, v) : null;
               const from = minPrice(v.id);

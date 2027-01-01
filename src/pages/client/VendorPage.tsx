@@ -168,16 +168,16 @@ export default function VendorPage({ id }: { id: string }) {
             <div className="mt-1.5"><StatusDot vendor={vendor} /></div>
           </div>
 
-          <div className="mt-4 flex items-center gap-3 md:mt-1 md:w-80">
+          <div className="mt-4 flex flex-wrap items-center gap-3 md:mt-1 md:w-80">
             <FavButton active={favV} label={vendor.name} onClick={() => toggleFavVendor(vendor.id)} className="fav-barre size-14 shrink-0" />
             <a
               href={directionsUrl(vendor)} target="_blank" rel="noopener noreferrer" onClick={() => track(vendor.id, "directions")}
-              className="jeton flex h-14 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-5 text-[15px] font-extrabold text-white active:scale-[0.98]"
+              className="jeton jeton-doux cta-route flex h-14 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-5 text-[15px] font-extrabold text-ink active:scale-[0.98]"
             ><Navigation size={18} />Itinéraire</a>
             <a
               href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis Où Manger.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(vendor.id, "whatsapp")}
-              className="jeton jeton-doux flex h-14 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[15px] font-extrabold text-ink active:scale-[0.98]"
+              className="jeton cta-wa flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
             ><MessageCircle size={18} />WhatsApp</a>
           </div>
         </div>

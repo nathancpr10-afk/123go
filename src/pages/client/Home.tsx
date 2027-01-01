@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, MapPin, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check } from "../../components/icons";
+import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, MapPin, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check, Star } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
 import { fcfa, norm, num } from "../../lib/format";
@@ -417,6 +417,12 @@ export default function Home() {
                           />
                         );
                       })()}
+                      <span className="dish-rating" role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
+                        <span className="flex items-center gap-1">
+                          <Star size={17} className="fill-star text-star" aria-hidden />
+                          <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
+                        </span>
+                      </span>
                     </div>
 
                     {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}

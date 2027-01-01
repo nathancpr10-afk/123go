@@ -83,7 +83,7 @@ export function Switch({ checked, onChange, label }: { checked: boolean; onChang
       onClick={() => onChange(!checked)}
       className="juicy flex h-11 w-12 shrink-0 items-center"
     >
-      <span className={clsx("relative block h-7 w-12 rounded-full border transition-colors", checked ? "border-gombo bg-gombo" : "border-line bg-sand")}>
+      <span className={clsx("relative block h-7 w-12 rounded-full border transition-colors", checked ? "border-brand-deep bg-brand-deep" : "border-line bg-sand")}>
         <span className={clsx("absolute top-0.5 left-0.5 size-5 rounded-full bg-white transition-transform", checked && "translate-x-5")} />
       </span>
     </button>
@@ -238,7 +238,7 @@ export function Sheet({ open, onClose, title, children, wide, routed, full }: { 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center">
-      <div className="anim-fade absolute inset-0 bg-[rgba(10,8,7,0.78)]" onClick={onClose} aria-hidden />
+      <div className="anim-fade absolute inset-0 bg-[rgba(41,37,34,0.78)]" onClick={onClose} aria-hidden />
       <div
         ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined}
         className={clsx("anim-sheet relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-[12px] border border-ink/20 bg-bg focus-visible:outline-none md:rounded-[8px]", wide ? "md:max-w-3xl" : "md:max-w-lg", full && "!h-[100dvh] !max-h-none !rounded-t-none border-0 md:!h-auto md:!max-h-[92dvh] md:!rounded-[8px] md:border")}
