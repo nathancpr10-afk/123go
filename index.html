@@ -29,31 +29,33 @@
     <style>
       @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2")}
       @font-face{font-family:"Fraunces";font-style:normal;font-weight:500 700;font-display:swap;src:url("./fonts/fraunces-latin.woff2") format("woff2")}
-      /* Ouverture de marque : une fois par session, ne bloque jamais les touches. Transform/opacité et tracé seulement. */
-      #ouverture{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#F4F4F2;pointer-events:none;animation:ouv-fin .35s ease 1.55s forwards}
-      #ouverture svg{width:132px;height:132px;border-radius:30px;box-shadow:0 22px 48px rgb(23 25 27/.24);animation:ouv-pose .7s cubic-bezier(.34,1.5,.5,1) both,ouv-zoom .35s ease-in 1.55s forwards}
-      #ouverture .t{fill:none;stroke-width:44;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.1}
-      #ouverture .o{stroke:#E4E8EC;animation:ouv-trait .62s cubic-bezier(.65,0,.25,1) .08s forwards}
-      #ouverture .m{stroke:#A34A2A;animation:ouv-trait .55s cubic-bezier(.65,0,.25,1) .48s forwards}
-      #ouverture .onde{fill:none;stroke:#A34A2A;stroke-width:10;opacity:0;transform-origin:256px 256px;animation:ouv-onde .6s ease-out .98s forwards}
-      #ouverture p{margin:0;display:flex;font:700 30px/1.2 "Fraunces",Georgia,serif;color:#242424}
-      #ouverture p span{animation:ouv-lettre .45s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.62s + var(--i)*45ms)}
+      /* Ouverture 3D : logo qui arrive en profondeur, flotte, puis le nom se pose lettre par lettre. Une fois par session. */
+      #ouverture{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;background:radial-gradient(circle at 50% 38%,#FBFBFA,#F4F4F2 62%);perspective:1100px;pointer-events:none;animation:ouv-fin .45s ease 2.25s forwards}
+      #ouverture .scene{position:relative;width:176px;height:176px;transform-style:preserve-3d}
+      #ouverture .logo{position:absolute;inset:0;transform-style:preserve-3d;animation:ouv-entree 1.15s cubic-bezier(.2,.8,.2,1) both,ouv-flotte 3.1s ease-in-out 1.15s infinite}
+      #ouverture .logo img{display:block;width:100%;height:100%;border-radius:40px;box-shadow:0 34px 44px -14px rgb(23 25 27/.5),inset 0 1px 0 rgb(255 255 255/.28);backface-visibility:hidden}
+      #ouverture .reflet{position:absolute;inset:0;border-radius:40px;background:linear-gradient(115deg,transparent 40%,rgb(255 255 255/.45) 50%,transparent 60%);transform:translateX(-120%) translateZ(2px);animation:ouv-reflet 1.2s ease-in-out 1.25s both}
+      #ouverture .onde{position:absolute;inset:-6px;border-radius:44px;border:2px solid #A34A2A;opacity:0;animation:ouv-onde 1.6s ease-out 1.1s 2}
+      #ouverture .ombre{width:150px;height:26px;margin-top:-6px;border-radius:50%;background:radial-gradient(rgb(23 25 27/.38),transparent 70%);filter:blur(5px);animation:ouv-ombre 3.1s ease-in-out 1.15s infinite}
+      #ouverture p{margin:0;display:flex;perspective:700px;font:700 32px/1 "Fraunces",Georgia,serif;color:#242424}
+      #ouverture p span{display:inline-block;transform-origin:50% 100%;animation:ouv-lettre .75s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.62s + var(--i)*70ms)}
       #ouverture p .c{color:#A34A2A}
-      @keyframes ouv-pose{from{transform:scale(.8)}to{transform:none}}
-      @keyframes ouv-trait{to{stroke-dashoffset:0}}
-      @keyframes ouv-onde{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.42)}}
-      @keyframes ouv-lettre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-      @keyframes ouv-zoom{to{transform:scale(1.18)}}
+      @keyframes ouv-entree{0%{opacity:0;transform:rotateY(-120deg) rotateX(30deg) translateZ(-260px) scale(.5)}62%{opacity:1;transform:rotateY(14deg) rotateX(-8deg) translateZ(40px) scale(1.05)}100%{opacity:1;transform:none}}
+      @keyframes ouv-flotte{0%,100%{transform:translateY(0) rotateY(0) rotateX(0)}30%{transform:translateY(-16px) rotateY(9deg) rotateX(-5deg)}65%{transform:translateY(8px) rotateY(-8deg) rotateX(4deg)}}
+      @keyframes ouv-ombre{0%,100%{transform:scale(1);opacity:.75}50%{transform:scale(.72);opacity:.3}}
+      @keyframes ouv-reflet{to{transform:translateX(120%) translateZ(2px)}}
+      @keyframes ouv-onde{0%{opacity:.6;transform:scale(1)}100%{opacity:0;transform:scale(1.55)}}
+      @keyframes ouv-lettre{from{opacity:0;transform:translateZ(-160px) rotateX(-75deg) translateY(18px)}to{opacity:1;transform:none}}
       @keyframes ouv-fin{to{opacity:0;visibility:hidden}}
       @media (prefers-reduced-motion:reduce){#ouverture{display:none}}
     </style>
   </head>
   <body>
-    <div id="ouverture" aria-hidden="true"><svg viewBox="0 0 512 512"><rect width="512" height="512" fill="#1C1F22"/><circle class="onde" cx="256" cy="256" r="150"/><g transform="translate(256 256) scale(.78) translate(-256 -256)"><circle class="t o" pathLength="1" cx="256" cy="256" r="168" transform="rotate(-90 256 256)"/><path class="t m" pathLength="1" d="M190 344V196L256 300L322 196V344"/></g></svg><p><span style="--i:0">O</span><span style="--i:1">ù</span><span style="--i:2">&nbsp;</span><span class="c" style="--i:3">M</span><span class="c" style="--i:4">a</span><span class="c" style="--i:5">n</span><span class="c" style="--i:6">g</span><span class="c" style="--i:7">e</span><span class="c" style="--i:8">r</span></p></div>
+    <div id="ouverture" aria-hidden="true"><div class="scene"><div class="onde"></div><div class="onde"></div><div class="logo"><img src="./icon-512.png" alt="" width="176" height="176" /><div class="reflet"></div></div></div><div class="ombre"></div><p><span class="" style="--i:0">O</span><span class="" style="--i:1">ù</span><span class="" style="--i:2">&nbsp;</span><span class="" style="--i:3">M</span><span class="c" style="--i:4">a</span><span class="c" style="--i:5">n</span><span class="c" style="--i:6">g</span><span class="c" style="--i:7">e</span><span class="c" style="--i:8">r</span></p></div>
     <script>
       (function(){var o=document.getElementById("ouverture"),k="ou-manger:ouverture";
         try{if(sessionStorage.getItem(k)){o.remove();return}sessionStorage.setItem(k,"1")}catch(e){}
-        setTimeout(function(){o.remove()},1950)})();
+        setTimeout(function(){o.remove()},2400)})();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.js"></script>

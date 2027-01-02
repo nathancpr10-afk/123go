@@ -69,8 +69,8 @@ export default function Help() {
           >
             <Mail size={22} className="shrink-0" />
             <div className="min-w-0">
-              <p className="text-[14px] font-bold">Contacter par e-mail</p>
-              <p className="truncate text-[12px] text-muted">{SUPPORT_EMAIL}</p>
+              <p className="text-[14px] font-bold">Contacter le support</p>
+              <p className="truncate text-[12px] text-muted">Équipe support · {SUPPORT_EMAIL}</p>
             </div>
           </a>
         ) : null}

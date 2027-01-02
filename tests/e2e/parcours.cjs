@@ -11,7 +11,7 @@ const { chromium } = require("playwright"), path = require("path"), serve = requ
   };
   let [c, p] = await open(390, 844);
   const go = async (hash, t = 700) => { await p.goto(U + "#" + hash); await p.waitForTimeout(t); };
-  await go("/", 2200);
+  await go("/", 2800);
   ok("l'ouverture disparaît", (await p.locator("#ouverture").count()) === 0);
   ok("le fil affiche des plats", (await p.locator(".fil article").count()) > 3);
   await go("/?plat=d6");

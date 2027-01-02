@@ -48,6 +48,10 @@ export function CommerceForm({
 
   const phoneDigits = () => phone.replace(/\D/g, "").replace(/^226/, "");
 
+  // Bordure rouge + focus sur le premier champ manquant, pour ne pas chercher.
+  const inv = (k: string) => (errors[k] ? { borderColor: "#B42318", boxShadow: "0 0 0 3px rgba(180,35,24,.22)" } : undefined);
+  const focusFirstInvalid = () => setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const er: Record<string, string> = {};
@@ -56,9 +60,10 @@ export function CommerceForm({
     if (!landmark.trim()) er.landmark = "Indiquez votre point de référence.";
     const digits = phoneDigits();
     if (digits.length !== 8) er.phone = "Numéro à 8 chiffres (ex. 70 12 34 56).";
-    if (hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
+    if (hours.days.length === 0 || !hours.open || !hours.close) er.hours = "Choisissez les jours et les heures d'ouverture et de fermeture.";
     setErrors(er);
-    if (Object.keys(er).length) return;
+    if (Object.keys(er).length) { setFormError("Complétez les champs marqués en rouge pour enregistrer."); focusFirstInvalid(); return; }
+    setFormError("");
     const r = onSubmit({
       name, category, description, announcement: announcement.trim(), quartier, landmark, phone: digits, hours, avatar,
       ...(gps ? { lat: gps.lat, lng: gps.lng, preciseLocation: true } : { preciseLocation: false }),
@@ -75,8 +80,9 @@ export function CommerceForm({
     }
     if (s === 1 && !quartier.trim()) er.quartier = "Indiquez votre quartier.";
     if (s === 1 && !landmark.trim()) er.landmark = "Indiquez votre point de référence.";
-    if (s === 2 && hours.days.length === 0) er.hours = "Choisissez au moins un jour d'ouverture.";
+    if (s === 2 && (hours.days.length === 0 || !hours.open || !hours.close)) er.hours = "Choisissez les jours et les heures d'ouverture et de fermeture.";
     setErrors(er);
+    if (Object.keys(er).length) focusFirstInvalid();
     return Object.keys(er).length === 0;
   };
   const nextStep = () => { if (stepValid(step)) setStep((s) => Math.min(2, s + 1)); };
@@ -99,7 +105,7 @@ export function CommerceForm({
   );
 
   const nameField = (
-          <Field label="Nom du commerce" error={errors.name} htmlFor="c-name"><TextInput id="c-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Chez Mariam" autoComplete="organization" /></Field>
+          <Field label="Nom du commerce *" error={errors.name} htmlFor="c-name"><TextInput id="c-name" style={inv("name")} aria-invalid={!!errors.name} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Chez Mariam" autoComplete="organization" /></Field>
   );
 
   const categoryField = (
@@ -123,24 +129,24 @@ export function CommerceForm({
   );
 
   const quartierField = (
-            <Field label="Quartier" error={errors.quartier} htmlFor="c-q">
-              <TextInput id="c-q" list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Bindougousso" />
+            <Field label="Quartier *" error={errors.quartier} htmlFor="c-q">
+              <TextInput id="c-q" style={inv("quartier")} aria-invalid={!!errors.quartier} list="c-quartiers" value={quartier} onChange={(e) => setQuartier(e.target.value)} placeholder="Ex. Bindougousso" />
               <datalist id="c-quartiers">{Object.keys(QUARTIERS).map((q) => <option key={q} value={q} />)}</datalist>
             </Field>
   );
 
   const phoneField = (
-            <Field label="Téléphone du commerce" error={errors.phone} hint="Numéro de contact du commerce." htmlFor="c-phone">
+            <Field label="Téléphone du commerce *" error={errors.phone} hint="Numéro de contact du commerce." htmlFor="c-phone">
               <div className="relative">
                 <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[15px] font-bold text-muted tabular">+226</span>
-                <TextInput id="c-phone" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
+                <TextInput id="c-phone" style={inv("phone")} aria-invalid={!!errors.phone} inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="70 12 34 56" autoComplete="tel-national" className="pl-16 tabular" />
               </div>
             </Field>
   );
 
   const landmarkField = (
-          <Field label="Point de référence" error={errors.landmark} hint="Indiquez votre secteur ou un repère pour vous retrouver." htmlFor="c-land">
-            <TextInput id="c-land" required value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Ex. Secteur ou à côté de la pharmacie" />
+          <Field label="Point de référence *" error={errors.landmark} hint="Indiquez votre secteur ou un repère pour vous retrouver." htmlFor="c-land">
+            <TextInput id="c-land" style={inv("landmark")} aria-invalid={!!errors.landmark} required value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="Ex. Secteur ou à côté de la pharmacie" />
           </Field>
   );
 
@@ -210,8 +216,8 @@ export function CommerceForm({
           </div>
           {errors.hours && <p className="mt-2 text-[12.5px] font-medium text-closed-ink" role="alert">{errors.hours}</p>}
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <Field label="Ouverture" htmlFor="c-open"><TextInput id="c-open" type="time" value={hours.open} onChange={(e) => setHours({ ...hours, open: e.target.value })} /></Field>
-            <Field label="Fermeture" htmlFor="c-close"><TextInput id="c-close" type="time" value={hours.close} onChange={(e) => setHours({ ...hours, close: e.target.value })} /></Field>
+            <Field label="Ouverture *" htmlFor="c-open"><TextInput id="c-open" type="time" value={hours.open} onChange={(e) => setHours({ ...hours, open: e.target.value })} /></Field>
+            <Field label="Fermeture *" htmlFor="c-close"><TextInput id="c-close" type="time" value={hours.close} onChange={(e) => setHours({ ...hours, close: e.target.value })} /></Field>
           </div>
         </fieldset>
       </section>
@@ -263,7 +269,8 @@ export function CommerceForm({
           </>
         )}
 
-        {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
+        <p className="text-[12.5px] text-muted">Les champs marqués * sont obligatoires.</p>
+      {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
         <div className="flex items-center gap-2.5">
           {step > 0 && (
             <Button type="button" variant="ghost" onClick={() => setStep((s) => s - 1)}>Retour</Button>
@@ -285,6 +292,7 @@ export function CommerceForm({
       {/* Bloc 3 : horaires */}
       {horairesBlock}
 
+      <p className="text-[12.5px] text-muted">Les champs marqués * sont obligatoires.</p>
       {formError && <p role="alert" className="text-[13px] font-medium text-closed-ink">{formError}</p>}
       <Button type="submit" full className="h-14 rounded-[16px] text-[15px]">{submitLabel}</Button>
     </form>
