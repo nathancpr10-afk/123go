@@ -26,6 +26,9 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://quacqsaopgotrhbkhvzc.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_n89iBlMptNzTciv7jmUJ6g_L0qb_BQz
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
