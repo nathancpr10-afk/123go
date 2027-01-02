@@ -406,7 +406,7 @@ export default function Home() {
                   onClick={() => navigate(`/?plat=${item.dish.id}`)}
                   className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                 >
-                  <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]" style={{ aspectRatio: dishPhotoRatio(item.dish) }}>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
                     {(() => {
                       const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
                       if (list.length > 1) {

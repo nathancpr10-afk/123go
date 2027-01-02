@@ -587,3 +587,26 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   Controle visuel final sur le telephone de l'utilisateur.
 - Toujours en test sur la branche arena/673e407f-123go : pas de publication
   sur main sans « publie » explicite.
+
+### 02/01/2027 — Arena — Feed : retour exact a la version du debut (squelette compris)
+- Demande utilisateur : supprimer les modifications faites sur le squelette
+  du feed, revenir a la version montree depuis le debut, sans supprimer les
+  autres modifications.
+- Etat verifie par comparaison de fichiers : le squelette de chargement
+  FeedSkeleton est deja identique octet pour octet a sa version
+  d'introduction (346b408 : grands blocs pleine hauteur), et glass.css est
+  identique a la version validee 20d65a3 (feed TikTok un plat par ecran,
+  photo entiere contain fond sable, texte sous la photo).
+- Reste reel de modification Masonry dans le feed : le cadre photo en
+  proportions naturelles (style aspectRatio inline, coins 12/16, fond sable,
+  sans ombre). Il est remplace par le cadre d'origine 20d65a3 :
+  aspect-[4/3], rounded-[16px], bg-surface, ombre 0 14px 34px — invisible
+  sur mobile (les regles du feed plein ecran prennent le relais comme avant).
+- Autres modifications conservees intactes : transmission ratio/point focal
+  des photos du feed, migration 008 (photo_sizes/photo_focal), Masonry des
+  favoris, des fiches vendeurs, du menu de fiche et de Mes plats, formulaire
+  vendeur avec point focal tactile, quai liquid glass, recherche boutiques.
+- Coquille du service worker v16 pour que le telephone rechargeassemble la
+  version restauree. Verifie : typecheck, lint, unitaires 16/16, build,
+  regles d'origine presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
