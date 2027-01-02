@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from "../../lib/config";
 
 const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
   { title: "Pour les clients", items: [
-    { q: "Comment récupérer un plat ?", a: "Tu repères le plat, tu touches « Itinéraire », et tu passes le chercher directement au maquis. Pas de livraison qui traîne, pas d'attente au téléphone : tu sais où tu vas, et tu sais à quelle heure tu manges." },
+    { q: "Comment récupérer un plat ?", a: "Tu repères le plat, tu confirmes sa disponibilité sur WhatsApp, et tu passes le chercher directement au maquis (« Itinéraire » t'y guide). Pas de livraison qui traîne, pas d'attente au téléphone : tu sais où tu vas, et tu sais à quelle heure tu manges." },
     { q: "Le support ne répond pas", a: "Vérifie d'abord les horaires de la boutique : elle est peut-être fermée à cette heure-ci. Si le souci reste, écris-nous via le lien e-mail en haut de cette page — on te répond." },
     { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques donnent seulement leur quartier, pas leur adresse exacte. Lis bien le repère indiqué dans « Infos pratiques » avant de partir — et en cas de doute, écris au vendeur via WhatsApp : il te guidera." },
     { q: "Le plat est épuisé ou le prix a changé", a: "Touche « Signaler un souci » sur la page du plat pour nous prévenir. Et avant de te déplacer, confirme toujours le prix avec le vendeur : pas de mauvaise surprise en arrivant." },

@@ -56,6 +56,14 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - URL publique canonique : à fournir par l’utilisateur. Les URLs techniques `/123go/` sont conservées temporairement ; aucune nouvelle URL n’a été inventée.
 
 ## Journal (le plus récent en haut)
+### 02/01/2027 — Claude — Suivi des plantages, écran de secours, SEO, sécurité base
+- Supabase (migration `client_errors_index_rls`, déjà appliquée) : table `client_errors` + fonction
+  `log_client_error` (anti-abus), 4 index, politiques RLS optimisées. Erreurs visibles dans Table Editor.
+- Site : suivi des erreurs JS, écran « Recharger » au lieu d'un écran blanc, message + « Réessayer » si
+  le catalogue ne charge pas, WhatsApp ajouté sur la fiche de la carte, textes SEO corrigés.
+- À décider par l'utilisateur (rien supprimé) : compte vendeur démo affiché avec son mot de passe,
+  boutiques/avis/statistiques de démonstration (dont des événements datés dans le futur).
+
 ### 31/12/2026 — Arena — TERMINÉ (terre cuite, gris et liquid glass, non publié)
 - Demande utilisateur : remplacer le braise trop vif par une terre cuite plus mate, conserver le liquid glass et ne pas oublier le gris. La palette effective utilise terre cuite `#A34A2A`, survol `#873A20`, fond gris `#F4F4F2`, surfaces `#E9E9E6`, bordures `#D8D8D4`, champs `#C9C9C4` et texte secondaire `#626262`.
 - Les CTA terre cuite ont du texte blanc (contraste 5,882:1). Le quai, les CTA et les commandes photo conservent le liquid glass en mode normal ; `data-lite` et `prefers-reduced-motion` retirent les flous coûteux. Les interrupteurs restent vert `#1F7A3D` si actifs et gris `#D8D8D4` si inactifs.

@@ -33,6 +33,18 @@ function NetworkBanner() {
   );
 }
 
+function LoadErrorBanner() {
+  const { loadError, refresh } = useStore();
+  const online = useOnline();
+  if (!loadError || !online) return null;
+  return (
+    <div role="alert" className="flex flex-wrap items-center justify-center gap-2 bg-sand px-3 py-2 text-center text-[13px] font-semibold text-ink">
+      Impossible de charger les plats pour le moment.
+      <button type="button" onClick={() => void refresh()} className="min-h-11 rounded-full bg-brand px-4 font-bold text-white">Réessayer</button>
+    </div>
+  );
+}
+
 function Forbidden() {
   return (
     <div className="mx-auto flex min-h-dvh max-w-sm flex-col items-center justify-center px-6 text-center">
@@ -135,6 +147,7 @@ export default function App() {
       <StoreProvider>
         <GeoProvider>
           <NetworkBanner />
+          <LoadErrorBanner />
           <Routes />
         </GeoProvider>
       </StoreProvider>
