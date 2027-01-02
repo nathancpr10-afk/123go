@@ -9,6 +9,7 @@ import { DEMO_ACCOUNT } from "../../data/seed";
 import type { Role } from "../../lib/types";
 import { useToast } from "../../components/ui";
 import { Turnstile } from "../../components/Turnstile";
+import { GoogleButton } from "../../components/GoogleButton";
 
 function Shell({ children, back }: { children: React.ReactNode; back?: () => void }) {
   return (
@@ -72,6 +73,7 @@ export function Login() {
         <Button type="submit" full loading={busy}>Se connecter</Button>
       </form>
       <p className="mt-3 text-center"><Link to="/mot-de-passe-oublie" className="inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-2">Mot de passe oublié ?</Link></p>
+      <GoogleButton />
       <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
@@ -143,6 +145,7 @@ export function Signup() {
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error} {error.includes("Connectez") && <Link to="/connexion" className="underline">Connexion</Link>}</p>}
         <Button type="submit" full loading={busy}>{role === "vendor" ? "Continuer" : "Créer mon compte"}</Button>
       </form>
+      {role === "client" && <GoogleButton />}
     </Shell>
   );
 }

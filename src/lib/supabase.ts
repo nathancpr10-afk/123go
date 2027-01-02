@@ -97,7 +97,7 @@ async function parseBody(res: Response): Promise<unknown> {
 function errorMessage(data: unknown, fallback: string): string {
   if (data && typeof data === "object") {
     const d = data as Record<string, unknown>;
-    const m = d.message ?? d.error_description ?? d.error;
+    const m = d.msg ?? d.message ?? d.error_description ?? d.error;
     if (typeof m === "string" && m) return m;
   }
   return fallback;
@@ -428,6 +428,7 @@ export function authErrorMessage(
 ): string {
   const raw = error instanceof Error ? error.message : String(error ?? "");
   const m = raw.toLowerCase();
+  if (/rate limit|too many|security purposes/.test(m)) return "Trop d'essais. Patientez une minute puis réessayez.";
   if (/captcha/.test(m)) return "Vérification anti-robots non validée. Attendez la coche puis réessayez.";
   if (/invalid login credentials|invalid_grant/.test(m)) return "Identifiant ou mot de passe incorrect.";
   if (/already.*registered|already exists|user.*exists/.test(m)) {
