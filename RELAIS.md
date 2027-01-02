@@ -299,3 +299,22 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : page servie par le port 5173 sans l'anneau, typecheck, lint,
   unitaires 9/9, build (anneau absent de dist).
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- « Bobo-Dioulasso » retire de toute l'app utilisee : titre, meta description,
+  og:title et JSON-LD (« partout au Burkina Faso » / « pres de chez vous »),
+  slogan de l'ouverture (« Plats & maquis pres de chez vous »), ville par defaut
+  des nouvelles boutiques (« Burkina Faso »), exemples de demonstration
+  (seed + base en ligne : 7 boutiques mises a jour), encadre demo de la
+  connexion, constante CITY inutilisee retiree, centre de carte renomme
+  DEFAULT_CENTER. Seul reste l'ancien app-bundle.js, non importe.
+- Ouverture : fond plein des l'affichage du HTML (l'animation demarre des
+  l'ouverture de l'app, sans attendre le JS ni les donnees) puis vraie
+  transition de sortie « rideau » a partir de 3,05 s : le panneau monte en
+  0,8 s, le logo decale en parallaxe vers le bas, le nom et le slogan
+  s'effacent, l'ombre suit le logo puis disparait. Retrait du DOM a 3,95 s,
+  cle de session v4, service worker v12.
+- Verifie : port 5173 (0 « bobo » dans la page servie, titre neutre,
+  transition presente), typecheck, lint, unitaires 9/9, build
+  (0 « bobo » dans dist), base en ligne (7 boutiques « Burkina Faso »).
+- En attente du retour de l'utilisateur avant publication sur main.

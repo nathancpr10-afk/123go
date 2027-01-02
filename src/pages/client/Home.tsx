@@ -6,7 +6,7 @@ import { fcfa, norm, num } from "../../lib/format";
 import { CATEGORIES, categoryLabel, customCategoryId, dishCategoryLabel, isCustomCategoryId, isReservedCategoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
 import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components/ui";
-import { OUAGA_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
+import { DEFAULT_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import clsx from "clsx";
@@ -223,7 +223,7 @@ export default function Home() {
   };
 
   const results = useMemo(() => {
-    const ref = geo.pos ?? OUAGA_CENTER;
+    const ref = geo.pos ?? DEFAULT_CENTER;
     return catalog
       .filter(({ dish, vendor, open }) => {
         if (isCustomCategoryId(cat)) {

@@ -70,7 +70,7 @@ export function Login() {
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
         <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Espace vendeur</p>
-        <p className="mt-1 text-[13px] text-muted">Boutique de démonstration « Chez Mariam » à Bobo-Dioulasso — numéro {DEMO_ACCOUNT.label}, mot de passe {DEMO_ACCOUNT.password}.</p>
+        <p className="mt-1 text-[13px] text-muted">Boutique de démonstration « Chez Mariam » — numéro {DEMO_ACCOUNT.label}, mot de passe {DEMO_ACCOUNT.password}.</p>
         <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir le compte démo vendeur</Button>
       </div>
     </Shell>

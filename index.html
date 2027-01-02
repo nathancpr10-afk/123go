@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Où Manger — Plats &amp; Maquis à Bobo-Dioulasso</title>
-    <meta name="description" content="Découvre les bons plats locaux et maquis près de chez toi à Bobo-Dioulasso. Click & Collect sur place." />
+    <title>Où Manger — Plats &amp; Maquis près de chez vous</title>
+    <meta name="description" content="Découvre les bons plats locaux et maquis près de chez toi, partout au Burkina Faso. Click & Collect sur place." />
     <meta name="theme-color" content="#F4F4F2" />
     <meta name="color-scheme" content="light" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.pexels.com https://quacqsaopgotrhbkhvzc.supabase.co; font-src 'self' data:; connect-src 'self' https://quacqsaopgotrhbkhvzc.supabase.co; frame-src 'self' https://www.openstreetmap.org; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'" />
@@ -13,14 +13,14 @@
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Où Manger" />
     <meta property="og:url" content="https://nathancpr10-afk.github.io/123go/" />
-    <meta property="og:title" content="Où Manger — Plats et maquis à Bobo-Dioulasso" />
+    <meta property="og:title" content="Où Manger — Plats et maquis près de chez vous" />
     <meta property="og:description" content="Trouve un bon plat près de chez toi, contacte le support par e-mail et passe le retirer." />
     <meta property="og:image" content="https://nathancpr10-afk.github.io/123go/partage.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Où Manger : plats et maquis près de chez toi" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Où Manger","url":"https://nathancpr10-afk.github.io/123go/","inLanguage":"fr","description":"Découverte de plats locaux à retirer sur place à Bobo-Dioulasso."}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Où Manger","url":"https://nathancpr10-afk.github.io/123go/","inLanguage":"fr","description":"Découverte de plats locaux à retirer sur place, partout au Burkina Faso."}</script>
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
@@ -31,31 +31,35 @@
       @font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url("./fonts/plus-jakarta-sans-latin.woff2") format("woff2")}
       @font-face{font-family:"Fraunces";font-style:normal;font-weight:500 700;font-display:swap;src:url("./fonts/fraunces-latin.woff2") format("woff2")}
       /* Ouverture : le logo terre cuite se pose comme une argile pressée, puis le nom apparaît en douceur. Une fois par session. */
-      #ouverture{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(circle at 50% 36%,#FCFAF7,#F4F4F2 62%);pointer-events:none;animation:ouv-fin .5s ease 3.1s forwards}
-      #ouverture .scene{position:relative;width:min(182px,48vw);aspect-ratio:1}
+      html{background:#F4F4F2}
+      #ouverture{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(circle at 50% 36%,#FCFAF7,#F4F4F2 62%);pointer-events:none;will-change:transform,opacity;animation:ouv-fin .8s cubic-bezier(.65,0,.35,1) 3.05s forwards}
+      #ouverture .scene{position:relative;width:min(182px,48vw);aspect-ratio:1;animation:ouv-scene-sortie .8s cubic-bezier(.65,0,.35,1) 3.05s both}
       #ouverture .halo{position:absolute;inset:-38%;border-radius:50%;background:radial-gradient(circle,rgb(232 173 36/.20),rgb(163 74 42/.10) 46%,transparent 70%);animation:ouv-halo 2.4s ease-out both}
       #ouverture .logo{position:absolute;inset:0;transform-origin:50% 62%;animation:ouv-logo 2.1s cubic-bezier(.22,1,.36,1) both}
       #ouverture .logo img{display:block;width:100%;height:100%;filter:drop-shadow(0 22px 26px rgb(120 52 28/.30))}
-      #ouverture .ombre{width:148px;height:24px;margin-top:-12px;border-radius:50%;background:radial-gradient(rgb(120 52 28/.34),transparent 70%);filter:blur(4px);animation:ouv-ombre 2.1s ease-out both}
+      #ouverture .ombre{width:148px;height:24px;margin-top:-12px;border-radius:50%;background:radial-gradient(rgb(120 52 28/.34),transparent 70%);filter:blur(4px);animation:ouv-ombre 3.85s ease-out both}
       #ouverture p{margin:0;display:flex;font:700 clamp(27px,7vw,33px)/1 "Fraunces",Georgia,serif;color:#242424}
       #ouverture p span{display:inline-block;animation:ouv-lettre .6s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.95s + var(--i)*65ms)}
       #ouverture p .c{color:#A34A2A}
-      #ouverture small{margin-top:-14px;font:600 11px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8A7A68;animation:ouv-texte .7s ease 1.75s both}
+      #ouverture .bloc{display:flex;flex-direction:column;align-items:center;gap:12px;animation:ouv-bloc-sortie .45s ease 3.05s both}
+      #ouverture small{margin:0;font:600 11px/1.4 "Plus Jakarta Sans",system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#8A7A68;animation:ouv-texte .7s ease 1.75s both}
       @keyframes ouv-logo{0%{opacity:0;transform:translateY(20px) scale(.74,.82)}34%{opacity:1}52%{transform:translateY(0) scale(1.06,.94)}68%{transform:scale(.985,1.015)}100%{opacity:1;transform:none}}
       @keyframes ouv-halo{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1.08)}}
-      @keyframes ouv-ombre{0%{opacity:0;transform:scale(.55)}58%{opacity:1;transform:scale(1.1)}100%{opacity:.85;transform:scale(1)}}
+      @keyframes ouv-ombre{0%{opacity:0;transform:scale(.55)}40%{opacity:1;transform:scale(1.1)}55%,79%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:translateY(44px) scale(.9)}}
       @keyframes ouv-lettre{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
       @keyframes ouv-texte{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-      @keyframes ouv-fin{to{opacity:0;visibility:hidden}}
+      @keyframes ouv-fin{0%{transform:none;opacity:1}72%{opacity:1}100%{transform:translateY(-100%);opacity:.98;visibility:hidden}}
+      @keyframes ouv-scene-sortie{from{transform:none}to{transform:translateY(56px) scale(.96)}}
+      @keyframes ouv-bloc-sortie{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-8px)}}
       @media (prefers-reduced-motion:reduce){#ouverture{display:none}}
     </style>
   </head>
   <body>
-    <div id="ouverture" aria-hidden="true"><div class="scene"><div class="halo"></div><div class="logo"><img src="./logo-ouverture.webp" alt="" width="182" height="182" /></div></div><div class="ombre"></div><p><span class="" style="--i:0">O</span><span class="" style="--i:1">ù</span><span class="" style="--i:2">&nbsp;</span><span class="" style="--i:3">M</span><span class="c" style="--i:4">a</span><span class="c" style="--i:5">n</span><span class="c" style="--i:6">g</span><span class="c" style="--i:7">e</span><span class="c" style="--i:8">r</span></p><small>Plats &amp; maquis · Bobo-Dioulasso</small></div>
+    <div id="ouverture" aria-hidden="true"><div class="scene"><div class="halo"></div><div class="logo"><img src="./logo-ouverture.webp" alt="" width="182" height="182" /></div></div><div class="ombre"></div><div class="bloc"><p><span class="" style="--i:0">O</span><span class="" style="--i:1">ù</span><span class="" style="--i:2">&nbsp;</span><span class="" style="--i:3">M</span><span class="c" style="--i:4">a</span><span class="c" style="--i:5">n</span><span class="c" style="--i:6">g</span><span class="c" style="--i:7">e</span><span class="c" style="--i:8">r</span></p><small>Plats &amp; maquis près de chez vous</small></div></div>
     <script>
-      (function(){var o=document.getElementById("ouverture"),k="ou-manger:ouverture-v3";
+      (function(){var o=document.getElementById("ouverture"),k="ou-manger:ouverture-v4";
         try{if(sessionStorage.getItem(k)){o.remove();return}sessionStorage.setItem(k,"1")}catch(e){}
-        setTimeout(function(){o.remove()},3650)})();
+        setTimeout(function(){o.remove()},3950)})();
     </script>
     <div id="root"></div>
     <script type="module" src="/src/main.js"></script>

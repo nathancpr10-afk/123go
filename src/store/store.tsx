@@ -476,7 +476,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             announcement: i.announcement?.trim() ? i.announcement.trim() : null,
             category: i.category,
             quartier: i.quartier.trim(),
-            city: "Bobo-Dioulasso",
+            city: "Burkina Faso",
             landmark: i.landmark.trim(),
             lat: i.lat ?? base.lat,
             lng: i.lng ?? base.lng,

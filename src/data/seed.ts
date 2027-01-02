@@ -40,7 +40,7 @@ export const seedVendors: Vendor[] = V.map((s) => {
   const pos = QUARTIERS[s.quartier];
   return {
     id: s.id, ownerId: s.id === "v1" ? "acc_demo" : `acc_${s.id}`, name: s.name, description: s.description, category: s.category,
-    quartier: s.quartier, city: "Bobo-Dioulasso", landmark: s.landmark,
+    quartier: s.quartier, city: "Burkina Faso", landmark: s.landmark,
     lat: pos.lat + (parseInt(s.id.slice(1)) % 3) * 0.0017, lng: pos.lng - (parseInt(s.id.slice(1)) % 2) * 0.0013,
     preciseLocation: false, phone: s.phone, hours: { days: s.days, open: s.open, close: s.close },
     forceClosed: s.forceClosed ?? false, verified: s.verified, color: s.color, createdAt: ago(200),
