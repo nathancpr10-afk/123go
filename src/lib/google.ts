@@ -20,7 +20,7 @@ export async function startGoogle(): Promise<void> {
   const challenge = b64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
   localStorage.setItem(VERIFIER, verifier);
   const back = `${window.location.origin}${window.location.pathname}`;
-  window.location.assign(`${supabaseUrl}/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(back)}&code_challenge=${challenge}&code_challenge_method=s256`);
+  window.location.assign(`${supabaseUrl}/auth/v1/authorize?provider=google&prompt=select_account&redirect_to=${encodeURIComponent(back)}&code_challenge=${challenge}&code_challenge_method=s256`);
 }
 
 /** Au retour de Google : échange le code contre une session, avant l'affichage de l'app. */
