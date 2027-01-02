@@ -15,7 +15,7 @@ import Favorites from "./pages/client/Favorites";
 import Account from "./pages/client/Account";
 import Help from "./pages/client/Help";
 import { Login, Signup, CommerceSetup } from "./pages/auth/Auth";
-import { ForgotPassword, NewPassword } from "./pages/auth/PasswordReset";
+import { ForgotPassword } from "./pages/auth/PasswordReset";
 import { VendorShell } from "./pages/vendor/VendorShell";
 import Dashboard from "./pages/vendor/Dashboard";
 import Dishes from "./pages/vendor/Dishes";
@@ -86,7 +86,7 @@ function VendorRoutes({ path }: { path: string }) {
 
 const PAGE_TITLES: Record<string, string> = {
   "/recherche": "Recherche", "/carte": "Carte", "/favoris": "Mes favoris", "/compte": "Mon profil", "/aide": "Aide et paramètres",
-  "/connexion": "Connexion", "/mot-de-passe-oublie": "Mot de passe oublié", "/reinitialiser": "Nouveau mot de passe", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
+  "/connexion": "Connexion", "/mot-de-passe-oublie": "Mot de passe oublié", "/inscription": "Créer un compte", "/inscription/commerce": "Créer ma boutique",
   "/pro": "Mes statistiques", "/pro/compte": "Mon profil", "/pro/aide": "Aide et paramètres", "/pro/plats": "Mes plats", "/pro/boutique": "Ma boutique", "/pro/vitrine": "Ma boutique", "/pro/abonnement": "Abonnement",
 };
 
@@ -121,7 +121,6 @@ function Routes() {
 
   if (path === "/connexion") return <Login />;
   if (path === "/mot-de-passe-oublie") return <ForgotPassword />;
-  if (path === "/reinitialiser") return <NewPassword />;
   if (path === "/inscription") return <Signup />;
   if (path === "/inscription/commerce") return <CommerceSetup />;
   if (path.startsWith("/pro")) return <VendorRoutes path={path} />;

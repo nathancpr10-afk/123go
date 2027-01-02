@@ -56,6 +56,9 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - URL publique canonique : à fournir par l’utilisateur. Les URLs techniques `/123go/` sont conservées temporairement ; aucune nouvelle URL n’a été inventée.
 
 ## Journal (le plus récent en haut)
+### 02/01/2027 — Claude — Mot de passe oublié par code à 6 chiffres
+- Demande utilisateur : code au lieu du lien (10 min, 5 essais, usage unique).
+
 ### 02/01/2027 — Claude — Inscription, Google, anti-robots discret
 - Message « compte déjà existant » corrigé (champ `msg` de Supabase). Turnstile visible seulement
   si une action est nécessaire. Bouton Google affiché quand le fournisseur est activé dans Supabase.

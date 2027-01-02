@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, navigate, useRoute } from "../../lib/router";
+import { Link, navigate } from "../../lib/router";
 import { Button, Field, Logo, TextInput } from "../../components/ui";
 import { requestPasswordReset, resetPassword } from "../../lib/passwordReset";
 
@@ -15,70 +15,57 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
 }
 
 export function ForgotPassword() {
+  const [step, setStep] = useState<"email" | "code" | "done">("email");
   const [email, setEmail] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [sent, setSent] = useState(false);
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true); setError("");
-    const problem = await requestPasswordReset(email);
-    setBusy(false);
-    if (problem) setError(problem);
-    else setSent(true);
-  };
-
-  return (
-    <Frame title="Mot de passe oublié">
-      {sent ? (
-        <p role="status" className="mt-4 text-muted">Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi dans les spams.</p>
-      ) : (
-        <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
-          <Field label="Ton adresse e-mail" hint="Compte créé avec un numéro ? Écris au support depuis la page Aide." htmlFor="f-email">
-            <TextInput id="f-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-          </Field>
-          {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
-          <Button type="submit" full loading={busy}>Recevoir le lien</Button>
-        </form>
-      )}
-    </Frame>
-  );
-}
-
-export function NewPassword() {
-  const { query } = useRoute();
-  const token = query.get("jeton") ?? "";
+  const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password.length < 6) return setError("Le mot de passe doit contenir au moins 6 caractères.");
+  const run = async (action: () => Promise<string | null>, next: "code" | "done") => {
     setBusy(true); setError("");
-    const problem = await resetPassword(token, password);
+    const problem = await action();
     setBusy(false);
     if (problem) setError(problem);
-    else setDone(true);
+    else setStep(next);
   };
 
+  const problem = error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>;
+
   return (
-    <Frame title="Nouveau mot de passe">
-      {done ? (
+    <Frame title="Mot de passe oublié">
+      {step === "email" && (
+        <form className="mt-6 space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); void run(() => requestPasswordReset(email), "code"); }}>
+          <Field label="Ton adresse e-mail" hint="Compte créé avec un numéro ? Écris au support depuis la page Aide." htmlFor="f-email">
+            <TextInput id="f-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+          </Field>
+          {problem}
+          <Button type="submit" full loading={busy}>Recevoir le code</Button>
+        </form>
+      )}
+      {step === "code" && (
+        <form className="mt-6 space-y-4" noValidate onSubmit={(e) => {
+          e.preventDefault();
+          if (password.length < 6) return setError("Le mot de passe doit contenir au moins 6 caractères.");
+          void run(() => resetPassword(email, code, password), "done");
+        }}>
+          <p role="status" className="text-muted">Si un compte existe pour {email}, un code à 6 chiffres vient de partir. Regarde aussi dans les spams.</p>
+          <Field label="Code à 6 chiffres" htmlFor="f-code">
+            <TextInput id="f-code" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" />
+          </Field>
+          <Field label="Nouveau mot de passe" hint="6 caractères minimum." htmlFor="f-pw">
+            <TextInput id="f-pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+          </Field>
+          {problem}
+          <Button type="submit" full loading={busy}>Changer le mot de passe</Button>
+          <button type="button" className="min-h-11 w-full text-[15px] font-semibold underline" onClick={() => { setError(""); setCode(""); setStep("email"); }}>Redemander un code</button>
+        </form>
+      )}
+      {step === "done" && (
         <>
           <p role="status" className="mt-4 text-muted">C'est enregistré. Connecte-toi avec ton nouveau mot de passe.</p>
           <Button className="mt-4" full onClick={() => navigate("/connexion", { replace: true })}>Se connecter</Button>
         </>
-      ) : (
-        <form className="mt-6 space-y-4" onSubmit={submit} noValidate>
-          <Field label="Nouveau mot de passe" hint="6 caractères minimum." htmlFor="n-pw">
-            <TextInput id="n-pw" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-          </Field>
-          {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
-          <Button type="submit" full loading={busy}>Enregistrer</Button>
-        </form>
       )}
     </Frame>
   );
