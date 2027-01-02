@@ -791,3 +791,21 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - SW v25. Verifie : typecheck, lint, unitaires 16/16, build, mentions
   absentes de dist et de l'apercu 5173.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Mes plats et Abonnement dans le profil client des vendeurs
+- Demande utilisateur : « Mes plats » et l'abonnement doivent etre presents
+  dans le profil de l'espace client pour les vendeurs, pour faciliter
+  l'acces.
+- Avant : les lignes Mes plats / Abonnement du profil ne s'affichaient que
+  dans l'espace vendeur (path /pro). En espace client, un vendeur ne les
+  voyait pas (et le bouton « Passer en espace vendeur » est masque sur
+  mobile).
+- Account.tsx : les deux lignes passent de la condition inVendor a
+  role === "vendor". Elles apparaitent donc dans le profil client comme
+  dans le profil vendeur, des l'ouverture du profil. Au tap, le mode
+  client de session est efface (meme geste que le bouton d'espace vendeur)
+  puis navigation vers /pro/plats ou /pro/abonnement ; les gardes
+  existantes de VendorRoutes (compte vendeur, boutique creee) restent en
+  place derriere.
+- SW v26. Verifie : typecheck, lint, unitaires 16/16, build, apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

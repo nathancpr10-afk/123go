@@ -106,20 +106,20 @@ export default function Account() {
           />
         )}
 
-        {inVendor && (
+        {role === "vendor" && (
           <>
-            {/* Arbitrage audit : « Mes plats » vit sous le profil vendeur, jamais en onglet du bas. */}
+            {/* Vendeur : acces direct depuis le profil, espace client comme espace vendeur. */}
             <Row
               icon={<UtensilsCrossed size={20} aria-hidden />}
               title="Mes plats"
               text="Disponibilité et modification de vos plats."
-              onClick={() => navigate("/pro/plats")}
+              onClick={() => { sessionStorage.removeItem("ou-manger:clientMode"); navigate("/pro/plats"); }}
             />
             <Row
               icon={<Wallet size={20} aria-hidden />}
               title="Abonnement"
               text="Gratuit pendant le lancement."
-              onClick={() => navigate("/pro/abonnement")}
+              onClick={() => { sessionStorage.removeItem("ou-manger:clientMode"); navigate("/pro/abonnement"); }}
             />
           </>
         )}
