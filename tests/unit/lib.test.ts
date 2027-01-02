@@ -4,6 +4,9 @@ import { normalizeIdentifier, formatPhone, norm } from "../../src/lib/format.ts"
 import { openStatus } from "../../src/lib/hours.ts";
 import { dataUrlToBlob } from "../../src/lib/supabase.ts";
 import { fitWithin, dataUrlByteSize, qualityLadder, MAX_PHOTO_BYTES } from "../../src/lib/image.ts";
+import { weightedCentroid } from "../../src/lib/image.ts";
+import { distributeIntoColumns, columnsForWidth } from "../../src/lib/masonry.ts";
+import { dishPhotoRatio, dishPhotoDims } from "../../src/lib/photoRatio.ts";
 
 const h = { days: [0, 1, 2, 3, 4, 5, 6], open: "18:00", close: "02:00" };
 const at = (hh: number) => new Date(2027, 0, 6, hh, 0);
@@ -57,4 +60,36 @@ test("poids d'une data URL et plafond d'encodage", () => {
   assert.equal(ladder[0], 0.82);
   assert.ok(ladder.every((q) => q >= 0.5 && q <= 0.88));
   assert.ok(ladder.every((q, i) => i === 0 || q < ladder[i - 1]));
+});
+
+test("masonry : colonnes selon l'écran, mobile en deux colonnes", () => {
+  assert.equal(columnsForWidth(360), 2);
+  assert.equal(columnsForWidth(767), 2);
+  assert.equal(columnsForWidth(1023), 3);
+  assert.equal(columnsForWidth(1440), 4);
+});
+
+test("masonry : chaque carte dans la colonne la plus courte, ordre preserve", () => {
+  const cols = distributeIntoColumns([3, 1, 1, 1, 1], 2);
+  assert.equal(cols.length, 2);
+  assert.deepEqual(cols[0], [0, 4]);
+  assert.deepEqual(cols[1], [1, 2, 3]);
+  const flat = cols.flat().sort((a, b) => a - b);
+  assert.deepEqual(flat, [0, 1, 2, 3, 4]);
+  assert.deepEqual(distributeIntoColumns([1, 2], 1), [[0, 1]]);
+  assert.deepEqual(distributeIntoColumns([], 3), [[], [], []]);
+});
+
+test("point focal : centroide pondere vers la zone du plat, borne 8-92", () => {
+  assert.deepEqual(weightedCentroid([{ x: 20, y: 30, weight: 2 }, { x: 40, y: 30, weight: 1 }]), { x: 27, y: 30 });
+  assert.deepEqual(weightedCentroid([]), { x: 50, y: 50 });
+  assert.deepEqual(weightedCentroid([{ x: 0, y: 100, weight: 5 }]), { x: 8, y: 92 });
+});
+
+test("ratios : dimensions de base prioritaires, locales de demo, defaut 4/3", () => {
+  assert.deepEqual(dishPhotoDims({ photoSizes: [{ width: 800, height: 1200 }] }, 0), { width: 800, height: 1200 });
+  assert.equal(dishPhotoRatio({ photoSizes: [{ width: 800, height: 1200 }] }), 800 / 1200);
+  assert.equal(dishPhotoRatio({ photo: "images/alloco.webp" }), 720 / 475);
+  assert.equal(dishPhotoRatio({ photo: "https://inconnu.example/x.webp" }), 4 / 3);
+  assert.equal(dishPhotoRatio({}), 4 / 3);
 });

@@ -11,6 +11,8 @@ import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
 import { FavButton, Img, StatusDot, VendorAvatar } from "../../components/shared";
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
+import { Masonry } from "../../components/Masonry";
+import { dishPhotoRatio } from "../../lib/photoRatio";
 
 export default function VendorPage({ id }: { id: string }) {
   const { db, track, toggleFavDish, favorites, account, myVendor } = useStore();
@@ -102,10 +104,10 @@ export default function VendorPage({ id }: { id: string }) {
   };
 
   const renderDish = (d: (typeof dishes)[number]) => (
-    <li key={d.id} className="relative">
+    <div className="relative">
       <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-sand">
-          <Img src={d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
+        <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]">
+          <Img src={d.photo} alt={d.name} ratio={dishPhotoRatio(d)} focal={d.photoFocal} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
           {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
         </div>
         <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
@@ -116,7 +118,7 @@ export default function VendorPage({ id }: { id: string }) {
         </p>
       </button>
       <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2" />
-    </li>
+    </div>
   );
 
   return (
@@ -192,16 +194,20 @@ export default function VendorPage({ id }: { id: string }) {
               ) : (
                 <>
                   <div className={signatureDish ? "signature-dish" : "menu-all-dishes"}>
-                    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                      {(signatureDish ? [signatureDish] : dishes).map(renderDish)}
-                    </ul>
+                    <Masonry
+                      items={signatureDish ? [signatureDish] : dishes}
+                      heights={(signatureDish ? [signatureDish] : dishes).map((d) => 1 / dishPhotoRatio(d) + 0.3)}
+                      renderItem={(d) => renderDish(d)}
+                    />
                   </div>
                   {signatureDish && otherDishes.length > 0 && (
                     <div className="other-dishes">
                       <SectionTitle>Autres plats</SectionTitle>
-                      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                        {otherDishes.map(renderDish)}
-                      </ul>
+                      <Masonry
+                        items={otherDishes}
+                        heights={otherDishes.map((d) => 1 / dishPhotoRatio(d) + 0.3)}
+                        renderItem={(d) => renderDish(d)}
+                      />
                     </div>
                   )}
                 </>

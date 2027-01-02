@@ -184,7 +184,60 @@ async function decodeImage(file: File): Promise<{ source: Drawable; width: numbe
   }
 }
 
-export async function fileToDataUrl(file: File, max = 1600, quality = 0.82): Promise<string> {
+export interface ImportedPhoto {
+  dataUrl: string;
+  /** Dimensions du fichier réellement publié (apres recadrage des bandes). */
+  width: number;
+  height: number;
+  /** Point focal estime (zone la plus detaillee, typiquement le plat), en %. */
+  focal: { x: number; y: number };
+}
+
+/** Centroide pondere de cellules scorees : le point focal estime. */
+export function weightedCentroid(cells: { x: number; y: number; weight: number }[]): { x: number; y: number } {
+  let total = 0, sx = 0, sy = 0;
+  for (const c of cells) {
+    const w = Math.max(0, c.weight);
+    total += w; sx += c.x * w; sy += c.y * w;
+  }
+  if (!(total > 0)) return { x: 50, y: 50 };
+  const clamp = (v: number) => Math.min(92, Math.max(8, Math.round(v)));
+  return { x: clamp(sx / total), y: clamp(sy / total) };
+}
+
+/** Estime la zone du plat : grille de detail (ecart-type de luminance par case),
+ *  le centroide des cases les plus detaillees donne le point focal. */
+function estimateFocal(canvas: HTMLCanvasElement): { x: number; y: number } {
+  try {
+    const sample = makeCanvas(48, 48);
+    const sctx = sample.getContext("2d");
+    if (!sctx) return { x: 50, y: 50 };
+    sctx.drawImage(canvas, 0, 0, 48, 48);
+    const data = sctx.getImageData(0, 0, 48, 48).data;
+    const cells: { x: number; y: number; weight: number }[] = [];
+    const cell = 6; // 8x8 cases de 6px
+    for (let cy = 0; cy < 8; cy += 1) {
+      for (let cx = 0; cx < 8; cx += 1) {
+        let sum = 0, sumSq = 0, n = 0;
+        for (let y = cy * cell; y < (cy + 1) * cell; y += 1) {
+          for (let x = cx * cell; x < (cx + 1) * cell; x += 1) {
+            const i = (y * 48 + x) * 4;
+            const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            sum += lum; sumSq += lum * lum; n += 1;
+          }
+        }
+        const mean = sum / Math.max(1, n);
+        const variance = Math.max(0, sumSq / Math.max(1, n) - mean * mean);
+        cells.push({ x: ((cx + 0.5) * cell) / 48 * 100, y: ((cy + 0.5) * cell) / 48 * 100, weight: Math.sqrt(variance) });
+      }
+    }
+    return weightedCentroid(cells);
+  } catch {
+    return { x: 50, y: 50 };
+  }
+}
+
+export async function fileToPhoto(file: File, max = 1600, quality = 0.82): Promise<ImportedPhoto> {
   if (file.size > MAX_FILE_BYTES) throw new Error("Cette image dépasse 12 Mo. Choisissez une photo plus légère.");
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   // La signature du contenu est décisive : une extension ou un MIME modifiable ne suffit pas.
@@ -201,8 +254,18 @@ export async function fileToDataUrl(file: File, max = 1600, quality = 0.82): Pro
     // Le canvas ré-encode : les métadonnées et tout script embarqué sont supprimés.
     const resized = drawScaled(decoded.source, target.width, target.height);
     const trimmed = trimUniformBorders(resized);
-    return encodeUnderLimit(trimmed, preferredPhotoMime(), quality);
+    return {
+      dataUrl: encodeUnderLimit(trimmed, preferredPhotoMime(), quality),
+      width: trimmed.width,
+      height: trimmed.height,
+      focal: estimateFocal(trimmed),
+    };
   } finally {
     decoded.close();
   }
+}
+
+/** Compat : ancienne API, ne renvoie que la data URL. */
+export async function fileToDataUrl(file: File, max = 1600, quality = 0.82): Promise<string> {
+  return (await fileToPhoto(file, max, quality)).dataUrl;
 }

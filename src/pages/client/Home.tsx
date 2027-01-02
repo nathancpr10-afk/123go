@@ -10,17 +10,20 @@ import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components
 import { DEFAULT_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
+import { Masonry } from "../../components/Masonry";
+import { dishPhotoRatio } from "../../lib/photoRatio";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../../lib/ux";
 
 /** Pendant le chargement des plats en ligne : des blocs qui respirent,
  *  jamais un faux « aucun plat » pendant que les données arrivent. */
 function FeedSkeleton() {
+  const ratios = ["4 / 3", "1 / 1", "3 / 4", "16 / 10", "4 / 5", "4 / 3"];
   return (
-    <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
-      {[0, 1, 2, 3].map((i) => (
+    <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-3 md:gap-5" aria-hidden="true">
+      {ratios.map((r, i) => (
         <div key={i}>
-          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
+          <div className="w-full animate-pulse rounded-[16px] bg-sand" style={{ aspectRatio: r }} />
           <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
           <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
         </div>
@@ -398,64 +401,63 @@ export default function Home() {
               }
             />
           ) : (
-            <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
-              {feedList.map((item) => {
-                return (
-                  <article
-                    key={item.dish.id}
-                    onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                    className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
-                  >
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
-                      {(() => {
-                        const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
-                        if (list.length > 1) {
-                          return (
-                            <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                              <PhotoCarousel photos={list} alt={item.dish.name} feed onTap={() => navigate(`/?plat=${item.dish.id}`)} />
-                            </div>
-                          );
-                        }
+            <Masonry
+              items={feedList}
+              heights={feedList.map((item) => 1 / dishPhotoRatio(item.dish) + 0.42)}
+              renderItem={(item) => (
+                <article
+                  onClick={() => navigate(`/?plat=${item.dish.id}`)}
+                  className="group block min-w-0 cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+                >
+                  <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]" style={{ aspectRatio: dishPhotoRatio(item.dish) }}>
+                    {(() => {
+                      const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
+                      if (list.length > 1) {
                         return (
-                          <Img
-                            src={item.dish.photo}
-                            alt={item.dish.name}
-                            fallbackLabel={item.dish.name}
-                            feed
-                            className="h-full w-full"
-                          />
+                          <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
+                            <PhotoCarousel photos={list} alt={item.dish.name} feed focal={item.dish.photoFocal} onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                          </div>
                         );
-                      })()}
-                      <span className="dish-rating" role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
-                        <span className="flex items-center gap-1">
-                          <Star size={17} className="fill-star text-star" aria-hidden />
-                          <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
-                        </span>
+                      }
+                      return (
+                        <Img
+                          src={item.dish.photo}
+                          alt={item.dish.name}
+                          fallbackLabel={item.dish.name}
+                          feed
+                          ratio={dishPhotoRatio(item.dish)}
+                          focal={item.dish.photoFocal}
+                          className="h-full w-full"
+                        />
+                      );
+                    })()}
+                    <span className="dish-rating" style={{ top: 8, bottom: "auto" }} role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
+                      <span className="flex items-center gap-1">
+                        <Star size={17} className="fill-star text-star" aria-hidden />
+                        <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
                       </span>
-                    </div>
+                    </span>
+                  </div>
 
-                    {/* Hiérarchie : nom du plat, prix en accent sous le nom, vendeur en information secondaire (règles 58, 106-109). */}
-                    <div className="px-1 pb-1 pt-2.5">
-                      <h2 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
-                        {/* Accès clavier : le clic remonte à la carte, qui ouvre la fiche. */}
-                        <button type="button" className="block w-full truncate text-left">{item.dish.name}</button>
-                      </h2>
-                      <p className="dish-price mt-1 text-[24px] font-extrabold text-price tabular">
-                        <span className="price-amount">{num(item.dish.price)}</span>{" "}
-                        <span className="price-unit">FCFA</span>
+                  <div className="px-1 pb-1 pt-2.5">
+                    <h2 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
+                      <button type="button" className="block w-full truncate text-left" onClick={() => navigate(`/?plat=${item.dish.id}`)}>{item.dish.name}</button>
+                    </h2>
+                    <p className="dish-price mt-1 text-[24px] font-extrabold text-price tabular">
+                      <span className="price-amount">{num(item.dish.price)}</span>{" "}
+                      <span className="price-unit">FCFA</span>
+                    </p>
+                    <div className="feed-location">
+                      <p className="feed-vendor-name">{item.vendor.name}</p>
+                      <p className="feed-location-detail">
+                        <MapPin size={14} aria-hidden />
+                        <span>{item.vendor.quartier}{item.vendor.landmark ? ` · ${item.vendor.landmark}` : ""}</span>
                       </p>
-                      <div className="feed-location">
-                        <p className="feed-vendor-name">{item.vendor.name}</p>
-                        <p className="feed-location-detail">
-                          <MapPin size={14} aria-hidden />
-                          <span>{item.vendor.quartier}{item.vendor.landmark ? ` · ${item.vendor.landmark}` : ""}</span>
-                        </p>
-                      </div>
                     </div>
-                  </article>
-                );
-              })}
-            </div>
+                  </div>
+                </article>
+              )}
+            />
           )}
         </section>
       </div>

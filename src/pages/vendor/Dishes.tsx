@@ -6,7 +6,8 @@ import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextIn
 import { Img } from "../../components/shared";
 import { CATEGORIES, isReservedCategoryLabel } from "../../data/categories";
 import { fcfa } from "../../lib/format";
-import { fileToDataUrl } from "../../lib/image";
+import { fileToPhoto } from "../../lib/image";
+import { dishPhotoRatio } from "../../lib/photoRatio";
 import { setQuery, useRoute } from "../../lib/router";
 import { useBackClose, useFocusTrap } from "../../lib/ux";
 import { getSignatureDishId, setDishOrder, setSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
@@ -145,8 +146,8 @@ export default function Dishes() {
                 className={`relative min-w-0 rounded-[16px] transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-brand" : ""}`}
               >
                 <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="group block w-full text-left">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-sand">
-                    <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
+                  <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]">
+                    <Img src={d.photos?.[0] ?? d.photo} alt={d.name} ratio={dishPhotoRatio(d)} focal={d.photoFocal} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
                     {isSig && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
                   </div>
                   <p className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug text-ink">{d.name}</p>
@@ -279,6 +280,14 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     const base = existing?.photos?.length ? existing.photos : existing?.photo ? [existing.photo] : [];
     return base.slice(0, 5);
   });
+  // Metadonnees alignees sur les photos : dimensions mesurees et point focal.
+  const [photoMeta, setPhotoMeta] = useState<({ width: number; height: number; focal?: { x: number; y: number } } | null)[]>(() => {
+    const base = existing?.photos?.length ? existing.photos : existing?.photo ? [existing.photo] : [];
+    return base.slice(0, 5).map((_, i) => {
+      const s = existing?.photoSizes?.[i];
+      return s ? { width: s.width, height: s.height, focal: i === 0 ? existing.photoFocal : undefined } : null;
+    });
+  });
   const [available, setAvailable] = useState(existing?.available ?? true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -292,11 +301,12 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     setBusy(true); setError("");
     try {
       const added = await Promise.all(
-        Array.from(list).slice(0, room).map((f) => fileToDataUrl(f, 1600, 0.82))
+        Array.from(list).slice(0, room).map((f) => fileToPhoto(f, 1600, 0.82))
       );
-      const next = [...photos, ...added].slice(0, 5);
+      const next = [...photos, ...added.map((a) => a.dataUrl)].slice(0, 5);
       setPhotos(next);
       setPhoto(next[0]);
+      setPhotoMeta([...photoMeta, ...added.map((a) => ({ width: a.width, height: a.height, focal: a.focal }))].slice(0, 5));
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
 
@@ -304,6 +314,20 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     const next = photos.filter((_, i) => i !== idx);
     setPhotos(next);
     setPhoto(next[0]);
+    setPhotoMeta((m) => m.filter((_, i) => i !== idx));
+  };
+
+  // Point focal manuel : un toucher sur la photo principale place le plat.
+  const onPreviewTap = (e: React.MouseEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("label, button")) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const clamp = (v: number) => Math.min(95, Math.max(5, Math.round(v)));
+    const focal = {
+      x: clamp(((e.clientX - rect.left) / rect.width) * 100),
+      y: clamp(((e.clientY - rect.top) / rect.height) * 100),
+    };
+    setPhotoMeta((m) => m.map((mm, i) => (i === 0 ? { ...(mm ?? { width: 0, height: 0 }), focal } : mm)));
   };
 
   // Formulaire plein écran : Échap ferme, la page derrière ne défile plus.
@@ -335,6 +359,8 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
       category: category === "custom" ? "autre" : category,
       customCategory: category === "custom" ? cleanCustomCategory : undefined,
       photo: photos[0] ?? photo, photos, available,
+      photoSizes: photoMeta.map((m) => (m && m.width > 0 && m.height > 0 ? { width: m.width, height: m.height } : null)),
+      photoFocal: photoMeta[0]?.focal,
     };
     savingRef.current = true;
     setSaving(true);
@@ -370,8 +396,12 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
           <div className="flex-1 space-y-5 overflow-y-auto px-5 pb-4 pt-3">
         {photos.length > 0 ? (
           <div className="space-y-2">
-            <div className="relative overflow-hidden rounded-[12px] bg-sand">
+            <div className="relative cursor-pointer overflow-hidden rounded-[12px] bg-sand" onClick={onPreviewTap} role="button" aria-label="Photo principale du plat — touchez pour placer le point important" tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPhotoMeta((m) => m.map((mm, i) => (i === 0 ? { ...(mm ?? { width: 0, height: 0 }), focal: { x: 50, y: 50 } } : mm))); } }}>
               <img src={photos[0]} alt="Photo principale du plat" className="aspect-[4/3] w-full object-contain" />
+              {photoMeta[0]?.focal && (
+                <span aria-hidden className="pointer-events-none absolute z-10 rounded-full border-2 border-white shadow"
+                  style={{ left: `${photoMeta[0].focal.x}%`, top: `${photoMeta[0].focal.y}%`, width: 26, height: 26, transform: "translate(-50%, -50%)", backgroundColor: "rgba(0,0,0,0.35)" }} />
+              )}
               <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white">
                 {photos.length}/5 photo{photos.length > 1 ? "s" : ""}
               </span>
@@ -382,6 +412,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
                 </label>
               )}
             </div>
+            <p className="text-[12px] leading-snug text-muted">Touche la photo principale pour placer le point important (le plat) : il sera mémorisé et protégera le cadrage quand l’image est affichée dans un autre format.</p>
             <div className="flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
                 <div key={i} className="relative size-16 shrink-0 overflow-hidden rounded-[8px] border border-line bg-sand">

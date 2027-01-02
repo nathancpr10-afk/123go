@@ -521,3 +521,46 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 12/12, build, apercu 5173 a jour
   (plus aucun « ambient » dans Home.tsx).
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — MISSION MASONRY (EN TEST port 5173, non publie sur main)
+- Mission prioritaire utilisateur : systeme intelligent de scrolling et
+  d'affichage des photos facon Pinterest/Instagram/TikTok, apres audit.
+- Migration 008 (distante appliquee et verifiee + fichier local) :
+  dishes.photo_sizes jsonb (dimensions mesurees a l'import, alignees sur
+  photo_paths) et dishes.photo_focal jsonb (point focal premiere photo).
+  Mapping store (parsePhotoSizes/parsePhotoFocal), Dish/DishInput etendus,
+  saveDish ecrit les deux champs sans ecraser par du vide, restauration
+  depuis la corbeille conservee.
+- Import (image.ts) : nouvelle API fileToPhoto {dataUrl,width,height,focal}
+  (fileToDataUrl conservee en compat pour l'avatar). Point focal estime
+  automatiquement : grille 8x8 de detail (ecart-type de luminance),
+  centroide pondere (weightedCentroid teste). WebP adaptatif conserve :
+  le seau n'autorise que WebP/JPEG (politique + contrainte verifiees en
+  base), l'AVIF y serait rejete et son encodage est trop lent sur telephone.
+- Ratios (lib/photoRatio.ts) : dimensions base > photos locales de demo
+  (les 9 images semences 720x475 mesurees) > cache local de mesure
+  (localStorage ou-manger:photo-dims:v1, memorise au chargement).
+  Le composant Img reserve la vraie hauteur via aspect-ratio avant le
+  chargement de la photo (plus de saut), applique le point focal en
+  object-position, et mesure+memorise les dimensions inconnues.
+- Masonry (components/Masonry.tsx + lib/masonry.ts) : distribution gloutonne
+  dans la colonne la plus courte, hauteurs estimees par ratio naturel,
+  2 colonnes mobile / 3 (>=768px) / 4 (>=1024px), reconnecte au redimensionnement.
+  Applique a : la decouverte et les resultats de recherche (Home, remplace
+  le plein ecran et la grille 4/3), les menus des fiches vendeurs
+  (signature + autres plats), les favoris et recents (DishCard), le menu
+  de la fiche plat (proportions naturelles), la grille « Mes plats ».
+  Aucune fonctionnalite retiree : carrousel multi-photos (points), note,
+  favori, prix, vendeur, filtres et recherche boutiques inchanges.
+- Formulaire vendeur : dimensions et point focal de chaque photo importee
+  sont conserves ; toucher la photo principale place le point important
+  (marqueur visible, aide en dessous, Entree/couronne au clavier = centre).
+- Divers : cache media du service worker porte a 160 images (coquille v14) ;
+  lazy loading deja actif sur toutes les images ; classes absentes du bundle
+  precompile (gap-5, md:gap-5, md:rounded-[16px]) ajoutees explicitement
+  dans palette-braise-safran.css.
+- Verifie : typecheck, lint, unitaires 16/16 (colonnes, distribution,
+  centroide, ratios), build, regles et absence de l'ancien plein ecran
+  dans dist, apercu 5173 a jour. Pas de navigateur dans le sandbox :
+  controle visuel final sur le telephone de l'utilisateur.
+- En attente du retour de l'utilisateur avant publication sur main.

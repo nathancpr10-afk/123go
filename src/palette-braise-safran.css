@@ -72,7 +72,10 @@ body { background-image: none; }
 .opacity-85 { opacity: 0.85; }
 @media (min-width: 768px) {
   .md\:aspect-auto { aspect-ratio: auto; }
+  .md\:gap-5 { gap: 1.25rem; }
+  .md\:rounded-\[16px\] { border-radius: 16px; }
 }
+.gap-5 { gap: 1.25rem; }
 /* Quai plus fin (demande utilisateur 02/01) : la copie précompilée de la
    hauteur des onglets vaut encore 56px dans braise-safran.css. */
 .quai > a,

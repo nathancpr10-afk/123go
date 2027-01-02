@@ -3,6 +3,8 @@ import { Clock, Heart } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useCatalog } from "../../lib/catalog";
 import { DishCard } from "../../components/DishCard";
+import { Masonry } from "../../components/Masonry";
+import { dishPhotoRatio } from "../../lib/photoRatio";
 import { Button, EmptyState } from "../../components/ui";
 import { navigate } from "../../lib/router";
 
@@ -28,7 +30,7 @@ export default function Favorites() {
         {dishes.length === 0 ? (
           <EmptyState icon={<Heart size={26} />} title="Pas encore de favori" text="Touche le cœur sur un plat qui te fait envie : tu le retrouveras ici en un clin d'œil, même sans connexion." action={<Button onClick={() => navigate("/")}>Trouver mon prochain plat</Button>} />
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">{dishes.map((i) => <DishCard key={i.dish.id} item={i} />)}</div>
+          <Masonry items={dishes} heights={dishes.map((i) => 1 / dishPhotoRatio(i.dish) + 0.34)} renderItem={(i) => <DishCard item={i} />} />
         )}
       </div>
 
@@ -44,9 +46,7 @@ export default function Favorites() {
         {recent.length === 0 ? (
           <EmptyState icon={<Clock size={20} />} title="Rien ici pour l'instant" text="Ouvre la fiche d'un plat qui te fait envie : il apparaîtra ici, prêt à être retrouvé." />
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
-            {recent.map((i) => <DishCard key={i.dish.id} item={i} />)}
-          </div>
+          <Masonry items={recent} heights={recent.map((i) => 1 / dishPhotoRatio(i.dish) + 0.34)} renderItem={(i) => <DishCard item={i} />} />
         )}
       </section>
     </div>
