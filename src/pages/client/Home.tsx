@@ -20,7 +20,7 @@ function FeedSkeleton() {
     <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
       {[0, 1, 2, 3].map((i) => (
         <div key={i}>
-          <div className="aspect-[4/3] w-full animate-pulse rounded-[16px] bg-sand" />
+          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
           <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
           <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
         </div>
@@ -314,7 +314,7 @@ export default function Home() {
     <div className="relative">
       <div className="bg-orange" aria-hidden="true" />
 
-      <div className="feed-head relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
+      <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
         <h1 className="sr-only">Bien manger près de chez toi</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
@@ -398,13 +398,13 @@ export default function Home() {
               }
             />
           ) : (
-            <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+            <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
               {feedList.map((item) => {
                 return (
                   <article
                     key={item.dish.id}
                     onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                    className="group block min-w-0 cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+                    className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                   >
                     <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
                       {(() => {

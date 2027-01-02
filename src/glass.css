@@ -71,17 +71,31 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* La capsule flottante (loupe/filtre/carte) est en haut a droite :
-   le contenu de l'accueil demarre en dessous sur mobile. */
+/* Fil plein ecran mobile : un plat par ecran, photo qui remplit l'ecran.
+   Correctifs par rapport a l'ancienne version :
+   - object-fit cover force ici (en mobile uniquement) : la photo remplit
+     l'ecran sans etirement ; sur ordinateur, les cartes 4/3 gardent contain.
+   - les points du carrousel sont en haut au centre, au lieu d'etre caches
+     sous la barre de navigation en bas. */
 @media (max-width:767px) {
-  .feed-head { padding-top:72px !important; }
+  html:has(.fil) { scroll-snap-type:y mandatory; }
+  div:has(> .fil) { padding:0 !important; max-width:none !important; }
+  .fil { gap:0 !important; }
+  .fil > article { position:relative; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article:active { transform:none; }
+  .fil > article > div:first-child { height:100dvh !important; min-height:0 !important; border-radius:0 !important; box-shadow:none; }
+  .fil > article > div:first-child::after { content:none; }
+  .fil > article > div:first-child img { object-fit:cover !important; }
+  .fil > article > div:first-child > button { top:80px !important; bottom:auto !important; z-index:2; }
+  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; text-shadow:0 1px 4px rgb(0 0 0 / .8); }
+  .fil > article > div:last-child, .fil > article > div:last-child * { color:#fff !important; }
+  .fil > article > div:last-child h2 { font-size:22px; }
+  .fil [role="tablist"] { top:76px !important; bottom:auto !important; }
+  main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
+  main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
+  main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
 }
-
-/* Accueil mobile : cartes 4/3 empilees (plus de fil plein ecran 100dvh).
-   L'ancien bloc forcais le cadre photo a height:100dvh !important : il ecrasait
-   le cadre 4/3, etirait visuellement les photos et cachait les points du
-   carrousel sous la barre de navigation. Les cartes gardent leur cadre et
-   leurs points, au-dessus de la barre. */
+@media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
 
 /* ===== Liquid Glass — navigation basse existante ===== */
@@ -239,6 +253,9 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   pointer-events:none;
 }
 .dish-rating svg { fill:#D99A24; color:#B27E15; }
+@media (max-width:767px) {
+  .dish-rating { bottom:calc(96px + env(safe-area-inset-bottom)); }
+}
 /* Note du plat : collee en bas a droite de la photo (l'ancien decalage de
    96 px datait du fil plein ecran et la faisait flotter au milieu du plat). */
 
@@ -395,7 +412,9 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 @media (max-width:767px) {
   .fil > article .dish-price { font-size: 28px; }
   .fil > article .dish-price .price-unit { font-size: 14px; }
-  /* Le texte du plat est sous la photo (plus de superposition plein ecran) : couleurs normales. */
+  .fil > article > div:last-child .feed-vendor-name,
+  .fil > article > div:last-child .feed-location-detail,
+  .fil > article > div:last-child .feed-location-detail svg { color: #FFFFFF !important; }
 }
 
 

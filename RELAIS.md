@@ -458,3 +458,27 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 12/12, build, regles .feed-head et
   retrait du decalage 96 px presents/absents dans dist, apercu 5173 a jour.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture : le fil en cartes empilees est « un
+  massacre » (photo en petit timbre au milieu de grands vides, capsule qui
+  mange les titres, points en barre noire illisible) ; il veut le plein
+  ecran. Le fil plein ecran mobile est RESTAURE (un plat par ecran,
+  defilement magnetique, texte en superposition en bas au-dessus du quai),
+  mais avec les correctifs des plaintes precedentes :
+  - plus d'etirement : object-fit est desormais reellement applique
+    (style direct + regle palette) ; en mobile plein ecran, cover force
+    par CSS scope .fil (remplit l'ecran, jamais etire) ; sur ordinateur,
+    les cartes 4/3 gardent contain ;
+  - points du carrousel deplies en haut au centre (top:76px) : plus jamais
+    caches sous la barre de navigation ;
+  - pastille de note recollee en bas a droite au-dessus du quai (96px) ;
+  - titres en bas a gauche en blanc au-dessus du quai : la capsule flottante
+    ne les recouvre plus ; squelette de chargement revenu en plein ecran.
+- La photo « Alloco » de la capture est une capture d'ecran (bandes noires
+  et logo cuits dans l'image) : en plein ecran elle remplit l'ecran ;
+  le recadrage automatique des bandes s'appliquera si elle est reimportee.
+- Verifie : typecheck, lint, unitaires 12/12, build, presence dans dist des
+  regles plein ecran (article/frame 100dvh, cover mobile, points top:76px,
+  note 96px) et absence de l'ancien .feed-head ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
