@@ -71,26 +71,21 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* Fil plein ecran mobile : un plat par ecran, photo qui remplit l'ecran.
-   Correctifs par rapport a l'ancienne version :
-   - object-fit cover force ici (en mobile uniquement) : la photo remplit
-     l'ecran sans etirement ; sur ordinateur, les cartes 4/3 gardent contain.
-   - les points du carrousel sont en haut au centre, au lieu d'etre caches
-     sous la barre de navigation en bas. */
+/* Fil plein ecran mobile : un plat par ecran, mais la photo s'affiche
+   ENTIERE (contain, jamais zoomee ni coupee) dans l'espace au-dessus du
+   texte ; le fond ambiant floute de l'image remplit le reste de l'ecran.
+   Le texte est sous la photo, sur fond clair, au-dessus de la barre de
+   navigation : les points du carrousel restent visibles en bas de la photo. */
 @media (max-width:767px) {
   html:has(.fil) { scroll-snap-type:y mandatory; }
   div:has(> .fil) { padding:0 !important; max-width:none !important; }
   .fil { gap:0 !important; }
-  .fil > article { position:relative; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding-bottom:calc(78px + env(safe-area-inset-bottom)); scroll-snap-align:start; scroll-snap-stop:always; }
   .fil > article:active { transform:none; }
-  .fil > article > div:first-child { height:100dvh !important; min-height:0 !important; border-radius:0 !important; box-shadow:none; }
+  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:0 !important; box-shadow:none; background:#1b1712; }
   .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:first-child img { object-fit:cover !important; }
-  .fil > article > div:first-child > button { top:80px !important; bottom:auto !important; z-index:2; }
-  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; text-shadow:0 1px 4px rgb(0 0 0 / .8); }
-  .fil > article > div:last-child, .fil > article > div:last-child * { color:#fff !important; }
+  .fil > article > div:last-child { flex:0 0 auto; padding:12px 16px 0; }
   .fil > article > div:last-child h2 { font-size:22px; }
-  .fil [role="tablist"] { top:76px !important; bottom:auto !important; }
   main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
   main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
   main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
@@ -121,10 +116,10 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   isolation:isolate;
   width:min(336px, calc(100% - 24px));
   padding:5px;
-  border:1px solid rgb(255 255 255 / .82);
+  border:1px solid rgb(255 255 255 / .55);
   border-radius:999px;
-  background-color:rgb(255 255 255 / .42);
-  background-image:linear-gradient(135deg,rgb(255 255 255 / .50),rgb(255 255 255 / .26) 52%,rgb(255 255 255 / .46));
+  background-color:rgb(255 255 255 / .20);
+  background-image:linear-gradient(135deg,rgb(255 255 255 / .30),rgb(255 255 255 / .10) 52%,rgb(255 255 255 / .22));
   -webkit-backdrop-filter:blur(28px) saturate(1.2);
   backdrop-filter:blur(28px) saturate(1.2);
   box-shadow:0 16px 38px rgb(23 25 27 / .16),0 3px 10px rgb(23 25 27 / .08),inset 0 1px 0 rgb(255 255 255 / .92),inset 0 -1px 0 rgb(255 255 255 / .3);
@@ -253,9 +248,6 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   pointer-events:none;
 }
 .dish-rating svg { fill:#D99A24; color:#B27E15; }
-@media (max-width:767px) {
-  .dish-rating { bottom:calc(96px + env(safe-area-inset-bottom)); }
-}
 /* Note du plat : collee en bas a droite de la photo (l'ancien decalage de
    96 px datait du fil plein ecran et la faisait flotter au milieu du plat). */
 
@@ -412,9 +404,7 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 @media (max-width:767px) {
   .fil > article .dish-price { font-size: 28px; }
   .fil > article .dish-price .price-unit { font-size: 14px; }
-  .fil > article > div:last-child .feed-vendor-name,
-  .fil > article > div:last-child .feed-location-detail,
-  .fil > article > div:last-child .feed-location-detail svg { color: #FFFFFF !important; }
+  /* Texte sous la photo sur fond clair : couleurs normales du flux. */
 }
 
 

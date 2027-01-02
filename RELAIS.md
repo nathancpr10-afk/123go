@@ -482,3 +482,26 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   regles plein ecran (article/frame 100dvh, cover mobile, points top:76px,
   note 96px) et absence de l'ancien .feed-head ; apercu 5173 a jour.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture du fil plein ecran : « ca zoom sur
+  l'image et on ne voit presque rien » + demande de rendre la barre de
+  navigation transparente « liquid glass ».
+- Photo zoomee corrigee : le cover du plein ecran coupait les bords
+  (photo serree au centre, presque rien visible). Le fil mobile devient
+  une page par plat : la photo s'affiche ENTIERE (contain) dans l'espace
+  au-dessus du texte, avec un fond ambiant (la meme photo floue plein
+  cadre derriere, objet « ambient » du composant Img) pour remplir
+  l'ecran sans zoom ni coupe ; le texte repasse sous la photo sur fond
+  clair, au-dessus du quai ; les points reviennent en bas de la photo,
+  visibles ; la pastille de note est recollee en bas a droite de la photo.
+  Sur ordinateur, les cartes 4/3 gagnent aussi le fond ambiant derriere
+  les photos portrait.
+- Quai liquid glass vraiment transparent : le fond blanc a 68 % du quai
+  venait d'une regle !important de palette-braise-safran.css qui ecrasait
+  glass.css. Alpha descendu a 26 % (degrade .34/.12/.24, bordure .60),
+  flou depoli 24 px conserve : la photo se voit derriere la barre.
+  Le mode economie de donnees garde son fond plein (volontaire).
+- Verifie : typecheck, lint, unitaires 12/12, build ; regle finale du quai
+  en dist = #f4f4f242 (26 %) avec blur 24px ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
