@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef } from "react";
 import { WifiOff, Lock } from "./components/icons";
 import { StoreProvider, useStore } from "./store/store";
 import { migrateStorage } from "./lib/storage";
@@ -22,24 +22,6 @@ import Storefront from "./pages/vendor/Storefront";
 import Subscription from "./pages/vendor/Subscription";
 
 migrateStorage();
-
-/**
- * Règle persistante : un vendeur qui rouvre la PWA retrouve son espace vendeur.
- * `clientMode` (sessionStorage) mémorise uniquement un passage volontaire côté client pendant la session en cours.
- */
-function useLaunchRedirect() {
-  useState(() => {
-    try {
-      const h = window.location.hash;
-      if (h && h !== "#" && h !== "#/") return;
-      const db = JSON.parse(localStorage.getItem("ou-manger:db:v1") ?? "null");
-      const acc = db?.accounts?.find((a: { id: string }) => a.id === db.sessionAccountId);
-      if (acc?.role === "vendor" && !sessionStorage.getItem("ou-manger:clientMode")) {
-        window.history.replaceState(null, "", acc.vendorId ? "#/pro" : "#/inscription/commerce");
-      }
-    } catch { /* ignore */ }
-  });
-}
 
 function NetworkBanner() {
   const online = useOnline();
@@ -97,8 +79,20 @@ const PAGE_TITLES: Record<string, string> = {
 
 function Routes() {
   const { path } = useRoute();
-  const { recovered, db } = useStore();
+  const { recovered, db, loading, account, myVendor } = useStore();
   useScrollRestoration(path);
+  // Règle persistante : un vendeur qui rouvre la PWA retrouve son espace vendeur.
+  // `clientMode` (sessionStorage) mémorise uniquement un passage volontaire côté client pendant la session en cours.
+  const launched = useRef(false);
+  useEffect(() => {
+    if (loading || launched.current) return;
+    launched.current = true;
+    const h = window.location.hash;
+    if (h && h !== "#" && h !== "#/") return;
+    if (account?.role === "vendor" && !sessionStorage.getItem("ou-manger:clientMode")) {
+      navigate(myVendor ? "/pro" : "/inscription/commerce", { replace: true });
+    }
+  }, [loading, account, myVendor]);
   // Titre de l'onglet et de l'historique adapté à la page affichée.
   const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
   useEffect(() => {
@@ -136,7 +130,6 @@ function Routes() {
 }
 
 export default function App() {
-  useLaunchRedirect();
   return (
     <ToastProvider>
       <StoreProvider>

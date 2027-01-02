@@ -262,3 +262,18 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Skills d'animation (MIT, Emil Kowalski) dans `.agents/skills/`.
 - Vérifié : unitaires 9/9, parcours, partage, base 48/48. Non vérifié : vrai téléphone, installation réelle, hors ligne, npm audit (réseau coupé).
 - Reste : compte Supabase + envoi d'e-mails, couche de données en ligne, rapports sécurité, conditions et confidentialité, sauvegardes, formalités données personnelles.
+
+### 02/01/2027 — Arena — TERMINÉ (publié sur main)
+- Supabase branché : Auth e-mail (numéro = e-mail fictif `@tel.ou-manger.app`, confirmation
+  automatique activée), PostgREST/RLS pour boutiques, plats, avis, favoris et statistiques
+  (`record_event`), photos dans le bucket Storage `photos`. Le store n'utilise plus le
+  `localStorage` que pour les favoris invité.
+- Migration 007 appliquée au projet `ou-manger` : colonne `profiles.role` (lue par le trigger
+  d'inscription) et photos de démo locales autorisées. Base alimentée avec la démo existante :
+  21 comptes, 7 boutiques, 24 plats, 14 avis, 3 favoris, historique d'événements 6 mois.
+  Compte démo vendeur : 70 11 22 33 / demo1234 (bouton sur l'écran de connexion).
+- CSP de `index.html` élargie à l'hôte Supabase ; service worker en v9.
+- Vérifié : typecheck, lint, unitaires 9/9, build `dist/index.html` 505 404 octets.
+  Non revérifié : E2E/UX/perf, `test:db` local, vrai téléphone.
+- Reste : interface d'administration (RPC `admin_*` prêtes côté base), e-mails de
+  confirmation/récupération si l'autoconfirmation est désactivée, sauvegardes.

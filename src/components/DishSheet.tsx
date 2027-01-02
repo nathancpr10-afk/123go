@@ -111,13 +111,13 @@ export function DishSheet() {
       <p className="mt-1 text-[12px] text-muted">Touche les étoiles pour noter.</p>
       <StarInput
         value={account ? (db.reviews.find((r) => r.vendorId === item.vendor.id && r.accountId === account.id && r.dishId === item.dish.id)?.rating ?? 0) : 0}
-        onChange={(stars) => {
+        onChange={async (stars) => {
           if (!account) {
             navigate(`/connexion?next=${encodeURIComponent(`/?plat=${item.dish.id}`)}`);
             return;
           }
           const oldReview = db.reviews.find((r) => r.vendorId === item.vendor.id && r.accountId === account.id && r.dishId === item.dish.id);
-          const result = addReview({ vendorId: item.vendor.id, dishId: item.dish.id, rating: stars, comment: oldReview?.comment ?? "", quartier: oldReview?.quartier ?? "" });
+          const result = await addReview({ vendorId: item.vendor.id, dishId: item.dish.id, rating: stars, comment: oldReview?.comment ?? "", quartier: oldReview?.quartier ?? "" });
           if (result.ok) toast("Merci pour votre note");
           else toast(result.error, "error");
         }}

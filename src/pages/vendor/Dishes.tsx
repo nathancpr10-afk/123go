@@ -69,8 +69,8 @@ export default function Dishes() {
     });
   };
 
-  const duplicateDish = (dish: Dish) => {
-    const r = saveDish(null, {
+  const duplicateDish = async (dish: Dish) => {
+    const r = await saveDish(null, {
       name: `${dish.name} (copie)`, description: dish.description, price: dish.price,
       category: dish.category, customCategory: dish.customCategory, photo: dish.photo, photos: dish.photos, available: false,
     });
@@ -121,7 +121,7 @@ export default function Dishes() {
       <h1 className="verre-texte vendor-menu-title font-display text-3xl font-extrabold">Mon menu</h1>
       <Button className="vendor-add-fab" onClick={() => setEditing("new")}><Plus size={18} />Ajouter</Button>
 
-      {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">Espace de stockage de l'appareil plein : vos dernières modifications risquent de ne pas être conservées. Supprimez des photos volumineuses.</p>}
+      {storageError && <p role="alert" className="mt-4 rounded-xl bg-closed-bg p-3 text-sm font-medium text-closed-ink">La dernière modification n'a pas pu être enregistrée en ligne. Vérifiez votre connexion, puis réessayez.</p>}
 
       {dishes.length === 0 ? (
         <EmptyState icon={<UtensilsCrossed size={20} />} title="Aucun plat en ligne" text="Ajoutez votre premier plat en moins d'une minute avec le bouton Ajouter." />
@@ -336,7 +336,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [dish, onClose]);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanCustomCategory = customCategory.trim().replace(/\s+/g, " ");
     if (category === "custom" && cleanCustomCategory.length < 2) {
@@ -351,7 +351,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
       customCategory: category === "custom" ? cleanCustomCategory : undefined,
       photo: photos[0] ?? photo, photos, available,
     };
-    const r = saveDish(existing?.id ?? null, input);
+    const r = await saveDish(existing?.id ?? null, input);
     if (!r.ok) return setError(r.error);
     toast(existing ? "Plat modifié" : "Plat ajouté à votre menu");
     onClose();

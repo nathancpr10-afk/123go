@@ -61,15 +61,15 @@ export default function VendorPage({ id }: { id: string }) {
   const opinions = reviews.filter((r) => r.comment);
   const mine = account ? reviews.find((r) => r.accountId === account.id) : undefined;
   const login = () => navigate(`/connexion?next=${encodeURIComponent(`/vendeur/${id}`)}`);
-  const rate = (stars: number) => {
+  const rate = async (stars: number) => {
     if (!account) return login();
-    const r = addReview({ vendorId: id, rating: stars, comment: "", quartier: "" });
+    const r = await addReview({ vendorId: id, rating: stars, comment: "", quartier: "" });
     toast(r.ok ? "Merci pour votre note" : r.error, r.ok ? "ok" : "error");
   };
-  const publish = () => {
+  const publish = async () => {
     if (!account) return login();
     if (text.trim().length < 3) return setError("Écrivez quelques mots.");
-    const r = addReview({ vendorId: id, rating: 0, comment: text, quartier: "" });
+    const r = await addReview({ vendorId: id, rating: 0, comment: text, quartier: "" });
     if (!r.ok) return setError(r.error);
     setText("");
     toast("Avis publié");

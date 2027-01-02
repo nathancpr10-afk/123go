@@ -32,7 +32,7 @@ export default function Storefront() {
 
   // Si le choix du vendeur correspond à ses horaires, ils reprennent la main.
   const toggleOpen = (open: boolean) => {
-    updateVendor({ forceClosed: !open && scheduled, forceOpen: open && !scheduled });
+    void updateVendor({ forceClosed: !open && scheduled, forceOpen: open && !scheduled });
     toast(open ? "Boutique ouverte" : "Boutique fermée");
   };
 
@@ -71,8 +71,8 @@ export default function Storefront() {
               preciseLocation: v.preciseLocation,
             }}
             submitLabel="Enregistrer"
-            onSubmit={(input) => {
-              const r = updateVendor(input);
+            onSubmit={async (input) => {
+              const r = await updateVendor(input);
               if (r.ok) setEditing(false);
               toast(r.ok ? "Boutique mise à jour" : r.error, r.ok ? "ok" : "error");
               return r;
