@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { ArrowLeft, LocateFixed, Navigation, Store } from "../../components/icons";
+import { ArrowLeft, LocateFixed, Navigation, Store, MessageCircle } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate } from "../../lib/router";
@@ -308,9 +308,16 @@ export default function MapPage() {
             </button>
             <a
               href={directionsUrl(selected)} target="_blank" rel="noopener noreferrer" onClick={() => track(selected.id, "directions")}
-              className="jeton flex h-12 min-w-0 flex-1 items-center justify-center gap-3 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
+              className="jeton jeton-doux cta-route flex h-12 shrink-0 items-center justify-center gap-2 rounded-full border border-brand/45 bg-brand/10 px-4 text-[14px] font-extrabold text-ink active:scale-[0.98]"
             >
               <Navigation size={17} />Itinéraire
+            </a>
+            <a
+              href={`https://wa.me/226${selected.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${selected.name}, est-ce que vos plats sont disponibles aujourd'hui ?`)}`}
+              target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(selected.id, "whatsapp")}
+              className="jeton cta-wa flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
+            >
+              <MessageCircle size={17} />WhatsApp
             </a>
           </div>
         </div>

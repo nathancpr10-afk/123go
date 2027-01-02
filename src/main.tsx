@@ -2,13 +2,18 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./lib/storage";
 import App from "./App";
+import { ErrorBoundary } from "./components/ErrorBoundary";
+import { installCrashReporting } from "./lib/crash";
 import { initAppearance } from "./lib/theme";
 
+installCrashReporting();
 initAppearance();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </StrictMode>
 );
 

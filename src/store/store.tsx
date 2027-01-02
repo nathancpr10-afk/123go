@@ -59,6 +59,8 @@ interface Store {
   favorites: Favorites;
   /** Une écriture en ligne a échoué et a été annulée ; message générique à l'écran. */
   storageError: boolean;
+  /** Le catalogue en ligne n'a pas pu être chargé. */
+  loadError: boolean;
   refresh: () => Promise<void>;
   signUp: (i: { role: Role; name: string; identifier: string; password: string }) => Promise<Result<Account>>;
   signIn: (identifier: string, password: string) => Promise<Result<Account>>;
@@ -199,6 +201,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [guestFavs, setGuestFavs] = useState<string[]>(() => readGuestFavs());
   const [settings, setSettings] = useState<{ launchFree: boolean; trialDays: number | null }>({ launchFree: true, trialDays: null });
   const [storageError, setStorageError] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -239,6 +242,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       restSelect<ReviewRow>("reviews", "select=id,vendor_id,dish_id,author_name,rating,comment,quartier,created_at&order=created_at.desc&limit=1000"),
       restSelect<{ key: string; value: unknown }>("app_settings", "select=key,value"),
     ]);
+    setLoadError(vs.status === "rejected" || ds.status === "rejected");
     if (vs.status === "fulfilled") setVendors(vs.value.map(mapVendor));
     if (ds.status === "fulfilled") setDishes(ds.value.map(mapDish));
     if (rs.status === "fulfilled") setReviews(rs.value.map(mapReview));
@@ -876,6 +880,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     recovered: false,
     favorites,
     storageError,
+    loadError,
     refresh,
     signUp,
     signIn,
