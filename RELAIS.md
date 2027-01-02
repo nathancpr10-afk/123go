@@ -775,3 +775,19 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   cle de session absente de dist et de l'apercu 5173, logo servi (200),
   unitaires 16/16.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Promotions, nouveautes et preferences d'e-mails supprimees
+- Demande utilisateur : supprimer « promotion et nouveautes » ainsi que les
+  preferences d'e-mail.
+- Page d'aide (src/pages/client/Help.tsx) : toute la section « Preferences
+  d'e-mails » est retiree, avec son interrupteur « Promotions et
+  nouveautes », son etat promoOptIn et son enregistrement localStorage
+  ou-manger:email:promo. L'import Switch devenu inutile est retire.
+- Nettoyage sur l'appareil : a l'ouverture de la page d'aide, l'ancienne
+  cle ou-manger:email:promo est effacee du stockage local.
+- Aucune autre page n'affichait ces preferences (verifie : Account.tsx ne
+  mentionne deja plus que l'aide elle-meme). L'ancien app-bundle.js non
+  importe par main.js contient encore l'ancien texte mais n'est plus servi.
+- SW v25. Verifie : typecheck, lint, unitaires 16/16, build, mentions
+  absentes de dist et de l'apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

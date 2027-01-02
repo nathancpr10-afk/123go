@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useEffect } from "react";
 import { ArrowLeft, ChevronDown, Mail } from "../../components/icons";
 import { useStore } from "../../store/store";
 import { navigate } from "../../lib/router";
-import { Switch } from "../../components/ui";
 import { SUPPORT_EMAIL } from "../../lib/config";
 
 const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
@@ -30,14 +29,11 @@ const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
 
 export default function Help() {
   const { account, role } = useStore();
-  const [promoOptIn, setPromoOptIn] = useState(
-    () => { try { return localStorage.getItem("ou-manger:email:promo") === "1"; } catch { return false; } }
-  );
-
-  const togglePromo = (v: boolean) => {
-    setPromoOptIn(v);
-    try { localStorage.setItem("ou-manger:email:promo", v ? "1" : "0"); } catch { /* stockage indisponible */ }
-  };
+  // Les preferences d'e-mails (promotions et nouveautes) ont ete retirees :
+  // on efface aussi l'ancienne valeur enregistree sur cet appareil.
+  useEffect(() => {
+    try { localStorage.removeItem("ou-manger:email:promo"); } catch { /* stockage indisponible */ }
+  }, []);
 
   const context = account
     ? `Compte : ${account.name} (${account.id}, ${role})`
@@ -93,19 +89,6 @@ export default function Help() {
         </section>
       ))}
 
-      <section className="mt-7 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
-        <h2 className="font-display text-[16px] font-bold">Préférences d'e-mails</h2>
-        <p className="mt-0.5 text-[12.5px] text-muted">
-          Les e-mails essentiels (sécurité, compte, paiements, abonnements) restent toujours actifs.
-        </p>
-        <div className="mt-3 flex items-center justify-between gap-3 border-t border-line pt-3">
-          <div>
-            <p className="text-[14px] font-semibold text-ink">Promotions et nouveautés</p>
-            <p className="text-[12px] text-muted">Vos préférences sont enregistrées sur cet appareil.</p>
-          </div>
-          <Switch checked={promoOptIn} onChange={togglePromo} label="Promotions et nouveautés" />
-        </div>
-      </section>
     </div>
   );
 }
