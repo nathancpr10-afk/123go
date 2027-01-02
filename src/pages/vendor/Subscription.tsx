@@ -104,11 +104,11 @@ export default function Subscription() {
       </section>
 
       <section className="rounded-[8px] border border-dashed border-ink/25 bg-surface p-4 text-[13px] text-muted">
-        <p className="font-bold text-ink">Offre de lancement</p>
+        <p className="font-bold text-ink">Bonne nouvelle : c'est gratuit pour démarrer</p>
         <p className="mt-1">
           {LAUNCH_FREE
-            ? "Pendant le lancement, l'abonnement reste gratuit jusqu'à nouvel ordre. Aucun code PIN n'est jamais demandé dans Où Manger."
-            : "Tous les vendeurs inscrits pendant le lancement bénéficient du 1er mois gratuit. Aucun code PIN n'est jamais demandé dans Où Manger."}
+            ? "Pendant le lancement, ton abonnement est à 0 F : ouvre ta boutique, vends tes plats, et commence par gagner — pas par payer. Et jamais, au grand jamais, on ne te demande un code PIN ici."
+            : "Ton premier mois est offert : tu te fais connaître d'abord, tu paieras ensuite. Et jamais on ne te demande un code PIN ici."}
         </p>
       </section>
 
@@ -175,7 +175,7 @@ export default function Subscription() {
           </Field>
 
           <p className="rounded-[12px] bg-sand/70 p-3 text-[12.5px] leading-relaxed text-muted">
-            <strong className="text-ink">Lancement :</strong> aucun paiement n'est débité ici. La vérification du paiement sera activée une fois le service de paiement connecté.
+            <strong className="text-ink">Lancement :</strong> rien n'est débité ici, promis. Le paiement ne sera activé qu'une fois le service connecté — et on te préviendra avant.
           </p>
 
           <Button full className="h-14 rounded-[16px] text-[15px]" onClick={confirm}>Envoyer la demande</Button>

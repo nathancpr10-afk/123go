@@ -7,24 +7,24 @@ import { SUPPORT_EMAIL } from "../../lib/config";
 
 const FAQ: { title: string; items: { q: string; a: string }[] }[] = [
   { title: "Pour les clients", items: [
-    { q: "Comment récupérer un plat ?", a: "Ouvrez le plat, touchez « Itinéraire » et allez le chercher sur place. Pour une question, contactez le support par e-mail. Où Manger ne livre pas et ne prend pas de paiement." },
-    { q: "Le support ne répond pas", a: "Vérifiez les horaires de la boutique et réessayez plus tard. Pour une assistance, utilisez le lien e-mail en haut de cette page." },
-    { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques n'ont qu'une position approximative du quartier. Lisez le repère ou le secteur indiqué dans « Infos pratiques » et contactez le support par e-mail." },
-    { q: "Le plat est épuisé ou le prix a changé", a: "Sur la page du plat, touchez « Signaler un souci » et choisissez la raison. Confirmez toujours le prix avec le vendeur avant de vous déplacer." },
-    { q: "Comment donner un avis ?", a: "Connectez-vous, ouvrez la boutique et descendez jusqu'à « Avis des clients ». Touchez les étoiles pour noter, puis racontez votre expérience : propreté, qualité, accueil." },
+    { q: "Comment récupérer un plat ?", a: "Tu repères le plat, tu touches « Itinéraire », et tu passes le chercher directement au maquis. Pas de livraison qui traîne, pas d'attente au téléphone : tu sais où tu vas, et tu sais à quelle heure tu manges." },
+    { q: "Le support ne répond pas", a: "Vérifie d'abord les horaires de la boutique : elle est peut-être fermée à cette heure-ci. Si le souci reste, écris-nous via le lien e-mail en haut de cette page — on te répond." },
+    { q: "L'itinéraire ne mène pas au bon endroit", a: "Certaines boutiques donnent seulement leur quartier, pas leur adresse exacte. Lis bien le repère indiqué dans « Infos pratiques » avant de partir — et en cas de doute, écris au vendeur via WhatsApp : il te guidera." },
+    { q: "Le plat est épuisé ou le prix a changé", a: "Touche « Signaler un souci » sur la page du plat pour nous prévenir. Et avant de te déplacer, confirme toujours le prix avec le vendeur : pas de mauvaise surprise en arrivant." },
+    { q: "Comment donner un avis ?", a: "Ton avis aide les autres à bien manger — et il pousse les vendeurs à mieux faire. Connecte-toi, ouvre la boutique, touche les étoiles, et raconte : c'était bon ? propre ? bien accueilli ?" },
   ] },
   { title: "Pour les vendeurs", items: [
-    { q: "Comment ouvrir ma boutique ?", a: "Dans « Compte », créez votre boutique avec le même compte. Ajoutez ensuite vos plats depuis « Boutique », puis « Mes plats »." },
-    { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Boutique », coupez l'interrupteur tout en haut. Pour un seul plat, allez dans « Mes plats » et mettez-le sur « Épuisé »." },
-    { q: "Comment modifier les informations de ma boutique ?", a: "Dans « Boutique », touchez votre profil pour modifier le contact, le quartier, le repère ou le secteur, puis « Enregistrer »." },
-    { q: "Ma boutique n'apparaît pas aux clients", a: "Vérifiez que vous avez au moins un plat, que la boutique est complète (quartier, numéro, horaires) et regardez l'état de votre abonnement dans « Compte »." },
-    { q: "Comment faire de bonnes photos ?", a: "Photographiez à la lumière du jour, l'assiette entière, sur un fond propre. Vous pouvez mettre jusqu'à 5 photos par plat." },
-    { q: "Combien coûte l'abonnement ?", a: "Il est gratuit pendant le lancement, jusqu'à nouvel ordre. Rien n'est prélevé automatiquement." },
+    { q: "Comment ouvrir ma boutique ?", a: "En deux minutes chrono : crée ton compte vendeur, décris ta boutique, puis ajoute tes plats avec de belles photos. Les clients du quartier peuvent te trouver dès aujourd'hui." },
+    { q: "Comment fermer quand je n'ai plus rien ?", a: "Dans « Boutique », coupe l'interrupteur tout en haut : ta boutique passe en fermée, net et sans explication à donner. Pour un seul plat, mets-le plutôt en « Épuisé » depuis « Mes plats »." },
+    { q: "Comment modifier les informations de ma boutique ?", a: "Dans « Boutique », touche ta boutique pour changer le contact, le quartier, le repère ou les horaires, puis « Enregistrer ». Tes clients voient la mise à jour aussitôt." },
+    { q: "Ma boutique n'apparaît pas aux clients", a: "Trois choses à vérifier : au moins un plat bien publié, une boutique bien remplie (quartier, numéro, horaires), et un abonnement en règle dans « Profil ». Si tout est bon, les clients te verront." },
+    { q: "Comment faire de bonnes photos ?", a: "Une belle photo, c'est souvent un client de plus. Photographie ton plat en pleine lumière, l'assiette entière, sur un fond propre — et mets jusqu'à 5 photos : quand les clients voient, ils ont envie de goûter." },
+    { q: "Combien coûte l'abonnement ?", a: "Pendant le lancement, c'est 0 F : tu ouvres ta boutique, tu vends, et tu ne paies rien. Quand ce sera payant, on te le dira clairement — jamais de prélèvement surprise." },
   ] },
   { title: "Compte et application", items: [
-    { q: "J'ai oublié mon mot de passe", a: "La récupération automatique n'existe pas encore. Contactez le support par e-mail en indiquant le numéro utilisé à l'inscription." },
-    { q: "Mes données ont disparu", a: "Les comptes et les plats sont enregistrés sur votre téléphone. Effacer les données du navigateur les supprime." },
-    { q: "Comment mettre Où Manger sur mon écran d'accueil ?", a: "Dans le menu du navigateur, choisissez « Ajouter à l'écran d'accueil »." },
+    { q: "J'ai oublié mon mot de passe", a: "Pas de panique : écris au support (lien en haut de cette page) avec le numéro ou l'e-mail utilisé à l'inscription. On t'aidera à retrouver l'accès à ton compte." },
+    { q: "Mes données ont disparu", a: "Bonne nouvelle : tes comptes, tes plats et tes favoris vivent en ligne. Tu changes de téléphone ? Reconnecte-toi, et tout est là. Seuls les favoris « invité » restent sur l'appareil." },
+    { q: "Comment mettre Où Manger sur mon écran d'accueil ?", a: "Dans le menu de ton navigateur, choisis « Ajouter à l'écran d'accueil » : Où Manger s'installera à portée de doigt sur ton écran, comme une vraie appli." },
   ] },
 ];
 
@@ -58,7 +58,7 @@ export default function Help() {
 
       <h1 className="verre-texte font-display text-2xl font-bold tracking-[-0.02em]">Aide et assistance</h1>
       <p className="mt-1 text-[14px] text-muted">
-        Une question sur un compte, une boutique ou un abonnement ?
+        Une question ? Écris-nous, on te répond simplement.
       </p>
 
       <section className="mt-5 grid gap-2 sm:grid-cols-2">

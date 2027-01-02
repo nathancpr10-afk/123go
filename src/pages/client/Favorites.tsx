@@ -26,7 +26,7 @@ export default function Favorites() {
       <h1 className="verre-texte font-display text-4xl font-extrabold tracking-[-0.02em]">Mes favoris</h1>
       <div className="mt-6">
         {dishes.length === 0 ? (
-          <EmptyState icon={<Heart size={26} />} title="Pas encore de plat favori" text="Touchez le cœur d'un plat pour le retrouver ici, même sans connexion." action={<Button onClick={() => navigate("/")}>Découvrir des plats</Button>} />
+          <EmptyState icon={<Heart size={26} />} title="Pas encore de favori" text="Touche le cœur sur un plat qui te fait envie : tu le retrouveras ici en un clin d'œil, même sans connexion." action={<Button onClick={() => navigate("/")}>Trouver mon prochain plat</Button>} />
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">{dishes.map((i) => <DishCard key={i.dish.id} item={i} />)}</div>
         )}
@@ -42,7 +42,7 @@ export default function Favorites() {
           )}
         </div>
         {recent.length === 0 ? (
-          <EmptyState icon={<Clock size={20} />} title="Aucun plat consulté récemment" text="Ouvrez la fiche d'un plat pour le retrouver ici." />
+          <EmptyState icon={<Clock size={20} />} title="Rien ici pour l'instant" text="Ouvre la fiche d'un plat qui te fait envie : il apparaîtra ici, prêt à être retrouvé." />
         ) : (
           <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-3 md:gap-x-5 lg:grid-cols-4">
             {recent.map((i) => <DishCard key={i.dish.id} item={i} />)}

@@ -292,7 +292,7 @@ export default function Home() {
       <div className="bg-orange" aria-hidden="true" />
 
       <div className="relative z-10 mx-auto max-w-[480px] px-4 pb-10 pt-3 md:max-w-5xl">
-        <h1 className="sr-only">Plats près de chez vous</h1>
+        <h1 className="sr-only">Bien manger près de chez toi</h1>
         {/* Recherche sobre intégrée + bouton Filtrer */}
         <form role="search" onSubmit={(e) => e.preventDefault()} className="mb-6 hidden items-center gap-2.5 md:flex">
           <div className="relative min-w-0 flex-1">
@@ -302,7 +302,7 @@ export default function Home() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               aria-label="Rechercher un plat ou un maquis"
-              placeholder="Plat, maquis, quartier..."
+              placeholder="Une envie ? Un plat, un maquis, un quartier..."
               className="h-12 w-full min-w-0 rounded-[14px] border border-white/[0.07] bg-surface pl-11 pr-10 text-[15px] text-ink shadow-[0_4px_20px_rgba(0,0,0,0.3)] placeholder:text-muted focus:border-brand focus:outline-none"
             />
             {q && (
@@ -361,11 +361,11 @@ export default function Home() {
           {feedList.length === 0 ? (
             <EmptyState
               icon={<SearchX size={20} />}
-              title="Aucun plat trouvé"
-              text="Essayez un autre mot, retirez un filtre ou choisissez une rubrique."
+              title="Aucun plat ne correspond… pour l'instant"
+              text="Essaie un autre mot, enlève un filtre ou regarde les rubriques ci-dessous : ton prochain plat est sûrement là."
               action={
                 <div className="flex flex-wrap gap-2">
-                  <Button size="sm" onClick={reset}>Tout afficher</Button>
+                  <Button size="sm" onClick={reset}>Voir toutes les bonnes adresses</Button>
                   {categoryOptions.filter((c) => c.id !== cat && catalog.some((i) => isCustomCategoryId(c.id) ? norm(i.dish.customCategory ?? "") === c.id.slice(7) : i.dish.category === c.id)).slice(0, 3).map((c) => (
                     <Chip key={c.id} onClick={() => { reset(); setCat(c.id); }}>{c.short}</Chip>
                   ))}
@@ -493,7 +493,7 @@ export default function Home() {
                 autoFocus
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Plat, maquis…"
+                placeholder="Une envie ? Cherche ici…"
                 className="h-11 w-full min-w-0 rounded-[12px] bg-surface pl-9 pr-3 text-[14px] text-ink placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-brand"
               />
             </div>
@@ -557,7 +557,7 @@ export default function Home() {
               <div className="pt-1">
                 {/* Rubriques collées en haut de la zone défilante, pour rester accessibles. */}
                 <div className="sticky top-0 z-10 -mx-4 bg-bg px-4 pb-3 pt-1">
-                <p className="mb-3 text-[13px] text-muted">Parcourir par type de plat</p>
+                <p className="mb-3 text-[13px] text-muted">Parcourir par envie</p>
                 <div className="flex flex-wrap gap-2">
                   {categoryOptions.map((c) => (
                     <button

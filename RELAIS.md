@@ -318,3 +318,21 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   transition presente), typecheck, lint, unitaires 9/9, build
   (0 « bobo » dans dist), base en ligne (7 boutiques « Burkina Faso »).
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Copie marketing humanisee, angle « c'est toi qui gagnes » : fini les phrases
+  toutes faites qui parlent de l'app, chaque texte dit ce que le visiteur gagne.
+  Client : « Faim ? Trouve un bon plat pres de chez toi, lis les avis, puis
+  passe le chercher » ; slogan d'ouverture « Bien manger, tout pres de chez
+  toi » ; recherche « Une envie ? » ; resultats vides « ton prochain plat est
+  surement la » ; favoris « Trouver mon prochain plat » ; avis « ton experience
+  aidera les autres a bien manger » ; message WhatsApp demande la disponibilite
+  et annonce le retrait sur place.
+  Vendeur : boutique gratuite au lancement presentee en benefice (« commence
+  par gagner — pas par payer », « 0 F, sans frais caches »), premier plat qui
+  « donne faim aux clients du quartier », photo qui rapporte un client de plus.
+- Aide reecrite dans le meme ton, et reponse « donnees disparues » corrigee
+  (comptes/plats/favoris en ligne, reconnexion = tout retrouver).
+- Verifie : port 5173 (nouveaux textes servis), typecheck, lint, unitaires
+  9/9, build (ancien slogan absent de dist).
+- En attente du retour de l'utilisateur avant publication sur main.

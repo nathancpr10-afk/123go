@@ -39,8 +39,8 @@ export default function Dashboard() {
     <div className="anim-rise space-y-4">
       {query.get("bienvenue") && (
         <div className="rounded-[24px] border border-brand/40 bg-surface p-4 text-ink">
-          <p className="font-display text-lg font-bold">Votre boutique est en ligne.</p>
-          <p className="mt-0.5 text-[13px] text-muted">Ajoutez votre premier plat maintenant.</p>
+          <p className="font-display text-lg font-bold">Ta boutique est en ligne — bravo !</p>
+          <p className="mt-0.5 text-[13px] text-muted">Ajoute ton premier plat : c'est lui qui va donner faim aux clients du quartier.</p>
           <Button className="mt-3" size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}><Plus size={16} />Ajouter un plat</Button>
         </div>
       )}
@@ -60,8 +60,8 @@ export default function Dashboard() {
               .map((d) => ({ dish: d, views: counts.get(d.id) ?? 0 }))
               .sort((a, b) => b.views - a.views)
               .slice(0, 3);
-            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoutez des plats pour suivre les plus consultés.</p>;
-            if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucune fiche de plat consultée pour l'instant sur cet appareil.</p>;
+            if (!top.length) return <p className="mt-2 text-[13px] text-muted">Ajoute des plats pour voir lesquels les clients préfèrent.</p>;
+            if (!top[0].views) return <p className="mt-2 text-[13px] text-muted">Aucun client n'a encore ouvert tes plats. Partage le lien de ta boutique pour te faire connaître !</p>;
             return (
               <ul className="mt-4 space-y-3.5">
                 {top.map(({ dish, views }, idx) => {
@@ -99,7 +99,7 @@ export default function Dashboard() {
             });
             const best = [...buckets.entries()].sort((a, b) => b[1] - a[1])[0];
             // Seuil minimal : un créneau fort ne se lit pas sur deux ou trois passages.
-            if (!best || best[1] < 10) return <p className="mt-2 text-[13px] text-muted">En attente de suffisamment de visites pour calculer le créneau fort.</p>;
+            if (!best || best[1] < 10) return <p className="mt-2 text-[13px] text-muted">Encore quelques visites, et on saura à quelle heure tes clients passent le plus.</p>;
             const [hour, count] = best;
             return (
               <div className="mt-4">
@@ -125,8 +125,8 @@ export default function Dashboard() {
         <div className="flex items-center gap-3 rounded-[24px] border border-brand/30 bg-gombo-bg p-3.5">
           <ChefHat size={22} className="shrink-0 text-brand-ink" />
           <div className="min-w-0 flex-1">
-            <p className="text-[14px] font-bold text-ink">Votre menu est vide</p>
-            <p className="text-[12px] text-muted">Ajoutez un plat pour apparaître dans la découverte.</p>
+            <p className="text-[14px] font-bold text-ink">Ton menu est encore vide</p>
+            <p className="text-[12px] text-muted">Ajoute un plat, et les clients du quartier commenceront à te voir dans leur téléphone.</p>
           </div>
           <Button size="sm" onClick={() => navigate("/pro/plats?ajouter=1")}>Ajouter</Button>
         </div>
