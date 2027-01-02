@@ -71,20 +71,22 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* Fil plein ecran mobile : un plat par ecran, la photo s'affiche ENTIERE
-   (contain, jamais zoomee ni coupee) dans l'espace au-dessus du texte,
-   sur fond uni clair — pas de bandes noires floutees autour de l'image.
-   Le texte est sous la photo, sur fond clair, au-dessus de la barre de
-   navigation : les points du carrousel restent visibles en bas de la photo. */
+/* Fil plein ecran mobile : un plat par ecran, en grande carte arrondie
+   avec marges (comme la capture de reference du 30/12). La photo remplit
+   la carte, centree sur le plat grace au point focal memorise, jamais
+   etiree. Le texte est juste sous la carte, au-dessus de la barre de
+   navigation ; les points du carrousel restent visibles en bas de la
+   photo et la note (etoiles) est en bas a droite — pas de coeur dans
+   le fil, les favoris restent sur la fiche plat. */
 @media (max-width:767px) {
   html:has(.fil) { scroll-snap-type:y mandatory; }
   div:has(> .fil) { padding:0 !important; max-width:none !important; }
   .fil { gap:0 !important; }
-  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding-bottom:calc(88px + env(safe-area-inset-bottom)); scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding:12px 16px calc(88px + env(safe-area-inset-bottom)); scroll-snap-align:start; scroll-snap-stop:always; }
   .fil > article:active { transform:none; }
-  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:0 !important; box-shadow:none; background:var(--color-sand); }
+  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:20px !important; box-shadow:0 14px 34px rgb(0 0 0 / .16); background:var(--color-sand); }
   .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:last-child { flex:0 0 auto; padding:12px 16px 0; }
+  .fil > article > div:last-child { flex:0 0 auto; padding:12px 0 0; }
   .fil > article > div:last-child h2 { font-size:22px; }
   main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
   main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
@@ -101,7 +103,7 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   .fil > article { display:flex; flex-direction:column; height:calc(100dvh - 56px); width:min(560px,100%); padding:12px 16px 20px; scroll-snap-align:start; scroll-snap-stop:always; }
   .fil > article:active { transform:none; }
   .fil > article > div:first-child { flex:1 1 0%; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; background:var(--color-sand); }
-  .fil > article > div:last-child { flex:0 0 auto; padding:12px 4px 0; }
+  .fil > article > div:last-child { flex:0 0 auto; padding:12px 0 0; }
 }
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
 

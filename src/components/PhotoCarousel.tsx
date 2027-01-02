@@ -9,7 +9,7 @@ import { Img } from "./ui";
  * - Toucher un point amène directement à la photo correspondante.
  */
 export function PhotoCarousel({
-  photos, alt, className, imgClassName, onTap, feed = false, ambient = false, focal,
+  photos, alt, className, imgClassName, onTap, feed = false, ambient = false, focal, fit = "contain",
 }: {
   photos: string[];
   alt: string;
@@ -19,6 +19,7 @@ export function PhotoCarousel({
   feed?: boolean;
   ambient?: boolean;
   focal?: { x: number; y: number };
+  fit?: "contain" | "cover";
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
@@ -39,7 +40,7 @@ export function PhotoCarousel({
   if (photos.length <= 1) {
     return (
       <div className={clsx("h-full w-full", className)} onClick={onTap}>
-        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} />
+        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} />
       </div>
     );
   }
@@ -64,7 +65,7 @@ export function PhotoCarousel({
       >
         {photos.map((src, i) => (
           <div key={i} className="h-full w-full shrink-0 snap-center" onClick={onTap}>
-            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} />
+            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} />
           </div>
         ))}
       </div>

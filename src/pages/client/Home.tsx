@@ -416,7 +416,7 @@ export default function Home() {
                       if (list.length > 1) {
                         return (
                           <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                            <PhotoCarousel photos={list} alt={item.dish.name} feed focal={item.dish.photoFocal} onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                            <PhotoCarousel photos={list} alt={item.dish.name} feed fit="cover" focal={item.dish.photoFocal} onTap={() => navigate(`/?plat=${item.dish.id}`)} />
                           </div>
                         );
                       }
@@ -426,6 +426,7 @@ export default function Home() {
                           alt={item.dish.name}
                           fallbackLabel={item.dish.name}
                           feed
+                          fit="cover"
                           ratio={dishPhotoRatio(item.dish)}
                           focal={item.dish.photoFocal}
                           className="h-full w-full"

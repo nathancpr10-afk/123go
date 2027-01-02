@@ -633,3 +633,27 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 16/16, build, regles mobile et
   desktop presentes dans dist, apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed comme la capture du 30/12 : grande carte, etoiles a la place du coeur
+- L'utilisateur montre sa capture du 30/12 (notre premier message) : grande
+  photo en carte arrondie avec marges prenant presque tout l'ecran, texte
+  juste en dessous (nom, prix, boutique), capsule loupe/filtre/carte en haut
+  a droite, et il precise : sans le coeur en bas, a sa place les etoiles.
+- Conforme aux regles du projet : coeur retire du fil uniquement (favoris
+  sur la fiche plat), note du vendeur /5 a droite de la photo.
+- Mise en place : sur mobile, l'article du feed passe en padding 12px/16px
+  autour d'une grande carte arrondie (20 px, ombre douce) qui occupe toute
+  la hauteur au-dessus du texte ; la photo remplit la carte en « cover »
+  centree sur le plat grace au point focal memorise (jamais etiree, pas de
+  bandes vides). Le texte est aligne sur le bord gauche de la carte.
+  La pastille de note (etoile + x/5) reste en bas a droite de la photo, a
+  la place de l'ancien coeur ; aucun bouton coeur dans le feed (verifie).
+- Sur ordinateur, la colonne centree de 560 px garde la meme presentation
+  en carte (elle l'avait deja). Le squelette de chargement suit la carte.
+- Le fond clair actuel de l'application est conserve (la capture du 30/12
+  etait l'ancien theme sombre) ; le point focal evite de couper le plat.
+- PhotoCarousel recoit une prop fit transmise a Img (contain par defaut
+  ailleurs, cover dans le feed uniquement). SW v18.
+- Verifie : typecheck, lint, unitaires 16/16, build, regles carte dans
+  dist, aucun FavButton dans Home, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
