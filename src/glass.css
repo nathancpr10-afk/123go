@@ -71,6 +71,12 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
+/* La capsule flottante (loupe/filtre/carte) est en haut a droite :
+   le contenu de l'accueil demarre en dessous sur mobile. */
+@media (max-width:767px) {
+  .feed-head { padding-top:72px !important; }
+}
+
 /* Accueil mobile : cartes 4/3 empilees (plus de fil plein ecran 100dvh).
    L'ancien bloc forcais le cadre photo a height:100dvh !important : il ecrasait
    le cadre 4/3, etirait visuellement les photos et cachait les points du
@@ -233,9 +239,8 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   pointer-events:none;
 }
 .dish-rating svg { fill:#D99A24; color:#B27E15; }
-@media (max-width:767px) {
-  .dish-rating { bottom:calc(96px + env(safe-area-inset-bottom)); }
-}
+/* Note du plat : collee en bas a droite de la photo (l'ancien decalage de
+   96 px datait du fil plein ecran et la faisait flotter au milieu du plat). */
 
 /* Menu du vendeur : un seul titre et un bouton Ajouter dans la zone du pouce. */
 .vendor-menu { padding-bottom:80px; }

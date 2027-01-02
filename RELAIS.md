@@ -434,3 +434,27 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   dist/index.html des regles object-contain, points, quai 50 px/336 px,
   absence des anciennes regles .fil 100dvh ; apercu 5173 a jour.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : (1) permettre de rechercher le nom des boutiques,
+  (2) supprimer la fleche a cote de la carte qui ne sert a rien,
+  (3) « tu massacre le feed ».
+- Recherche boutiques : les resultats filtraient deja sur le nom du vendeur,
+  mais les suggestions melangeaient plats et boutiques. Maintenant une
+  boutique dont le nom/quartier/repere correspond ramene TOUS ses plats ;
+  les suggestions mettent les boutiques en premier (icone boutique dediee,
+  correlation /vendeur/<id>) ; libelles mis a jour (« plat, boutique ou
+  quartier » sur bureau et plein ecran mobile).
+- Fleche supprimee : le bouton fleche verte a cote de l'icone carte dans
+  l'en-tete de la recherche plein ecran est retire (entree clavier toujours
+  fonctionnelle via le formulaire), import ArrowRight nettoye.
+- Feed massacré — restes de l'ancien mode plein ecran trouves et retires :
+  la pastille de note flottait a 96 px au-dessus du bas de la photo mobile
+  (regle .dish-rating du fil 100dvh) au lieu d'etre collee en bas a droite ;
+  la capsule flottante loupe/filtre/carte recouvrait la premiere carte
+  (aucun padding haut mobile) -> padding-top 72 px sur mobile via .feed-head,
+  et marge mt-12 des puces retiree ; classes snap-y/snap-start retirees du
+  fil et des cartes (defilement magnetique de l'ancien plein ecran).
+- Verifie : typecheck, lint, unitaires 12/12, build, regles .feed-head et
+  retrait du decalage 96 px presents/absents dans dist, apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
