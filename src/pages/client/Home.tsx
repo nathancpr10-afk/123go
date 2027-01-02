@@ -11,7 +11,6 @@ import { DEFAULT_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { dishPhotoRatio } from "../../lib/photoRatio";
-import { TikTokFeed } from "../../components/TikTokFeed";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../../lib/ux";
 
@@ -404,9 +403,7 @@ export default function Home() {
               }
             />
           ) : (
-            <>
-            <TikTokFeed items={feedList} />
-            <div className="fil fil-desktop flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+            <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
               {feedList.map((item) => (
                 <article
                   key={item.dish.id}
@@ -463,7 +460,6 @@ export default function Home() {
                 </article>
               ))}
             </div>
-            </>
           )}
         </section>
       </div>

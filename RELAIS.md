@@ -684,3 +684,24 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   regles et composants dans dist, aucun Heart/FavButton dans TikTokCard,
   apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed : retour a la grande carte encadree (capture du 30/12), TikTokFeed retire de l'affichage
+- Retour utilisateur sur capture : le plein ecran TikTokFeed/TikTokCard
+  (photo edge a edge, texte par-dessus avec degrade, compteur, points de
+  pagination, categorie, boutons) n'est pas le rendu voulu.
+- Le feed de la decouverte revient a la version « grande carte » de la
+  capture du 30/12 (commit e3bee4c) : sur mobile, une grande carte photo
+  arrondie (20 px) avec marges laterales et ombre douce qui prend presque
+  tout l'ecran, photo remplissant la carte centree sur le plat (point
+  focal, jamais etiree), puis en dessous le nom du plat, le prix et la
+  boutique/quartier alignes sur la carte. La pastille de note (etoile +
+  x/5) est en bas a droite de la photo, a la place de l'ancien coeur :
+  aucun coeur dans le feed. Sur ordinateur, la colonne centree de 560 px
+  garde la meme presentation en carte.
+- Les composants TikTokFeed/TikTokCard restent dans le depot mais ne sont
+  plus affiches dans l'accueil (ils ne sont plus importes par Home.tsx) ;
+  leur CSS .tiktok-* reste inerte dans glass.css. Rien d'autre n'est touche.
+- SW v20 (rechargement force). Verifie : typecheck, lint, unitaires 16/16,
+  build, TikTokFeed absent du JS genere, regles de la carte presentes
+  dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
