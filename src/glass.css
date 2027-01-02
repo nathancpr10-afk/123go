@@ -265,6 +265,21 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* Note du plat : collee en bas a droite de la photo (l'ancien decalage de
    96 px datait du fil plein ecran et la faisait flotter au milieu du plat). */
 
+/* Feed TikTok mobile (TikTokFeed) : zone de scroll interne dont la hauteur
+   vaut 100dvh moins les barres haute (compteur) et basse (pagination)
+   et la zone reservee au quai, soit environ 116 px au total.
+   Sur ordinateur, ce feed est masque et l'accueil garde sa colonne. */
+.tiktok-feed { display:flex; flex-direction:column; height:100dvh; padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+.tiktok-bar { flex:0 0 auto; position:relative; z-index:10; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; background:rgb(0 0 0 / .35); color:#fff; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.tiktok-bar .tiktok-count { font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+.tiktok-bar .tiktok-total { font-size:11px; font-weight:500; color:rgb(255 255 255 / .6); }
+.tiktok-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scroll-snap-type:y mandatory; scrollbar-width:none; }
+.tiktok-scroll::-webkit-scrollbar { display:none; }
+.tiktok-item { scroll-snap-align:start; height:100%; width:100%; }
+.tiktok-dot { height:6px; border:0; padding:0; margin:0 3px; border-radius:999px; background:rgb(255 255 255 / .45); cursor:pointer; transition:width .25s ease, background-color .25s ease; }
+@media (min-width:768px) { .tiktok-feed { display:none; } }
+@media (max-width:767px) { .fil-desktop { display:none !important; } }
+
 /* Menu du vendeur : un seul titre et un bouton Ajouter dans la zone du pouce. */
 .vendor-menu { padding-bottom:80px; }
 .vendor-menu-title { color:var(--color-ink); }

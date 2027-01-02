@@ -657,3 +657,30 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 16/16, build, regles carte dans
   dist, aucun FavButton dans Home, apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed mobile restaure sur le squelette TikTokFeed/TikTokCard fourni
+- L'utilisateur fournit le squelette exact d'origine (TikTokFeed.tsx +
+  TikTokCard.tsx, code complet et dimensions) a restaurer.
+- Nouveaux composants recrees depuis ce code fourni :
+  TikTokFeed (conteneur mobile seul : barre compteur 1/N en haut,
+  zone de scroll interne snap-y obligatoire de hauteur 100dvh moins
+  ~116 px de barres et de zone du quai, une carte h-full par ecran,
+  pagination par points cliquables en bas, IntersectionObserver pour la
+  carte active) et TikTokCard (section plein ecran, image de fond cover,
+  degrade noir de lecture, categorie en haut a gauche, bloc infos colle
+  en bas : nom 22 px + prix en pastille blanche, vendeur/quartier,
+  statut Ouvert/Ferme/Epuise, note a droite, bouton Voir la fiche).
+- Adaptations demandees par l'utilisateur par ailleurs, appliquees au code
+  fourni : aucun coeur dans le feed (ni bouton flottant haut-droit ni bouton
+  Favori — les favoris restent sur la fiche plat, regle du projet), la note
+  en etoiles (pastille etoile + moyenne + nombre d'avis) est placee a
+  droite, le point focal memorise centre la photo sur le plat, et les plats
+  a plusieurs photos gardent leur carrousel avec ses points.
+- Integration Home : sur mobile, le TikTokFeed remplace l'ancien fil a
+  defilement de page ; sur ordinateur, la colonne centree plein ecran
+  precedente est conservee (masquee sur mobile). Le squelette de
+  chargement de l'accueil reste celui du feed en colonnes.
+- SW v19. Verifie : typecheck, lint (49 fichiers), unitaires 16/16, build,
+  regles et composants dans dist, aucun Heart/FavButton dans TikTokCard,
+  apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
