@@ -28,6 +28,7 @@ export function Turnstile({ onToken, attempt }: { onToken: (t: string) => void; 
         sitekey: SITE_KEY,
         language: "fr",
         size: "flexible",
+        appearance: "interaction-only",
         callback: (t: string) => callback.current(t),
         "expired-callback": () => callback.current(""),
         "error-callback": () => callback.current(""),
@@ -51,5 +52,5 @@ export function Turnstile({ onToken, attempt }: { onToken: (t: string) => void; 
     };
   }, [attempt]);
 
-  return <div ref={box} className="min-h-[65px]" />;
+  return <div ref={box} />;
 }
