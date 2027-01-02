@@ -20,7 +20,7 @@ function FeedSkeleton() {
     <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
       {[0, 1, 2, 3].map((i) => (
         <div key={i}>
-          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
+          <div className="aspect-[4/3] w-full animate-pulse rounded-[16px] bg-sand" />
           <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
           <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
         </div>
@@ -401,13 +401,13 @@ export default function Home() {
                     onClick={() => navigate(`/?plat=${item.dish.id}`)}
                     className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                   >
-                    <div className={clsx(chips.length > 0 ? "h-[calc(100dvh-264px)] min-h-[340px]" : "h-[calc(100dvh-176px)] min-h-[420px]", "relative w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)] md:h-auto md:min-h-0 md:aspect-[4/3]")}>
+                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
                       {(() => {
                         const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
                         if (list.length > 1) {
                           return (
                             <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                              <PhotoCarousel photos={list} alt={item.dish.name} imgClassName="object-cover" feed onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+                              <PhotoCarousel photos={list} alt={item.dish.name} feed onTap={() => navigate(`/?plat=${item.dish.id}`)} />
                             </div>
                           );
                         }
@@ -417,7 +417,7 @@ export default function Home() {
                             alt={item.dish.name}
                             fallbackLabel={item.dish.name}
                             feed
-                            className="h-full w-full group-hover:[&_img]:scale-[1.03]"
+                            className="h-full w-full"
                           />
                         );
                       })()}

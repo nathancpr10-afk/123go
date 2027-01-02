@@ -104,8 +104,8 @@ export default function VendorPage({ id }: { id: string }) {
   const renderDish = (d: (typeof dishes)[number]) => (
     <li key={d.id} className="relative">
       <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
-          <Img src={d.photo} alt={d.name} className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.02] ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-sand">
+          <Img src={d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
           {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
         </div>
         <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
@@ -123,7 +123,7 @@ export default function VendorPage({ id }: { id: string }) {
     <div className="anim-rise pb-10">
       {/* Couverture */}
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
-        <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
+        <Img src={cover} alt="" fit="cover" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
         </div>

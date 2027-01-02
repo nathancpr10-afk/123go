@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeIdentifier, formatPhone, norm } from "../../src/lib/format.ts";
 import { openStatus } from "../../src/lib/hours.ts";
 import { dataUrlToBlob } from "../../src/lib/supabase.ts";
+import { fitWithin, dataUrlByteSize, qualityLadder, MAX_PHOTO_BYTES } from "../../src/lib/image.ts";
 
 const h = { days: [0, 1, 2, 3, 4, 5, 6], open: "18:00", close: "02:00" };
 const at = (hh: number) => new Date(2027, 0, 6, hh, 0);
@@ -35,4 +36,25 @@ test("photo data URL decodee sans fetch (les photos partent enfin vers le stocka
   assert.equal(blob.size, bytes.length);
   const roundTrip = new Uint8Array(await blob.arrayBuffer());
   assert.deepEqual([...roundTrip], [...bytes]);
+});
+
+test("redimensionnement : ratio d'origine conserve, jamais etire ni agrandi", () => {
+  assert.deepEqual(fitWithin(4000, 3000, 1600), { width: 1600, height: 1200 });
+  assert.deepEqual(fitWithin(3000, 4000, 1600), { width: 1200, height: 1600 });
+  assert.deepEqual(fitWithin(800, 600, 1600), { width: 800, height: 600 });
+  const r = fitWithin(4032, 3024, 1600);
+  assert.equal(r.width / r.height, 4032 / 3024);
+});
+
+test("poids d'une data URL et plafond d'encodage", () => {
+  const bytes = new Uint8Array([1, 2, 3, 4, 5]);
+  let binary = "";
+  bytes.forEach((b) => { binary += String.fromCharCode(b); });
+  const url = `data:image/webp;base64,${btoa(binary)}`;
+  assert.equal(dataUrlByteSize(url), 5);
+  assert.ok(MAX_PHOTO_BYTES <= 512 * 1024);
+  const ladder = qualityLadder(0.82);
+  assert.equal(ladder[0], 0.82);
+  assert.ok(ladder.every((q) => q >= 0.5 && q <= 0.88));
+  assert.ok(ladder.every((q, i) => i === 0 || q < ladder[i - 1]));
 });

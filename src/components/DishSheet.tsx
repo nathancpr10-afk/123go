@@ -90,7 +90,7 @@ export function DishSheet() {
           <li key={d.id} className="min-w-0">
             <button type="button" onClick={() => setQuery("plat", d.id, { replace: true })} className="group block w-full text-left transition-transform duration-200 active:scale-[0.98]">
               <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand">
-                <Img src={d.photo} alt="" fallbackLabel="" className={`size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03] ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
+                <Img src={d.photo} alt="" fallbackLabel="" className={`size-full ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
                 {!d.available && (
                   <span className="absolute left-2 top-2 rounded-[6px] bg-closed-bg px-1.5 py-0.5 text-[11px] font-semibold text-closed-ink">Épuisé</span>
                 )}
@@ -222,7 +222,7 @@ export function DishSheet() {
           </div>
 
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
-          <div className="relative h-[68dvh] shrink-0 md:h-auto">
+          <div className="relative aspect-[4/3] w-full shrink-0 md:aspect-auto md:h-auto">
             <div className="relative h-full w-full overflow-hidden bg-sand">
               <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" onTap={onPhotoTap} />
               {burst > 0 && (

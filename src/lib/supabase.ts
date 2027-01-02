@@ -370,14 +370,17 @@ export async function uploadPhoto(dataUrl: string, userId: string, token: string
   } catch {
     throw new SbError("Photo illisible : réimporte-la.", 0);
   }
-  const path = `${userId}/${newPhotoId()}.jpg`;
+  // L'extension et le Content-Type suivent le format encodé par l'import
+  // (WebP ~82 quand le navigateur sait l'écrire, sinon JPEG).
+  const ext = blob.type.includes("webp") ? "webp" : "jpg";
+  const path = `${userId}/${newPhotoId()}.${ext}`;
   const send = (jwt: string) =>
     fetch(`${SUPABASE_URL}/storage/v1/object/photos/${path}`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${jwt}`,
-        "Content-Type": "image/jpeg",
+        "Content-Type": blob.type || "image/jpeg",
         "x-upsert": "false",
       },
       body: blob,

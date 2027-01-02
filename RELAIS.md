@@ -372,3 +372,31 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 10/10, build, apercu sans « Dupliquer »,
   base nettoyee (25 plats dont celui de l'utilisateur, 5 objets photos).
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : photo de plat floue, etiree ou cachee par le cadre.
+- Recherche compression (fe faite avant code) : le sans-perte mathematique
+  ne gagne que 10-40 % sur une photo ; le « visuellement sans perte »
+  (redimensionnement a la taille d'affichage x2 Retina + WebP qualite ~82)
+  retire 60-90 % du poids d'une photo de telephone sans difference visible,
+  WebP 25-35 % plus leger que JPEG a qualite egale.
+- Import photo reecrit (src/lib/image.ts) : decode via createImageBitmap
+  avec orientation EXIF « from-image » (une portrait dessinee dans un cadre
+  paysage = etirement supprime a la source), descente par paliers de moitie
+  (net), plus grand cote 1600 px au lieu de 720 (fini le flou plein ecran),
+  encodage WebP qualite 82 adaptatif (JPEG si le navigateur ne sait pas
+  ecrire le WebP), plafond 480 Ko sous la limite du seau (on baisse d'abord
+  la qualite, puis la taille en dernier recours), ratio d'origine toujours
+  conserve, metadonnees supprimees par le re-encodage. L'envoi precise le
+  Content-Type et l'extension reels (.webp/.jpg) au stockage.
+- Affichage : Img passe en object-contain par defaut — la photo entiere
+  s'affiche, jamais etiree ni coupee par le cadre (fond sable autour si les
+  proportions different). Seule la couverture de boutique garde cover.
+  Cadres alignes en 4/3 (accueil mobile, fiche plat, retour vendeur, mes
+  plats, apercu du formulaire) ; les zooms au survol qui coupaient les bords
+  sont retires ; apercu et miniatures du formulaire en contain aussi.
+- Verifie : typecheck, lint, unitaires 12/12 (dont ratio conserve et plafond
+  d'encodage), build, apercu 5173 sert bien contain/1600/WebP.
+- Les photos deja en ligne gardent leur ancien encodage (720 px JPEG) :
+  les reimporter pour profiter du nouveau traitement.
+- En attente du retour de l'utilisateur avant publication sur main.

@@ -138,7 +138,10 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
 }
 
 /* ---------- Image avec squelette et repli ---------- */
-export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean }) {
+/** Par défaut « contain » : la photo entière s'affiche, jamais étirée ni coupée
+ *  par le cadre (les cadres restent en fond sable). « cover » seulement pour
+ *  les couvertures de boutique, où le remplissage est voulu. */
+export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "contain" }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean; fit?: "contain" | "cover" }) {
   // L'état est lié à l'URL : changer de plat ne doit pas repeindre l'ancienne
   // image puis repasser par le squelette après le rendu.
   const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
@@ -152,7 +155,8 @@ export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?
           onLoad={() => { setLoadedSrc(src); setFailedSrc(undefined); }}
           onError={() => { setFailedSrc(src); setLoadedSrc(undefined); }}
           className={clsx(
-            "absolute inset-0 size-full object-cover",
+            "absolute inset-0 size-full",
+            fit === "cover" ? "object-cover" : "object-contain",
             feed ? "opacity-100" : clsx("transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")
           )}
         />

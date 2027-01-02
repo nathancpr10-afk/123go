@@ -145,7 +145,7 @@ export default function Dishes() {
                 className={`relative min-w-0 rounded-[16px] transition-colors ${isDragging ? "opacity-45" : ""} ${isOver ? "ring-2 ring-brand" : ""}`}
               >
                 <button type="button" onClick={() => setEditing(d)} aria-label={`Modifier ${d.name}`} className="group block w-full text-left">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
+                  <div className="relative aspect-[4/3] overflow-hidden rounded-[16px] bg-sand">
                     <Img src={d.photos?.[0] ?? d.photo} alt={d.name} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="Photo" />
                     {isSig && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
                   </div>
@@ -292,7 +292,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     setBusy(true); setError("");
     try {
       const added = await Promise.all(
-        Array.from(list).slice(0, room).map((f) => fileToDataUrl(f, 800, 0.74))
+        Array.from(list).slice(0, room).map((f) => fileToDataUrl(f, 1600, 0.82))
       );
       const next = [...photos, ...added].slice(0, 5);
       setPhotos(next);
@@ -371,7 +371,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
         {photos.length > 0 ? (
           <div className="space-y-2">
             <div className="relative overflow-hidden rounded-[12px] bg-sand">
-              <img src={photos[0]} alt="Photo principale du plat" className="aspect-[16/10] w-full object-cover" />
+              <img src={photos[0]} alt="Photo principale du plat" className="aspect-[4/3] w-full object-contain" />
               <span className="absolute left-2.5 top-2.5 rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[11px] font-bold text-white">
                 {photos.length}/5 photo{photos.length > 1 ? "s" : ""}
               </span>
@@ -385,7 +385,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             <div className="flex gap-2 overflow-x-auto pb-1">
               {photos.map((src, i) => (
                 <div key={i} className="relative size-16 shrink-0 overflow-hidden rounded-[8px] border border-line bg-sand">
-                  <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+                  <img src={src} alt={`Photo ${i + 1}`} className="h-full w-full object-contain" />
                   <button
                     type="button"
                     aria-label={`Supprimer photo ${i + 1}`}
@@ -403,7 +403,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             </span>
             <div className="min-w-0">
               <span className="block text-[15px] font-bold text-ink">{busy ? "Traitement des photos…" : "Ajouter des photos"}</span>
-              <span className="mt-0.5 block text-[12.5px] text-muted">Au moins une photo · jusqu'à 5 · lumière du jour, plat entier</span>
+              <span className="mt-0.5 block text-[12.5px] text-muted">Au moins une photo · jusqu'à 5 · la photo entière s'affiche, sans coupe ni étirement</span>
             </div>
             <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
           </label>

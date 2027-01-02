@@ -48,7 +48,7 @@ export function DishCard({ item }: { item: CatalogDish }) {
         <Img
           src={dish.photo}
           alt={dish.name}
-          className={clsx("size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03]", dim && "[&_img]:grayscale-[0.7]")}
+          className={clsx("size-full", dim && "[&_img]:grayscale-[0.7]")}
           fallbackLabel="Photo"
         />
         <span className="absolute left-2 top-2 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">
