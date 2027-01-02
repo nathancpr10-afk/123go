@@ -72,7 +72,7 @@ export function PhotoCarousel({
 
       {/* Petite barre translucide : visible sur toutes les photos (même claires),
           sans cacher la photo ; seul le bouton capte le toucher. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex items-center justify-center" role="tablist" aria-label="Photos du plat">
+      <div className="carousel-points pointer-events-none absolute inset-x-0 bottom-2.5 flex items-center justify-center" role="tablist" aria-label="Photos du plat">
         <div className="flex items-center gap-1.5 rounded-full bg-black/35 px-2 py-1">
           {photos.map((_, i) => {
             const active = i === slide;

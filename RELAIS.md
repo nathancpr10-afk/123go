@@ -705,3 +705,28 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   build, TikTokFeed absent du JS genere, regles de la carte presentes
   dans dist, apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed mobile comme le site en ligne (plein ecran, texte par-dessus)
+- L'utilisateur montre le site publie (github.io/123go) comme reference a
+  suivre : photo plein ecran bord a bord, texte par-dessus en bas a gauche
+  (nom blanc, prix dore, boutique et quartier avec repere), voile sombre
+  en bas de la photo pour la lecture, pastille de note en etoiles en bas a
+  droite au-dessus du quai, capsule loupe/filtre/carte en haut a droite.
+- glass.css (mobile uniquement) : la carte encadree est remplacee par ce
+  rendu — article 100dvh sans padding, photo cover a ras des bords
+  centree sur le plat (point focal conserve), fond sombre derriere,
+  voile en ::after de la photo (degrade noir en bas), bloc texte en
+  absolute bottom 88px+safe laisse 104px a droite pour la note, couleurs
+  forcees : titre blanc avec ombre, prix #F2C879, vendeur blanc, quartier
+  blanc/92. La pastille etoiles passe a bottom 104px+safe a droite (au-dessus
+  du quai, jamais derriere), et les points du carrousel recoivent la classe
+  carousel-points, places juste au-dessus du texte (bottom 214px+safe).
+- Aucun coeur dans le feed (favoris sur la fiche plat). Sur ordinateur,
+  la colonne centree precedente est conservee inchangee (photo en carte,
+  texte dessous) — seul le mobile suit le site en ligne.
+- Le squelette de chargement mobile suit automatiquement (articles .fil :
+  grande photo pulse plein ecran, barres de texte en bas a gauche).
+- TikTokFeed/TikTokCard restent dans le depot sans etre affiches.
+  SW v21. Verifie : typecheck, lint, unitaires 16/16, build, regles du
+  voile/texte/prix/etoiles/points presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

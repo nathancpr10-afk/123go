@@ -71,23 +71,33 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* Fil plein ecran mobile : un plat par ecran, en grande carte arrondie
-   avec marges (comme la capture de reference du 30/12). La photo remplit
-   la carte, centree sur le plat grace au point focal memorise, jamais
-   etiree. Le texte est juste sous la carte, au-dessus de la barre de
-   navigation ; les points du carrousel restent visibles en bas de la
-   photo et la note (etoiles) est en bas a droite — pas de coeur dans
-   le fil, les favoris restent sur la fiche plat. */
+/* Feed mobile comme le site en ligne : un plat par ecran, la photo en
+   plein ecran bord a bord (cover centree sur le plat via le point focal
+   memorise, jamais etiree), un voile sombre en bas de la photo pour la
+   lecture, et le texte par-dessus en bas a gauche : nom blanc, prix dore
+   en avant, boutique et quartier. La note en etoiles est en bas a droite
+   au-dessus du quai (a la place de l'ancien coeur ; aucun coeur dans le
+   fil, les favoris restent sur la fiche plat). Les points du carrousel
+   restent visibles juste au-dessus du texte. */
 @media (max-width:767px) {
   html:has(.fil) { scroll-snap-type:y mandatory; }
   div:has(> .fil) { padding:0 !important; max-width:none !important; }
   .fil { gap:0 !important; }
-  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding:12px 16px calc(88px + env(safe-area-inset-bottom)); scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding:0; scroll-snap-align:start; scroll-snap-stop:always; }
+  html:has(.fil), html:has(.fil) body { background:#1b1917; }
   .fil > article:active { transform:none; }
-  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:20px !important; box-shadow:0 14px 34px rgb(0 0 0 / .16); background:var(--color-sand); }
-  .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:last-child { flex:0 0 auto; padding:12px 0 0; }
-  .fil > article > div:last-child h2 { font-size:22px; }
+  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:0 !important; box-shadow:none; background:#1b1917; }
+  .fil > article > div:first-child::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(to top, rgb(0 0 0 / .62), rgb(0 0 0 / .28) 38%, transparent 62%); }
+  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; }
+  .fil > article > div:last-child button { pointer-events:auto; }
+  .fil > article > div:last-child h2 { font-size:22px; color:#fff !important; text-shadow:0 1px 6px rgb(0 0 0 / .55); }
+  .fil > article > div:last-child h2 button { color:#fff !important; }
+  .fil > article > div:last-child .dish-price { color:#F2C879 !important; text-shadow:0 1px 6px rgb(0 0 0 / .55); }
+  .fil > article > div:last-child .dish-price .price-unit { color:rgb(255 255 255 / .85) !important; }
+  .fil > article > div:last-child .feed-vendor-name { color:#fff !important; text-shadow:0 1px 4px rgb(0 0 0 / .5); }
+  .fil > article > div:last-child .feed-location-detail, .fil > article > div:last-child .feed-location-detail svg { color:rgb(255 255 255 / .92) !important; text-shadow:0 1px 4px rgb(0 0 0 / .5); }
+  .fil .dish-rating { bottom:calc(104px + env(safe-area-inset-bottom)) !important; right:16px; }
+  .fil .carousel-points { bottom:calc(214px + env(safe-area-inset-bottom)) !important; }
   main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
   main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
   main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
