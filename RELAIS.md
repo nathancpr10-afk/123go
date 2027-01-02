@@ -289,3 +289,13 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   prefers-reduced-motion conserve (ouverture masquee).
 - Verifie : typecheck, lint, unitaires 9/9, build ; logo-ouverture.webp present dans
   dist. Non verifie : capture navigateur (aucun navigateur dans l'environnement).
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur sur la nouvelle ouverture : le carre/anneau autour du logo
+  ne plait pas -> supprime (regle CSS, keyframes et div retires). Animation
+  rallongee a ~3,6 s au total : logo pose en 2,1 s, halo 2,4 s, lettres a partir
+  de 0,95 s (65 ms/lettre), slogan a 1,75 s, sortie a 3,1 s. Cle de session
+  ou-manger:ouverture-v3, service worker v11.
+- Verifie : page servie par le port 5173 sans l'anneau, typecheck, lint,
+  unitaires 9/9, build (anneau absent de dist).
+- En attente du retour de l'utilisateur avant publication sur main.
