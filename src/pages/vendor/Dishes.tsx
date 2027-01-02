@@ -304,6 +304,8 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
   const [available, setAvailable] = useState(existing?.available ?? true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const pickMany = async (list: FileList | null) => {
     if (!list?.length) return;
@@ -338,6 +340,8 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Un seul envoi à la fois : des appuis répétés ne créent pas de doublons.
+    if (savingRef.current || busy) return;
     const cleanCustomCategory = customCategory.trim().replace(/\s+/g, " ");
     if (category === "custom" && cleanCustomCategory.length < 2) {
       return setError("Donnez un libellé à votre rubrique (au moins 2 caractères).");
@@ -345,16 +349,26 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
     if (category === "custom" && isReservedCategoryLabel(cleanCustomCategory)) {
       return setError("Cette rubrique existe déjà. Choisissez-la dans la liste des catégories.");
     }
+    if (photos.length === 0) {
+      return setError("Ajoute au moins une photo de ton plat — les clients mangent d'abord avec les yeux.");
+    }
     const input: DishInput = {
       name, description, price: Number(price.replace(/\s/g, "")),
       category: category === "custom" ? "autre" : category,
       customCategory: category === "custom" ? cleanCustomCategory : undefined,
       photo: photos[0] ?? photo, photos, available,
     };
-    const r = await saveDish(existing?.id ?? null, input);
-    if (!r.ok) return setError(r.error);
-    toast(existing ? "Plat modifié" : "Plat ajouté à votre menu");
-    onClose();
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      const r = await saveDish(existing?.id ?? null, input);
+      if (!r.ok) return setError(r.error);
+      toast(existing ? "Plat modifié" : "Plat ajouté à votre menu");
+      onClose();
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
+    }
   };
 
   const formRef = useRef<HTMLDivElement>(null);
@@ -411,7 +425,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
             </span>
             <div className="min-w-0">
               <span className="block text-[15px] font-bold text-ink">{busy ? "Traitement des photos…" : "Ajouter des photos"}</span>
-              <span className="mt-0.5 block text-[12.5px] text-muted">Jusqu'à 5 · lumière du jour, plat entier</span>
+              <span className="mt-0.5 block text-[12.5px] text-muted">Au moins une photo · jusqu'à 5 · lumière du jour, plat entier</span>
             </div>
             <input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
           </label>
@@ -465,7 +479,7 @@ function DishForm({ dish, defaultCategory, onClose }: { dish: Dish | "new" | nul
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
           </div>
         <div className="shrink-0 border-t border-line bg-bg px-5 pb-5 pt-3">
-          <Button type="submit" full disabled={busy} className="h-14 rounded-[16px] text-[15px] vendor-add-submit">{existing ? "Enregistrer les modifications" : "Ajouter le plat"}</Button>
+          <Button type="submit" full disabled={busy || saving} loading={saving} className="h-14 rounded-[16px] text-[15px] vendor-add-submit">{saving ? "Enregistrement…" : existing ? "Enregistrer les modifications" : "Ajouter le plat"}</Button>
         </div>
       </form>
       </div>

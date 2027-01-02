@@ -336,3 +336,23 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : port 5173 (nouveaux textes servis), typecheck, lint, unitaires
   9/9, build (ancien slogan absent de dist).
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Bugs signales par l'utilisateur, corriges :
+  1. Photos qui ne partent jamais : l'envoi utilisait fetch(dataURL), refuse par
+     la CSP (connect-src sans data:) — le seau photos etait resté vide.
+     Décodage base64 manuel vers Blob (dataUrlToBlob, teste), réessai unique
+     après rafraîchissement du jeton sur 401, message d'erreur explicite.
+     Compression adaptée sous la limite du seau (~512 Ko) et photos HEIC/AVIF
+     d'iPhone acceptées à l'import (le canvas ré-encode en JPEG).
+  2. Doublons : appuyer plusieurs fois sur « Ajouter » créait le plat autant de
+     fois (4 exemplaires identiques retrouvés en base, supprimés). Verrou
+     synchrone (ref) + bouton désactivé avec libellé « Enregistrement… ».
+  3. Plat sans photo : refusé dans le formulaire ET côté store (« les clients
+     mangent d'abord avec les yeux »), zone photo annotée « au moins une photo ».
+  4. Flash « aucun plat » à l'ouverture : l'accueil affiche un squelette
+     (FeedSkeleton) tant que les données en ligne chargent ; le message vide
+     ne s'affiche que si la recherche est vraiment sans résultat.
+- Vérifié : typecheck, lint, unitaires 10/10 (dont décodage data URL),
+  build, port 5173 sert le squelette et le bouton protégé, base nettoyée
+  (24 plats de démo). En attente du réessai photo de l'utilisateur.

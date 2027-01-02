@@ -8,12 +8,20 @@ function hasSignature(bytes: Uint8Array, kind: "jpeg" | "png" | "webp"): boolean
   return bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
 }
 
+function hasHeicOrAvif(bytes: Uint8Array): boolean {
+  // HEIC/HEIF et AVIF : conteneurs « ftyp » (photos d'iPhone récentes notamment).
+  // Le navigateur décode ce qu'il sait lire ; le canvas ré-encode ensuite en JPEG.
+  if (bytes[4] !== 0x66 || bytes[5] !== 0x74 || bytes[6] !== 0x79 || bytes[7] !== 0x70) return false;
+  const brand = String.fromCharCode(bytes[8], bytes[9], bytes[10], bytes[11]);
+  return ["heic", "heix", "hevc", "hevx", "heim", "heis", "hevm", "hevs", "mif1", "msf1", "avif", "avis"].includes(brand);
+}
+
 export async function fileToDataUrl(file: File, max = 720, quality = 0.72): Promise<string> {
   if (file.size > MAX_FILE_BYTES) throw new Error("Cette image dépasse 12 Mo. Choisissez une photo plus légère.");
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   // La signature du contenu est décisive : une extension ou un MIME modifiable ne suffit pas.
-  if (!hasSignature(bytes, "jpeg") && !hasSignature(bytes, "png") && !hasSignature(bytes, "webp")) {
-    throw new Error("Format non pris en charge. Utilisez une photo JPEG, PNG ou WebP.");
+  if (!hasSignature(bytes, "jpeg") && !hasSignature(bytes, "png") && !hasSignature(bytes, "webp") && !hasHeicOrAvif(bytes)) {
+    throw new Error("Format non pris en charge. Utilisez une photo JPEG, PNG, WebP ou HEIC.");
   }
 
   return new Promise((resolve, reject) => {
@@ -41,7 +49,20 @@ export async function fileToDataUrl(file: File, max = 720, quality = 0.72): Prom
         if (!ctx) return fail("Traitement de l’image impossible.");
         // Le canvas ré-encode en JPEG : les métadonnées et tout script embarqué sont supprimés.
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const data = canvas.toDataURL("image/jpeg", quality);
+        // Le stockage limite les fichiers (~512 Ko) : on vise ~480 Ko max
+        // (la data URL base64 vaut environ octets x 4/3) en baissant d'abord la qualité, puis la taille.
+        let q = quality;
+        let data = canvas.toDataURL("image/jpeg", q);
+        for (let attempt = 0; data.length > 640_000 && attempt < 4; attempt += 1) {
+          if (attempt < 2) {
+            q = Math.max(0.35, q * 0.75);
+          } else {
+            canvas.width = Math.max(1, Math.round(canvas.width * 0.8));
+            canvas.height = Math.max(1, Math.round(canvas.height * 0.8));
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          }
+          data = canvas.toDataURL("image/jpeg", q);
+        }
         settled = true;
         URL.revokeObjectURL(url);
         resolve(data);

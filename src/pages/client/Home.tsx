@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, LocateFixed, Map as MapIcon, MapPin, Search, SearchX, SlidersHorizontal, Tag as TagIcon, X, Clock, Loader2, Check, Star } from "../../components/icons";
 import { useCatalog } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
+import { useStore } from "../../store/store";
 import { fcfa, norm, num } from "../../lib/format";
 import { CATEGORIES, categoryLabel, customCategoryId, dishCategoryLabel, isCustomCategoryId, isReservedCategoryLabel } from "../../data/categories";
 import type { CategoryId } from "../../lib/types";
@@ -11,6 +12,22 @@ import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../../lib/ux";
+
+/** Pendant le chargement des plats en ligne : des blocs qui respirent,
+ *  jamais un faux « aucun plat » pendant que les données arrivent. */
+function FeedSkeleton() {
+  return (
+    <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i}>
+          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
+          <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
+          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type FilterId = "near" | "open" | "cheap" | "available";
 
@@ -108,6 +125,7 @@ const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
 
 export default function Home() {
   const catalog = useCatalog();
+  const { loading } = useStore();
   const geo = useGeo();
   const toast = useToast();
   const categoryOptions = useMemo(() => {
@@ -358,7 +376,9 @@ export default function Home() {
         )}
 
         <section aria-live="polite">
-          {feedList.length === 0 ? (
+          {loading ? (
+            <FeedSkeleton />
+          ) : feedList.length === 0 ? (
             <EmptyState
               icon={<SearchX size={20} />}
               title="Aucun plat ne correspond… pour l'instant"

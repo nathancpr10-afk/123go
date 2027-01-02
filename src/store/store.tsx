@@ -557,25 +557,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!sess || !mineId) return { ok: false, error: "Accès refusé." };
       if (i.name.trim().length < 2) return { ok: false, error: "Donnez un nom au plat." };
       if (!Number.isFinite(i.price) || i.price < 50) return { ok: false, error: "Indique un prix (minimum 50 F)." };
+      const sourcesAll = i.photos?.length ? i.photos : i.photo ? [i.photo] : [];
+      if (!sourcesAll.length) return { ok: false, error: "Ajoute au moins une photo de ton plat — les clients mangent d'abord avec les yeux." };
       const existing = id ? dishesRef.current.find((d) => d.id === id) ?? null : null;
       if (id && (!existing || existing.vendorId !== mineId)) return { ok: false, error: "Ce plat ne vous appartient pas." };
       const token = await getToken();
       if (!token) return { ok: false, error: "Votre session a expiré. Reconnectez-vous." };
       // Photos : les data URLs partent dans le Storage ; les chemins déjà en ligne sont conservés.
-      const sources = i.photos?.length ? i.photos : i.photo ? [i.photo] : [];
+      const sources = sourcesAll;
       const paths: string[] = [];
       for (const src of sources.slice(0, 5)) {
         if (src.startsWith("data:")) {
           try {
             paths.push(await uploadPhoto(src, sess.user.id, token));
-          } catch {
-            return { ok: false, error: "Une photo n'a pas pu être envoyée. Réessayez ou retirez-la." };
+          } catch (e) {
+            return { ok: false, error: authErrorMessage(e, "La photo n'a pas pu être envoyée. Vérifie ta connexion, puis réessaie — ou retire-la et choisis-en une autre.") };
           }
         } else {
           const p = toPhotoPath(src);
           if (p) paths.push(p);
         }
       }
+      if (!paths.length) return { ok: false, error: "Ajoute au moins une photo de ton plat — les clients mangent d'abord avec les yeux." };
       const body = {
         name: i.name.trim(),
         description: i.description.trim(),
