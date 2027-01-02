@@ -809,3 +809,18 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   place derriere.
 - SW v26. Verifie : typecheck, lint, unitaires 16/16, build, apercu 5173.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Publication GitHub Pages demandee par l'utilisateur
+- L'utilisateur demande explicitement : « publier sur GitHub Pages cette
+  version ». Publication via pull request de arena/673e407f-123go vers main
+  (le workflow pages.yml deploye dist/ a chaque push sur main, avec les
+  variables Supabase du projet ou-manger).
+- Contenu publie : toute la chaine de test depuis c798df7 (ouverture sans
+  carre rejouee a chaque ouverture, textes humanises, bugs photo corriges,
+  WebP adaptatif 1600px, recherche par boutique, feed mobile plein ecran
+  comme le site en ligne avec prix terre cuite et etoiles a droite,
+  migration 008 photo_sizes/photo_focal et Masonry favoris/fiches vendeurs,
+  suppression promotions/nouveautes/preferences e-mail, Mes plats et
+  Abonnement dans le profil client des vendeurs).
+- Avant fusion : typecheck, lint, unitaires 16/16, build local et apercu
+  5173 verifies. Apres fusion : surveiller le run pages.yml sur main.
