@@ -743,3 +743,17 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   clair, contraste deja bon). SW v22. Verifie : build, regles dans dist
   et apercu 5173 ; unitaires 16/16.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed plein ecran : plus d'assombrissement en bas, textes blancs, prix terre cuite
+- Retour utilisateur apres le renforcement du contraste : ne pas assombrir
+  le bas de la photo, textes en blanc, prix en terre cuite.
+- Le voile ::after du feed mobile passe de .78/.42 a un degrade quasi nul
+  (.16 en bas, transparent a 42 %) : la photo n'est plus darken en bas.
+  La lisibilite repose uniquement sur les ombres portees derriere les
+  lettres (couche 0 1px 3px noir .85-.9 + halo), qui ne touchent que les
+  glyphes.
+- Textes inchanges en blanc plein (nom 22px/800, boutique 700, quartier),
+  prix en terre cuite #C96442 a 30 px gras avec ombre renforcee (halo clair
+  leger en plus pour les zones sombres), FCFA en teinte claire #E8A183.
+- SW v23. Verifie : build, regles dans dist, unitaires 16/16, apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

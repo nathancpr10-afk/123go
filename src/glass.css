@@ -73,9 +73,10 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 
 /* Feed mobile comme le site en ligne : un plat par ecran, la photo en
    plein ecran bord a bord (cover centree sur le plat via le point focal
-   memorise, jamais etiree), un voile sombre en bas de la photo pour la
-   lecture, et le texte par-dessus en bas a gauche : nom blanc, prix dore
-   en avant, boutique et quartier. La note en etoiles est en bas a droite
+   memorise, jamais etiree), sans assombrir le bas de la photo : seuls
+   de legers degrade et de fortes ombres derriere les lettres aident la
+   lecture. Le texte est par-dessus en bas a gauche, tout en blanc, avec
+   le prix en terre cuite. La note en etoiles est en bas a droite
    au-dessus du quai (a la place de l'ancien coeur ; aucun coeur dans le
    fil, les favoris restent sur la fiche plat). Les points du carrousel
    restent visibles juste au-dessus du texte. */
@@ -87,13 +88,13 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   html:has(.fil), html:has(.fil) body { background:#1b1917; }
   .fil > article:active { transform:none; }
   .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:0 !important; box-shadow:none; background:#1b1917; }
-  .fil > article > div:first-child::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(to top, rgb(0 0 0 / .78), rgb(0 0 0 / .42) 42%, transparent 68%); }
+  .fil > article > div:first-child::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(to top, rgb(0 0 0 / .16), transparent 42%); }
   .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; }
   .fil > article > div:last-child button { pointer-events:auto; }
   .fil > article > div:last-child h2 { font-size:22px; color:#fff !important; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 14px rgb(0 0 0 / .7); }
   .fil > article > div:last-child h2 button { color:#fff !important; }
-  .fil > article > div:last-child .dish-price { color:#FFC93C !important; font-size:30px !important; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 14px rgb(0 0 0 / .75); }
-  .fil > article > div:last-child .dish-price .price-unit { color:rgb(255 255 255 / .85) !important; }
+  .fil > article > div:last-child .dish-price { color:#C96442 !important; font-size:30px !important; text-shadow:0 1px 3px rgb(0 0 0 / .85), 0 2px 12px rgb(0 0 0 / .6), 0 0 6px rgb(255 255 255 / .25); }
+  .fil > article > div:last-child .dish-price .price-unit { color:#E8A183 !important; }
   .fil > article > div:last-child .feed-vendor-name { color:#fff !important; font-weight:700; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 10px rgb(0 0 0 / .65); }
   .fil > article > div:last-child .feed-location-detail, .fil > article > div:last-child .feed-location-detail svg { color:#fff !important; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 10px rgb(0 0 0 / .65); }
   .fil .dish-rating { bottom:calc(104px + env(safe-area-inset-bottom)) !important; right:16px; }
