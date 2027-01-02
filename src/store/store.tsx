@@ -62,8 +62,8 @@ interface Store {
   /** Le catalogue en ligne n'a pas pu être chargé. */
   loadError: boolean;
   refresh: () => Promise<void>;
-  signUp: (i: { role: Role; name: string; identifier: string; password: string }) => Promise<Result<Account>>;
-  signIn: (identifier: string, password: string) => Promise<Result<Account>>;
+  signUp: (i: { role: Role; name: string; identifier: string; password: string; captchaToken?: string }) => Promise<Result<Account>>;
+  signIn: (identifier: string, password: string, captchaToken?: string) => Promise<Result<Account>>;
   signOut: () => void;
   createVendor: (i: VendorProfileInput) => Promise<Result<Vendor>>;
   updateVendor: (patch: Partial<VendorProfileInput> & { forceClosed?: boolean; forceOpen?: boolean }) => Promise<Result>;
@@ -411,14 +411,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   /* ---------- authentification ---------- */
 
   const signUp: Store["signUp"] = useCallback(
-    async ({ role: wantedRole, name, identifier, password }) => {
+    async ({ role: wantedRole, name, identifier, password, captchaToken }) => {
       const id = normalizeIdentifier(identifier);
       if (!id) return { ok: false, error: "Entrez un numéro à 8 chiffres ou une adresse e-mail valide." };
       if (name.trim().length < 2) return { ok: false, error: "Indiquez votre nom." };
       if (password.length < 6) return { ok: false, error: "Le mot de passe doit contenir au moins 6 caractères." };
       const email = identifierToEmail(id.value);
       try {
-        const { session: created } = await signUpWithEmail(email, password, { name: name.trim(), role: wantedRole });
+        const { session: created } = await signUpWithEmail(email, password, { name: name.trim(), role: wantedRole }, captchaToken);
         const sess = created ?? (await signInWithEmail(email, password).catch(() => null));
         if (!sess) return { ok: false, error: "Compte créé : connectez-vous avec votre identifiant." };
         const effective = await adoptSession(sess);
@@ -431,12 +431,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn: Store["signIn"] = useCallback(
-    async (identifier, password) => {
+    async (identifier, password, captchaToken) => {
       const id = normalizeIdentifier(identifier);
       if (!id) return { ok: false, error: "Identifiant invalide : numéro à 8 chiffres ou e-mail." };
       if (!password) return { ok: false, error: "Entrez votre mot de passe." };
       try {
-        const sess = await signInWithEmail(identifierToEmail(id.value), password);
+        const sess = await signInWithEmail(identifierToEmail(id.value), password, captchaToken);
         const effective = await adoptSession(sess);
         const vendor = vendorsRef.current.find((v) => v.ownerId === sess.user.id);
         return { ok: true, data: buildAccount(sess, effective, vendor?.id) };
