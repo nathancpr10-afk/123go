@@ -1,5 +1,5 @@
 /* ou-manger — service worker : coquille hors-ligne + cache d'images */
-const SHELL = "ou-manger-shell-v9";
+const SHELL = "ou-manger-shell-v10";
 const MEDIA = "ou-manger-media-v2";
 const MEDIA_MAX = 80;
 async function trim(cache) {
@@ -11,6 +11,7 @@ const SHELL_FILES = [
   "./manifest.webmanifest",
   "./icon-192.png",
   "./icon-512.png",
+  "./logo-ouverture.webp",
   "./favicon-32.png",
   "./apple-touch-icon.png",
   "./fonts/plus-jakarta-sans-latin.woff2",

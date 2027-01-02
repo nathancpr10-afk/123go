@@ -277,3 +277,15 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   Non revérifié : E2E/UX/perf, `test:db` local, vrai téléphone.
 - Reste : interface d'administration (RPC `admin_*` prêtes côté base), e-mails de
   confirmation/récupération si l'autoconfirmation est désactivée, sauvegardes.
+
+### 02/01/2027 — Arena — TERMINÉ (publié sur main)
+- Nouvelle animation d'ouverture avec le logo terre cuite fourni (M dans un cercle) :
+  public/logo-ouverture.webp 512 px / 13 Ko (coins rendus transparents, préchargé,
+  présent dans le cache du service worker, coquille en v10).
+- Remplace l'ancienne ouverture 3D (rotations, reflets, ondes) par un effet « argile
+  pressée » : halo chaud, anneau qui s'étend, logo qui se pose avec un léger écrasement,
+  ombre douce, nom « Où Manger » en fondu et slogan « Plats & maquis · Bobo-Dioulasso ».
+  Durée totale ~2,3 s, une fois par session (clé ou-manger:ouverture-v2),
+  prefers-reduced-motion conserve (ouverture masquee).
+- Verifie : typecheck, lint, unitaires 9/9, build ; logo-ouverture.webp present dans
+  dist. Non verifie : capture navigateur (aucun navigateur dans l'environnement).
