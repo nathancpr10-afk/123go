@@ -356,3 +356,19 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Vérifié : typecheck, lint, unitaires 10/10 (dont décodage data URL),
   build, port 5173 sert le squelette et le bouton protégé, base nettoyée
   (24 plats de démo). En attente du réessai photo de l'utilisateur.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : la duplication de plat ne sert a rien (« (copie » dans
+  le nom) -> fonction Dupliquer entierement retiree (bouton du menu, fonction,
+  icone Copy, destructure saveDish devenu inutile). La copie creee pendant le
+  test (« Alloco (copie) ») a ete supprimee de la base ; reste le plat d'origine
+  de l'utilisateur, dont les 5 photos sont bien en ligne (l'envoi fonctionne).
+- Bandes/coins noirs sur le plat ajoute : ce sont les barres noires de capture
+  d'ecran cuites dans la photo source (l'affichage remplit les cadres en
+  object-cover). L'import retire maintenant automatiquement les bandes
+  uniformes toutes noires ou toutes blanches sur les 4 bords (max 40 % par
+  cote) avant encodage. Les photos deja importees gardent leurs bandes :
+  il suffit de les retirer et les réimporter.
+- Verifie : typecheck, lint, unitaires 10/10, build, apercu sans « Dupliquer »,
+  base nettoyee (25 plats dont celui de l'utilisateur, 5 objets photos).
+- En attente du retour de l'utilisateur avant publication sur main.

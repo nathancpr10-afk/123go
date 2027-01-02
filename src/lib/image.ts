@@ -42,26 +42,70 @@ export async function fileToDataUrl(file: File, max = 720, quality = 0.72): Prom
       if (width * height > MAX_PIXELS) return fail("Cette image est trop grande. Réduisez ses dimensions avant de l’importer.");
       try {
         const ratio = Math.min(1, max / Math.max(width, height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width * ratio));
-        canvas.height = Math.max(1, Math.round(height * ratio));
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return fail("Traitement de l’image impossible.");
+        const source = document.createElement("canvas");
+        source.width = Math.max(1, Math.round(width * ratio));
+        source.height = Math.max(1, Math.round(height * ratio));
+        const sctx = source.getContext("2d");
+        if (!sctx) return fail("Traitement de l’image impossible.");
         // Le canvas ré-encode en JPEG : les métadonnées et tout script embarqué sont supprimés.
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        sctx.drawImage(img, 0, 0, source.width, source.height);
+
+        // Retire les bandes toutes noires ou toutes blanches autour de la photo
+        // (captures d'écran du téléphone, images déjà cadrées) : sinon elles
+        // s'affichent comme des coins/barres noires sur le plat.
+        let shot = source;
+        try {
+          const pixels = sctx.getImageData(0, 0, source.width, source.height).data;
+          const isBorderPixel = (idx: number) => {
+            const r = pixels[idx], g = pixels[idx + 1], b = pixels[idx + 2];
+            return (r < 14 && g < 14 && b < 14) || (r > 242 && g > 242 && b > 242);
+          };
+          const rowIsBorder = (y: number) => {
+            const rowStart = y * source.width * 4;
+            let border = 0;
+            for (let x = 0; x < source.width; x += 1) if (isBorderPixel(rowStart + x * 4)) border += 1;
+            return border >= source.width * 0.995;
+          };
+          const colIsBorder = (x: number, y0: number, y1: number) => {
+            let border = 0;
+            for (let y = y0; y < y1; y += 1) if (isBorderPixel((y * source.width + x) * 4)) border += 1;
+            return border >= (y1 - y0) * 0.995;
+          };
+          let top = 0, bottom = source.height, left = 0, right = source.width;
+          const maxTrimY = Math.floor(source.height * 0.4), maxTrimX = Math.floor(source.width * 0.4);
+          while (top < maxTrimY && rowIsBorder(top)) top += 1;
+          while (bottom > source.height - maxTrimY && rowIsBorder(bottom - 1)) bottom -= 1;
+          while (left < maxTrimX && colIsBorder(left, top, bottom)) left += 1;
+          while (right > source.width - maxTrimX && colIsBorder(right - 1, top, bottom)) right -= 1;
+          if ((top > 0 || left > 0 || bottom < source.height || right < source.width) && right - left >= 8 && bottom - top >= 8) {
+            const cropped = document.createElement("canvas");
+            cropped.width = right - left;
+            cropped.height = bottom - top;
+            const cctx = cropped.getContext("2d");
+            if (cctx) {
+              cctx.drawImage(source, left, top, cropped.width, cropped.height, 0, 0, cropped.width, cropped.height);
+              shot = cropped;
+            }
+          }
+        } catch { /* pixels illisibles : on garde la photo telle quelle */ }
+
         // Le stockage limite les fichiers (~512 Ko) : on vise ~480 Ko max
         // (la data URL base64 vaut environ octets x 4/3) en baissant d'abord la qualité, puis la taille.
         let q = quality;
-        let data = canvas.toDataURL("image/jpeg", q);
+        let data = shot.toDataURL("image/jpeg", q);
         for (let attempt = 0; data.length > 640_000 && attempt < 4; attempt += 1) {
           if (attempt < 2) {
             q = Math.max(0.35, q * 0.75);
           } else {
-            canvas.width = Math.max(1, Math.round(canvas.width * 0.8));
-            canvas.height = Math.max(1, Math.round(canvas.height * 0.8));
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const smaller = document.createElement("canvas");
+            smaller.width = Math.max(1, Math.round(shot.width * 0.8));
+            smaller.height = Math.max(1, Math.round(shot.height * 0.8));
+            const mctx = smaller.getContext("2d");
+            if (!mctx) break;
+            mctx.drawImage(shot, 0, 0, smaller.width, smaller.height);
+            shot = smaller;
           }
-          data = canvas.toDataURL("image/jpeg", q);
+          data = shot.toDataURL("image/jpeg", q);
         }
         settled = true;
         URL.revokeObjectURL(url);

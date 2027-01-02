@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Archive, Camera, Copy, ImagePlus, MoreVertical, Pencil, Plus, RotateCcw, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
+import { Archive, Camera, ImagePlus, MoreVertical, Pencil, Plus, RotateCcw, Star, Trash2, UtensilsCrossed, X } from "../../components/icons";
 import { useStore, type DishInput } from "../../store/store";
 import type { Dish } from "../../lib/types";
 import { Button, EmptyState, Field, Select, Sheet, Switch, Tag, TextArea, TextInput, useToast } from "../../components/ui";
@@ -12,7 +12,7 @@ import { useBackClose, useFocusTrap } from "../../lib/ux";
 import { getSignatureDishId, setDishOrder, setSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
 
 export default function Dishes() {
-  const { db, myVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, storageError } = useStore();
+  const { db, myVendor, toggleDish, archiveDish, deleteDish, restoreDish, storageError } = useStore();
   const { query } = useRoute();
   const toast = useToast();
   const [editing, setEditing] = useState<Dish | "new" | null>(null);
@@ -66,19 +66,6 @@ export default function Dishes() {
         if (wasSig) setSignatureDishId(v.id, dish.id);
         setTick((t) => t + 1);
       },
-    });
-  };
-
-  const duplicateDish = async (dish: Dish) => {
-    const r = await saveDish(null, {
-      name: `${dish.name} (copie)`, description: dish.description, price: dish.price,
-      category: dish.category, customCategory: dish.customCategory, photo: dish.photo, photos: dish.photos, available: false,
-    });
-    if (!r.ok) { toast(r.error, "error"); return; }
-    const copy = r.data;
-    toast("Copie créée, masquée le temps de la régler.", "ok", {
-      label: "Modifier",
-      run: () => setEditing(copy),
     });
   };
 
@@ -214,15 +201,6 @@ export default function Dishes() {
                             Mettre en tête du menu
                           </button>
                         )}
-                        <button
-                          type="button"
-                          role="menuitem"
-                          onClick={() => { setMenuId(null); duplicateDish(d); }}
-                          className="flex min-h-14 w-full items-center gap-3 rounded-[14px] px-3 text-left text-[15px] font-bold text-ink hover:bg-sand"
-                        >
-                          <span className="flex size-9 items-center justify-center rounded-[10px] bg-sand text-muted"><Copy size={16} aria-hidden /></span>
-                          Dupliquer le plat
-                        </button>
                         <button
                           type="button"
                           role="menuitem"
