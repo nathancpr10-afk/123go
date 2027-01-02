@@ -824,3 +824,17 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   Abonnement dans le profil client des vendeurs).
 - Avant fusion : typecheck, lint, unitaires 16/16, build local et apercu
   5173 verifies. Apres fusion : surveiller le run pages.yml sur main.
+
+### 02/01/2027 — Arena — Publie sur GitHub Pages (PR n°3 fusionnee)
+- Publication demandee par l'utilisateur (« publier sur GitHub Pages cette
+  version ») : PR n°3 arena/673e407f-123go -> main, verifications
+  automatiques vertes, fusion --merge le 02/01/2027 14:23 UTC (commit de
+  fusion 5e41ba0).
+- Workflow pages.yml sur main : build OK (18 s, tsc + build avec variables
+  Supabase), deploiement Pages OK (9 s), run 53310034868 success.
+- Site en ligne : https://nathancpr10-afk.github.io/123go/ sert desormais
+  cette version (feed plein ecran mobile prix terre cuite, logo anime a
+  chaque ouverture, aide sans preferences e-mail, Mes plats/Abonnement au
+  profil client des vendeurs, migration 008 en base ou-manger).
+- La branche de test arena/673e407f-123go continue pour les prochaines
+  demandes ; ne republier sur main qu'a une demande explicite.
