@@ -71,24 +71,11 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* Fil plein écran sur mobile, un plat par écran */
-@media (max-width:767px) {
-  html:has(.fil) { scroll-snap-type:y mandatory; }
-  div:has(> .fil) { padding:0 !important; max-width:none !important; }
-  .fil { gap:0 !important; }
-  .fil > article { position:relative; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
-  .fil > article:active { transform:none; }
-  .fil > article > div:first-child { height:100dvh !important; min-height:0 !important; border-radius:0 !important; box-shadow:none; }
-  .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:first-child > button { top:80px !important; bottom:auto !important; z-index:2; }
-  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; text-shadow:0 1px 4px rgb(0 0 0 / .8); }
-  .fil > article > div:last-child, .fil > article > div:last-child * { color:#fff !important; }
-  .fil > article > div:last-child h2 { font-size:22px; }
-  main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
-  main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
-  main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
-}
-@media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
+/* Accueil mobile : cartes 4/3 empilees (plus de fil plein ecran 100dvh).
+   L'ancien bloc forcais le cadre photo a height:100dvh !important : il ecrasait
+   le cadre 4/3, etirait visuellement les photos et cachait les points du
+   carrousel sous la barre de navigation. Les cartes gardent leur cadre et
+   leurs points, au-dessus de la barre. */
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
 
 /* ===== Liquid Glass — navigation basse existante ===== */
@@ -112,12 +99,12 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 .quai.liquid-glass {
   position:relative;
   isolation:isolate;
-  width:min(360px, calc(100% - 24px));
-  padding:6px;
+  width:min(336px, calc(100% - 24px));
+  padding:5px;
   border:1px solid rgb(255 255 255 / .82);
   border-radius:999px;
-  background-color:rgb(255 255 255 / .54);
-  background-image:linear-gradient(135deg,rgb(255 255 255 / .64),rgb(255 255 255 / .34) 52%,rgb(255 255 255 / .58));
+  background-color:rgb(255 255 255 / .42);
+  background-image:linear-gradient(135deg,rgb(255 255 255 / .50),rgb(255 255 255 / .26) 52%,rgb(255 255 255 / .46));
   -webkit-backdrop-filter:blur(28px) saturate(1.2);
   backdrop-filter:blur(28px) saturate(1.2);
   box-shadow:0 16px 38px rgb(23 25 27 / .16),0 3px 10px rgb(23 25 27 / .08),inset 0 1px 0 rgb(255 255 255 / .92),inset 0 -1px 0 rgb(255 255 255 / .3);
@@ -222,7 +209,6 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 }
 
 /* Styles explicites pour le bundle précompilé : pas de classe Tailwind manquante. */
-.fil > article > div:first-child > button { top:80px !important; bottom:auto !important; }
 .fil > article .text-price { font-size:24px; line-height:1.15; }
 
 /* Note du plat dans l'ancienne pastille du favori : petite, claire et non interactive. */
@@ -404,16 +390,9 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 @media (max-width:767px) {
   .fil > article .dish-price { font-size: 28px; }
   .fil > article .dish-price .price-unit { font-size: 14px; }
-  .fil > article > div:last-child .feed-vendor-name,
-  .fil > article > div:last-child .feed-location-detail,
-  .fil > article > div:last-child .feed-location-detail svg { color: #FFFFFF !important; }
+  /* Le texte du plat est sous la photo (plus de superposition plein ecran) : couleurs normales. */
 }
 
-/* Fil Découvrir : fond sombre derrière les photos, pour qu'aucune image encore en
-   cours de dessin ne laisse voir du blanc. */
-@media (max-width:767px) {
-  html:has(.fil), html:has(.fil) body { background:#1b1917; }
-}
 
 /* Lettres en verre : l'effet est dans les caractères, pas dans un cadre.
    Toutes les teintes restent sombres (au moins 4,8:1 sur blanc) pour rester lisibles. */

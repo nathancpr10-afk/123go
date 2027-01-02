@@ -152,6 +152,9 @@ export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "c
       {src && state !== "error" && (
         <img
           src={src} alt={alt} loading="lazy" decoding="async"
+          // Style direct (pas seulement la classe) : la regle CSS generee ne doit
+          // jamais manquer, sinon le navigateur etire la photo pour remplir le cadre.
+          style={{ objectFit: fit }}
           onLoad={() => { setLoadedSrc(src); setFailedSrc(undefined); }}
           onError={() => { setFailedSrc(src); setLoadedSrc(undefined); }}
           className={clsx(

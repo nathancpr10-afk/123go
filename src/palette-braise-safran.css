@@ -58,6 +58,26 @@ body { background-image: none; }
   line-height: 1;
 }
 
+/* Utilities absentes du bundle précompilé (utilisées par les photos de plats
+   et les points du carrousel) : les définir ici, sinon le navigateur retombe
+   sur object-fit:fill et ÉTIRE les photos dans leur cadre.
+   À retirer le jour où braise-safran.css sera régénéré depuis index.css. */
+.object-contain { object-fit: contain; }
+.bg-black\/35 { background-color: rgb(0 0 0 / 0.35); }
+.bg-white\/55 { background-color: rgb(255 255 255 / 0.55); }
+.min-w-5 { min-width: 1.25rem; }
+.w-4 { width: 1rem; }
+.w-\[5px\] { width: 5px; }
+.h-\[5px\] { height: 5px; }
+.opacity-85 { opacity: 0.85; }
+@media (min-width: 768px) {
+  .md\:aspect-auto { aspect-ratio: auto; }
+}
+/* Quai plus fin (demande utilisateur 02/01) : la copie précompilée de la
+   hauteur des onglets vaut encore 56px dans braise-safran.css. */
+.quai > a,
+.quai > .quai-vendeur { height: 50px; }
+
 /* Surfaces et textes neutres : gris clair pour le fond, blanc pour les cartes. */
 .bg-surface,
 .bg-raised,

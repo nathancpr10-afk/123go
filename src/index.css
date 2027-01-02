@@ -187,16 +187,20 @@
 .quai { display: flex; align-items: center; justify-content: space-between; gap: 4px; width: min(372px, calc(100% - 24px)); margin: 0 auto; padding: 6px; border-radius: 999px; border: 1px solid var(--color-line); box-shadow: 0 10px 30px rgb(10 18 11 / 0.22); pointer-events: auto; }
 /* Navigation basse « normale » (recherche 30/12 : Material, NN/g) : icône + libellé toujours visibles
    pour toutes les destinations, jamais d'icônes seules — chacun apprend la barre en la voyant. */
-.quai > a { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 56px; min-width: 48px; border-radius: 999px; color: var(--color-muted); font-size: 11px; font-weight: 800; line-height: 1.1; transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
+.quai > a { display: flex; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 50px; min-width: 48px; border-radius: 999px; color: var(--color-muted); font-size: 11px; font-weight: 800; line-height: 1.1; transition: background-color 0.2s ease, color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
 .quai > a:active { transform: scale(0.92); }
 /* État actif : pastille pleine + texte inversé + petite animation de l'icône à chaque changement d'onglet. */
 .quai > a[aria-current="page"] { background: var(--color-brand); color: #fff; --ic-accent: var(--color-yellow); }
 .quai > a[aria-current="page"] > svg { animation: pop 0.28s cubic-bezier(0.34, 1.8, 0.64, 1); }
 /* Raccourci vers l'espace vendeur, toujours à portée dans le quai client. */
-.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 60px; height: 56px; border-radius: 999px; border: 1px solid var(--color-brand-ink); background: var(--color-brand-soft); color: var(--color-brand-ink); font-size: 11px; font-weight: 800; line-height: 1.1; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
+.quai > .quai-vendeur { display: flex; flex: 0 0 auto; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 60px; height: 50px; border-radius: 999px; border: 1px solid var(--color-brand-ink); background: var(--color-brand-soft); color: var(--color-brand-ink); font-size: 11px; font-weight: 800; line-height: 1.1; transition: transform 0.18s cubic-bezier(0.34, 1.8, 0.64, 1); }
 .quai > .quai-vendeur:active { transform: scale(0.92); }
 /* Les photos ne sont pas sélectionnables ni enregistrables par appui long. */
 img { pointer-events: none; -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
+/* Filet de securite explicite : la classe utilitaire object-contain n'a pas ete
+   generee dans le CSS de production, et sans elle le navigateur etire la photo
+   (object-fit par defaut = fill) au lieu de la contenir dans son cadre. */
+.object-contain { object-fit: contain; }
 
 /* Favori posé dans une barre d'actions claire (et non sur une photo). */
 .fav-barre.glass-photo { background: var(--color-surface); border-color: var(--color-line); backdrop-filter: none; }

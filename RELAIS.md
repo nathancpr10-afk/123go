@@ -400,3 +400,37 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Les photos deja en ligne gardent leur ancien encodage (720 px JPEG) :
   les reimporter pour profiter du nouveau traitement.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : plats etires verticalement ; les points du carrousel
+  (plusieurs photos) sont caches par la barre de navigation ; demande que la
+  barre soit plus petite et transparente.
+- CAUSE RACINE de l'etirement : les utilitaires Tailwind sont PRECOMPILES
+  dans src/braise-safran.css (src/index.css n'est plus importe par main.js).
+  La classe object-contain, jamais utilisee avant, n'existe pas dans ce
+  fichier : sans elle, le navigateur applique object-fit:fill et ETIRE la
+  photo dans son cadre. Verifie dans dist : aucune regle .object-contain.
+  Correctif double : style objectFit direct dans le composant Img (impossible
+  a perdre) + regles explicites dans palette-braise-safran.css pour les
+  utilities absentes (object-contain, bg-black/35, bg-white/55, min-w-5, w-4,
+  w-[5px], h-[5px], opacity-85, md:aspect-auto), selon la convention deja
+  utilisee pour text-7xl. Les memes regles sont notees dans index.css pour
+  une future regeneration du bundle.
+- Points caches : l'ancien CSS du fil mobile plein ecran (glass.css)
+  forcais le cadre photo a height:100dvh !important, ecrasant le cadre 4/3,
+  et les points se retrouvaient sous le quai de navigation. Bloc supprime
+  (cartes 4/3 empilees, texte sous la photo en couleurs normales), regles
+  peripheriques nettoyees (texte vendeur blanc supprime, fond sombre .fil,
+  bouton decale). Les points vivent maintenant dans une petite barre
+  sombre translucide toujours visible, plus petite, qui ne capte le toucher
+  que sur les boutons.
+- Barre de navigation plus petite et transparente : quai 336 px max,
+  padding 5 px, fond verre alLEGE (alpha .54 -> .42), onglets 50 px au lieu
+  de 56 px (cibles tactiles toujours >= 44 px ; l'indicateur se mesure tout
+  seul dans motion.js). La hauteur 50 px est aussi forcee dans
+  palette-braise-safran.css car la copie precompilee de braise-safran.css
+  gardait 56 px.
+- Verifie : typecheck, lint, unitaires 12/12, build, et presence REELLE dans
+  dist/index.html des regles object-contain, points, quai 50 px/336 px,
+  absence des anciennes regles .fil 100dvh ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.

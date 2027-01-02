@@ -67,28 +67,32 @@ export function PhotoCarousel({
         ))}
       </div>
 
-      <div className="absolute inset-x-0 bottom-3 flex items-center justify-center gap-1.5" role="tablist" aria-label="Photos du plat">
-        {photos.map((_, i) => {
-          const active = i === slide;
-          return (
-            <button
-              key={i}
-              type="button"
-              role="tab"
-              aria-selected={active}
-              aria-label={`Photo ${i + 1} sur ${photos.length}`}
-              onClick={(e) => { e.stopPropagation(); goTo(i); }}
-              className="flex h-8 min-w-6 items-center justify-center"
-            >
-              <span
-                className={clsx(
-                  "block h-1.5 rounded-full shadow-[0_1px_3px_rgba(0,0,0,0.5)] transition-[width,background-color,opacity] duration-300 ease-out",
-                  active ? "w-5 bg-white opacity-100" : "w-1.5 bg-white/50 opacity-80"
-                )}
-              />
-            </button>
-          );
-        })}
+      {/* Petite barre translucide : visible sur toutes les photos (même claires),
+          sans cacher la photo ; seul le bouton capte le toucher. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex items-center justify-center" role="tablist" aria-label="Photos du plat">
+        <div className="flex items-center gap-1.5 rounded-full bg-black/35 px-2 py-1">
+          {photos.map((_, i) => {
+            const active = i === slide;
+            return (
+              <button
+                key={i}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={`Photo ${i + 1} sur ${photos.length}`}
+                onClick={(e) => { e.stopPropagation(); goTo(i); }}
+                className="pointer-events-auto flex h-7 min-w-5 items-center justify-center"
+              >
+                <span
+                  className={clsx(
+                    "block h-[5px] rounded-full transition-[width,background-color,opacity] duration-300 ease-out",
+                    active ? "w-4 bg-white opacity-100" : "w-[5px] bg-white/55 opacity-85"
+                  )}
+                />
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
