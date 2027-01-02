@@ -564,3 +564,26 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   dans dist, apercu 5173 a jour. Pas de navigateur dans le sandbox :
   controle visuel final sur le telephone de l'utilisateur.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — Feed decouverte facon TikTok : un plat a la fois
+- Correction utilisateur apres la mission Masonry : « je veux le style feed
+  un plat a la fois comme avec TikTok ». La decouverte (accueil) redevient
+  le fil plein ecran valide en 20d65a3, remplace par la grille Masonry :
+  sur mobile, un plat par ecran (100dvh), defilement vertical avec
+  accrochage (scroll-snap mandatory, snap-stop), photo ENTIERE en contain
+  sur fond sable (aucun zoom, aucune bande noire), texte du plat sous la
+  photo, marge basse 88 px au-dessus du quai, points du carrousel en bas
+  de la photo et pastille de note en bas a droite de la photo.
+- Sur ordinateur, la grille 2/3 colonnes est conservee, avec les vraies
+  proportions de chaque photo (ratio memorise) au lieu du 4/3 uniforme.
+- Le Masonry reste applique la ou il n'a jamais ete rejete : favoris et
+  recents, fiches vendeurs, menu de la fiche plat, grille Mes plats.
+  Dimensions photo_sizes et point focal de la migration 008 sont toujours
+  transmis (Img ratio/focal) et utilises sur ordinateur et les autres pages.
+- Squelette de chargement restaure en pleine hauteur (un grand bloc par
+  ecran), coquille du service worker v15 pour forcer le rechargement.
+- Verifie : typecheck, lint, unitaires 16/16, build, regles snap/100dvh
+  et absence de zoom dans dist, apercu 5173 a jour (HTTP 200).
+  Controle visuel final sur le telephone de l'utilisateur.
+- Toujours en test sur la branche arena/673e407f-123go : pas de publication
+  sur main sans « publie » explicite.

@@ -10,7 +10,6 @@ import { Button, Chip, EmptyState, Img, Sheet, useToast } from "../../components
 import { DEFAULT_CENTER, QUARTIERS, haversineKm } from "../../lib/geo";
 import { navigate, useRoute } from "../../lib/router";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
-import { Masonry } from "../../components/Masonry";
 import { dishPhotoRatio } from "../../lib/photoRatio";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../../lib/ux";
@@ -18,12 +17,11 @@ import { useBackClose, useFocusTrap } from "../../lib/ux";
 /** Pendant le chargement des plats en ligne : des blocs qui respirent,
  *  jamais un faux « aucun plat » pendant que les données arrivent. */
 function FeedSkeleton() {
-  const ratios = ["4 / 3", "1 / 1", "3 / 4", "16 / 10", "4 / 5", "4 / 3"];
   return (
-    <div className="grid grid-cols-2 items-start gap-3 md:grid-cols-3 md:gap-5" aria-hidden="true">
-      {ratios.map((r, i) => (
+    <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
         <div key={i}>
-          <div className="w-full animate-pulse rounded-[16px] bg-sand" style={{ aspectRatio: r }} />
+          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
           <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
           <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
         </div>
@@ -401,13 +399,12 @@ export default function Home() {
               }
             />
           ) : (
-            <Masonry
-              items={feedList}
-              heights={feedList.map((item) => 1 / dishPhotoRatio(item.dish) + 0.42)}
-              renderItem={(item) => (
+            <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
+              {feedList.map((item) => (
                 <article
+                  key={item.dish.id}
                   onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                  className="group block min-w-0 cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+                  className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
                 >
                   <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]" style={{ aspectRatio: dishPhotoRatio(item.dish) }}>
                     {(() => {
@@ -431,7 +428,7 @@ export default function Home() {
                         />
                       );
                     })()}
-                    <span className="dish-rating" style={{ top: 8, bottom: "auto" }} role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
+                    <span className="dish-rating" role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
                       <span className="flex items-center gap-1">
                         <Star size={17} className="fill-star text-star" aria-hidden />
                         <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
@@ -456,8 +453,8 @@ export default function Home() {
                     </div>
                   </div>
                 </article>
-              )}
-            />
+              ))}
+            </div>
           )}
         </section>
       </div>
