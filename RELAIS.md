@@ -730,3 +730,16 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   SW v21. Verifie : typecheck, lint, unitaires 16/16, build, regles du
   voile/texte/prix/etoiles/points presentes dans dist, apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Contraste du feed plein ecran renforce (prix et textes sur photo)
+- Retour utilisateur : le prix n'est pas assez voyant et les textes sur les
+  photos manquent de contraste.
+- Voile bas de la photo renforce (noir .78 en bas, .42 a 42%, transparent
+  a 68%), ombres de texte en deux couches (0 1px 3px rgba(0,0,0,.9) +
+  halo 0 2px 14px) sur le nom, le prix, la boutique et le quartier.
+- Prix plus voyant : dore vif #FFC93C, 30 px sur mobile, ombre renforcee.
+  Boutique en blanc plein (700), quartier en blanc plein, meme ombrage.
+- Mobile uniquement (l'ordinateur garde le texte sous la photo sur fond
+  clair, contraste deja bon). SW v22. Verifie : build, regles dans dist
+  et apercu 5173 ; unitaires 16/16.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
