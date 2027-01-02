@@ -757,3 +757,21 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   leger en plus pour les zones sombres), FCFA en teinte claire #E8A183.
 - SW v23. Verifie : build, regles dans dist, unitaires 16/16, apercu 5173.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Logo d'ouverture anime a chaque ouverture complete
+- Retour utilisateur : « le logo ne s'anime plus ».
+- Cause : le script d'ouverture dans index.html gardait une marque en
+  sessionStorage (ou-manger:ouverture-v5) : apres le premier affichage de
+  l'onglet, tout rechargement sautait l'animation. Le fichier du logo et
+  les keyframes etaient intacts (verifies en local et dans dist).
+- Correction : la garde de session est retiree ; l'animation du logo
+  (pose en argile, halo, ombre, nom en lettres, rideau de sortie a 3,05 s,
+  retrait a 3,95 s) rejoue a chaque ouverture complete de l'app, comme
+  demande au depart. Les navigations internes (sans rechargement) ne sont
+  pas concernees. Le respect de prefers-reduced-motion est conserve :
+  sur un appareil en « reduire les animations », l'ecran d'ouverture reste
+  masque par choix d'accessibilite du systeme.
+- SW v24 (nouvelle coquille forcee sur l'appareil). Verifie : build,
+  cle de session absente de dist et de l'apercu 5173, logo servi (200),
+  unitaires 16/16.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

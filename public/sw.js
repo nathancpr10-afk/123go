@@ -1,5 +1,5 @@
 /* ou-manger — service worker : coquille hors-ligne + cache d'images */
-const SHELL = "ou-manger-shell-v23";
+const SHELL = "ou-manger-shell-v24";
 const MEDIA = "ou-manger-media-v2";
 const MEDIA_MAX = 160;
 async function trim(cache) {
