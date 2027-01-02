@@ -71,6 +71,7 @@ export function Login() {
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
         <Button type="submit" full loading={busy}>Se connecter</Button>
       </form>
+      <p className="mt-3 text-center"><Link to="/mot-de-passe-oublie" className="inline-flex min-h-11 items-center text-[15px] font-semibold underline underline-offset-2">Mot de passe oublié ?</Link></p>
       <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">

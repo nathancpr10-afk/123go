@@ -56,6 +56,10 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - URL publique canonique : à fournir par l’utilisateur. Les URLs techniques `/123go/` sont conservées temporairement ; aucune nouvelle URL n’a été inventée.
 
 ## Journal (le plus récent en haut)
+### 02/01/2027 — Claude — Mot de passe oublié par Brevo
+- Fonction Edge `password-reset` (déployée dans Supabase). Clé Brevo dans Supabase Vault,
+  jamais dans le dépôt. Envoi réel d'un e-mail non encore testé.
+
 ### 02/01/2027 — Claude — Anti-robots Turnstile (inscription et connexion)
 - Widget Cloudflare `ou-manger`. Reste à activer dans Supabase (Authentication → Attack Protection)
   avec la clé secrète : tant que ce n'est pas fait, rien n'est bloqué.

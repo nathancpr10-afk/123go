@@ -11,6 +11,7 @@ const SUPABASE_KEY =
   (import.meta.env?.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined)?.trim() || DEFAULT_KEY;
 
 export const supabaseUrl = SUPABASE_URL;
+export const supabaseKey = SUPABASE_KEY;
 export const supabaseConfigured: boolean = Boolean(SUPABASE_URL && SUPABASE_KEY);
 
 /** Domaine fictif qui transforme un numéro de téléphone en identifiant de connexion. */
