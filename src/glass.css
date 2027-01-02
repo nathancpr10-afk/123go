@@ -71,24 +71,51 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 /* WhatsApp en avant : il prend la largeur ; l'itinéraire reste accessible à côté */
 .cta-wa { order:1; flex:1 1 0 !important; } .cta-route { order:2; flex:0 0 auto !important; }
 
-/* Fil plein écran sur mobile, un plat par écran */
+/* Feed mobile comme le site en ligne : un plat par ecran, la photo en
+   plein ecran bord a bord (cover centree sur le plat via le point focal
+   memorise, jamais etiree), sans assombrir le bas de la photo : seuls
+   de legers degrade et de fortes ombres derriere les lettres aident la
+   lecture. Le texte est par-dessus en bas a gauche, tout en blanc, avec
+   le prix en terre cuite. La note en etoiles est en bas a droite
+   au-dessus du quai (a la place de l'ancien coeur ; aucun coeur dans le
+   fil, les favoris restent sur la fiche plat). Les points du carrousel
+   restent visibles juste au-dessus du texte. */
 @media (max-width:767px) {
   html:has(.fil) { scroll-snap-type:y mandatory; }
   div:has(> .fil) { padding:0 !important; max-width:none !important; }
   .fil { gap:0 !important; }
-  .fil > article { position:relative; height:100dvh; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article { position:relative; display:flex; flex-direction:column; height:100dvh; padding:0; scroll-snap-align:start; scroll-snap-stop:always; }
+  html:has(.fil), html:has(.fil) body { background:#1b1917; }
   .fil > article:active { transform:none; }
-  .fil > article > div:first-child { height:100dvh !important; min-height:0 !important; border-radius:0 !important; box-shadow:none; }
-  .fil > article > div:first-child::after { content:none; }
-  .fil > article > div:first-child > button { top:80px !important; bottom:auto !important; z-index:2; }
-  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; text-shadow:0 1px 4px rgb(0 0 0 / .8); }
-  .fil > article > div:last-child, .fil > article > div:last-child * { color:#fff !important; }
-  .fil > article > div:last-child h2 { font-size:22px; }
+  .fil > article > div:first-child { flex:1 1 auto; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; border-radius:0 !important; box-shadow:none; background:#1b1917; }
+  .fil > article > div:first-child::after { content:""; position:absolute; inset:0; z-index:2; pointer-events:none; background:linear-gradient(to top, rgb(0 0 0 / .16), transparent 42%); }
+  .fil > article > div:last-child { position:absolute; left:0; right:104px; bottom:calc(88px + env(safe-area-inset-bottom)); padding:0 16px; pointer-events:none; }
+  .fil > article > div:last-child button { pointer-events:auto; }
+  .fil > article > div:last-child h2 { font-size:22px; color:#fff !important; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 14px rgb(0 0 0 / .7); }
+  .fil > article > div:last-child h2 button { color:#fff !important; }
+  .fil > article > div:last-child .dish-price { color:#C96442 !important; font-size:30px !important; text-shadow:0 1px 3px rgb(0 0 0 / .85), 0 2px 12px rgb(0 0 0 / .6), 0 0 6px rgb(255 255 255 / .25); }
+  .fil > article > div:last-child .dish-price .price-unit { color:#E8A183 !important; }
+  .fil > article > div:last-child .feed-vendor-name { color:#fff !important; font-weight:700; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 10px rgb(0 0 0 / .65); }
+  .fil > article > div:last-child .feed-location-detail, .fil > article > div:last-child .feed-location-detail svg { color:#fff !important; text-shadow:0 1px 3px rgb(0 0 0 / .9), 0 2px 10px rgb(0 0 0 / .65); }
+  .fil .dish-rating { bottom:calc(104px + env(safe-area-inset-bottom)) !important; right:16px; }
+  .fil .carousel-points { bottom:calc(214px + env(safe-area-inset-bottom)) !important; }
   main:has(.fil) [aria-label="Filtres actifs"] { position:fixed; top:12px; left:12px; z-index:20; margin:0; max-width:calc(100% - 196px); flex-wrap:nowrap; overflow-x:auto; padding:2px; border-radius:999px; background:rgb(255 255 255 / .88); }
   main:has(.fil) [aria-label="Filtres actifs"] > * { flex-shrink:0; }
   main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
 }
 @media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
+/* Feed TikTok aussi sur ordinateur : un plat par ecran, en colonne centree,
+   photo ENTIERE en grand (contain) au-dessus du texte, comme sur mobile.
+   La hauteur retire l'en-tete fixe (56 px) pour que le plat tienne sous
+   l'en-tete. Snap en proximite : la recherche reste accessible en haut. */
+@media (min-width:768px) {
+  html:has(.fil) { scroll-snap-type:y proximity; }
+  .fil { display:flex !important; flex-direction:column !important; align-items:center; gap:0 !important; }
+  .fil > article { display:flex; flex-direction:column; height:calc(100dvh - 56px); width:min(560px,100%); padding:12px 16px 20px; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article:active { transform:none; }
+  .fil > article > div:first-child { flex:1 1 0%; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; background:var(--color-sand); }
+  .fil > article > div:last-child { flex:0 0 auto; padding:12px 0 0; }
+}
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
 
 /* ===== Liquid Glass — navigation basse existante ===== */
@@ -112,12 +139,12 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 .quai.liquid-glass {
   position:relative;
   isolation:isolate;
-  width:min(360px, calc(100% - 24px));
-  padding:6px;
-  border:1px solid rgb(255 255 255 / .82);
+  width:min(336px, calc(100% - 24px));
+  padding:5px;
+  border:1px solid rgb(255 255 255 / .55);
   border-radius:999px;
-  background-color:rgb(255 255 255 / .54);
-  background-image:linear-gradient(135deg,rgb(255 255 255 / .64),rgb(255 255 255 / .34) 52%,rgb(255 255 255 / .58));
+  background-color:rgb(255 255 255 / .20);
+  background-image:linear-gradient(135deg,rgb(255 255 255 / .30),rgb(255 255 255 / .10) 52%,rgb(255 255 255 / .22));
   -webkit-backdrop-filter:blur(28px) saturate(1.2);
   backdrop-filter:blur(28px) saturate(1.2);
   box-shadow:0 16px 38px rgb(23 25 27 / .16),0 3px 10px rgb(23 25 27 / .08),inset 0 1px 0 rgb(255 255 255 / .92),inset 0 -1px 0 rgb(255 255 255 / .3);
@@ -222,7 +249,6 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 }
 
 /* Styles explicites pour le bundle précompilé : pas de classe Tailwind manquante. */
-.fil > article > div:first-child > button { top:80px !important; bottom:auto !important; }
 .fil > article .text-price { font-size:24px; line-height:1.15; }
 
 /* Note du plat dans l'ancienne pastille du favori : petite, claire et non interactive. */
@@ -247,9 +273,23 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   pointer-events:none;
 }
 .dish-rating svg { fill:#D99A24; color:#B27E15; }
-@media (max-width:767px) {
-  .dish-rating { bottom:calc(96px + env(safe-area-inset-bottom)); }
-}
+/* Note du plat : collee en bas a droite de la photo (l'ancien decalage de
+   96 px datait du fil plein ecran et la faisait flotter au milieu du plat). */
+
+/* Feed TikTok mobile (TikTokFeed) : zone de scroll interne dont la hauteur
+   vaut 100dvh moins les barres haute (compteur) et basse (pagination)
+   et la zone reservee au quai, soit environ 116 px au total.
+   Sur ordinateur, ce feed est masque et l'accueil garde sa colonne. */
+.tiktok-feed { display:flex; flex-direction:column; height:100dvh; padding-bottom:calc(70px + env(safe-area-inset-bottom)); }
+.tiktok-bar { flex:0 0 auto; position:relative; z-index:10; display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 12px; background:rgb(0 0 0 / .35); color:#fff; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.tiktok-bar .tiktok-count { font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; }
+.tiktok-bar .tiktok-total { font-size:11px; font-weight:500; color:rgb(255 255 255 / .6); }
+.tiktok-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; scroll-snap-type:y mandatory; scrollbar-width:none; }
+.tiktok-scroll::-webkit-scrollbar { display:none; }
+.tiktok-item { scroll-snap-align:start; height:100%; width:100%; }
+.tiktok-dot { height:6px; border:0; padding:0; margin:0 3px; border-radius:999px; background:rgb(255 255 255 / .45); cursor:pointer; transition:width .25s ease, background-color .25s ease; }
+@media (min-width:768px) { .tiktok-feed { display:none; } }
+@media (max-width:767px) { .fil-desktop { display:none !important; } }
 
 /* Menu du vendeur : un seul titre et un bouton Ajouter dans la zone du pouce. */
 .vendor-menu { padding-bottom:80px; }
@@ -404,16 +444,9 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 @media (max-width:767px) {
   .fil > article .dish-price { font-size: 28px; }
   .fil > article .dish-price .price-unit { font-size: 14px; }
-  .fil > article > div:last-child .feed-vendor-name,
-  .fil > article > div:last-child .feed-location-detail,
-  .fil > article > div:last-child .feed-location-detail svg { color: #FFFFFF !important; }
+  /* Texte sous la photo sur fond clair : couleurs normales du flux. */
 }
 
-/* Fil Découvrir : fond sombre derrière les photos, pour qu'aucune image encore en
-   cours de dessin ne laisse voir du blanc. */
-@media (max-width:767px) {
-  html:has(.fil), html:has(.fil) body { background:#1b1917; }
-}
 
 /* Lettres en verre : l'effet est dans les caractères, pas dans un cadre.
    Toutes les teintes restent sombres (au moins 4,8:1 sur blanc) pour rester lisibles. */

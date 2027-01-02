@@ -42,8 +42,8 @@ export default function Account() {
           <span className="flex size-12 items-center justify-center rounded-[14px] bg-brand/15 text-brand-ink">
             <UserRound size={24} aria-hidden />
           </span>
-          <h2 className="font-display mt-4 text-[22px] font-bold leading-tight text-ink">Rejoignez Où Manger.</h2>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-muted">Connectez-vous pour noter les vendeurs et retrouver vos favoris.</p>
+          <h2 className="font-display mt-4 text-[22px] font-bold leading-tight text-ink">Ton prochain bon plat t'attend.</h2>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-muted">Connecte-toi pour retrouver tes favoris, noter tes adresses préférées et ne plus jamais arriver devant une porte fermée.</p>
           <div className="mt-5 flex flex-col gap-2.5">
             <Button className="h-12 w-full" onClick={() => navigate("/connexion")}>Se connecter</Button>
             <Button className="h-12 w-full" variant="outline" onClick={() => navigate("/inscription")}>Créer un compte</Button>
@@ -90,8 +90,8 @@ export default function Account() {
         {!account && (
           <Row
             icon={<Store size={20} aria-hidden />}
-            title="Vous vendez des plats ?"
-            text="Créez votre boutique sur Où Manger."
+            title="Tu cuisines pour les autres ?"
+            text="Crée ta boutique gratuite : les clients du quartier te trouvent en quelques secondes."
             onClick={() => navigate("/inscription?role=vendor")}
           />
         )}
@@ -106,20 +106,20 @@ export default function Account() {
           />
         )}
 
-        {inVendor && (
+        {role === "vendor" && (
           <>
-            {/* Arbitrage audit : « Mes plats » vit sous le profil vendeur, jamais en onglet du bas. */}
+            {/* Vendeur : acces direct depuis le profil, espace client comme espace vendeur. */}
             <Row
               icon={<UtensilsCrossed size={20} aria-hidden />}
               title="Mes plats"
               text="Disponibilité et modification de vos plats."
-              onClick={() => navigate("/pro/plats")}
+              onClick={() => { sessionStorage.removeItem("ou-manger:clientMode"); navigate("/pro/plats"); }}
             />
             <Row
               icon={<Wallet size={20} aria-hidden />}
               title="Abonnement"
               text="Gratuit pendant le lancement."
-              onClick={() => navigate("/pro/abonnement")}
+              onClick={() => { sessionStorage.removeItem("ou-manger:clientMode"); navigate("/pro/abonnement"); }}
             />
           </>
         )}
@@ -127,7 +127,7 @@ export default function Account() {
         <Row
           icon={<LifeBuoy size={20} aria-hidden />}
           title="Aide et assistance"
-          text="Réponses aux problèmes courants et préférences d'e-mails."
+          text="Une question ? On te répond simplement, sans jargon."
           onClick={() => navigate(inVendor ? "/pro/aide" : "/aide")}
         />
       </div>
@@ -136,12 +136,12 @@ export default function Account() {
 
       <footer className="mt-10 border-t border-line pt-6 text-[13px] text-muted">
         <Logo size="sm" />
-        <p className="mt-3 leading-relaxed">Où Manger met en relation clients et vendeurs de cuisine locale au Burkina Faso. Click &amp; Collect : pas de livraison, pas de commande en ligne.</p>
+        <p className="mt-3 leading-relaxed">Ici, c'est simple : tu trouves un plat qui te plaît, tu regardes où il est, et tu passes le chercher. Pas de livraison, pas de commande en ligne — juste de la bonne cuisine locale, près de chez toi.</p>
         <button
           type="button"
-          onClick={() => { if (confirm("Réinitialiser toutes les données de cet appareil ?")) { resetDemo(); sessionStorage.clear(); toast("Données réinitialisées"); navigate("/"); } }}
+          onClick={() => { if (confirm("Effacer les favoris enregistrés sur cet appareil et te déconnecter ?")) { resetDemo(); sessionStorage.clear(); toast("Favoris effacés sur cet appareil"); navigate("/"); } }}
           className="mt-4 inline-flex min-h-11 items-center gap-1.5 font-semibold text-ink underline underline-offset-4"
-        ><RotateCcw size={14} aria-hidden />Réinitialiser les données de cet appareil</button>
+        ><RotateCcw size={14} aria-hidden />Effacer les favoris enregistrés sur cet appareil</button>
       </footer>
     </div>
   );

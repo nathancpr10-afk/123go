@@ -6,6 +6,7 @@ import { dishCategoryLabel } from "../data/categories";
 import { useStore } from "../store/store";
 import { setQuery } from "../lib/router";
 import { FavButton, Img } from "./shared";
+import { dishPhotoRatio } from "../lib/photoRatio";
 
 function StatusLabel({ item }: { item: CatalogDish }) {
   if (!item.dish.available) {
@@ -44,11 +45,13 @@ export function DishCard({ item }: { item: CatalogDish }) {
       onClick={open}
       className="group flex cursor-pointer flex-col overflow-hidden transition-transform active:scale-[0.985]"
     >
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[8px] bg-sand">
+      <div className="relative w-full overflow-hidden rounded-[8px] bg-sand">
         <Img
           src={dish.photo}
           alt={dish.name}
-          className={clsx("size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03]", dim && "[&_img]:grayscale-[0.7]")}
+          ratio={dishPhotoRatio(dish)}
+          focal={dish.photoFocal}
+          className={clsx("size-full", dim && "[&_img]:grayscale-[0.7]")}
           fallbackLabel="Photo"
         />
         <span className="absolute left-2 top-2 rounded-[10px] glass-photo px-2 py-0.5 text-[11px] font-semibold text-white">

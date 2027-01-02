@@ -5,6 +5,7 @@ import {
 import { AlertTriangle, Check, ImageOff, Star, X } from "./icons";
 import clsx from "clsx";
 import { useBackClose, useFocusTrap } from "../lib/ux";
+import { cachedPhotoDims, rememberPhotoDims, DEFAULT_PHOTO_RATIO } from "../lib/photoRatio";
 
 /* ---------- Logo ---------- */
 export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
@@ -138,21 +139,50 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
 }
 
 /* ---------- Image avec squelette et repli ---------- */
-export function Img({ src, alt, className, fallbackLabel, feed = false }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean }) {
+/** Par défaut « contain » : la photo entière s'affiche, jamais étirée ni coupée
+ *  par le cadre (les cadres restent en fond sable). « cover » seulement pour
+ *  les couvertures de boutique, où le remplissage est voulu. */
+export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "contain", ambient = false, ratio, focal }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean; fit?: "contain" | "cover"; ambient?: boolean; /** Ratio naturel (largeur/hauteur) connu d'avance : reserve la vraie hauteur, aucun saut au chargement. */ ratio?: number; /** Point focal en % : privilegie cette zone quand le cadre recadre. */ focal?: { x: number; y: number } }) {
   // L'état est lié à l'URL : changer de plat ne doit pas repeindre l'ancienne
   // image puis repasser par le squelette après le rendu.
   const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
   const [failedSrc, setFailedSrc] = useState<string | undefined>(undefined);
+  const [measured, setMeasured] = useState<{ src: string; ratio: number } | undefined>(undefined);
   const state = !src ? "error" : failedSrc === src ? "error" : loadedSrc === src ? "ok" : "loading";
+  // Priority : ratio fourni > mesure deja connue (cache) > mesure de cette
+  // session > defaut 4/3. Avant le premier chargement d'une photo legacy,
+  // la hauteur reservee est donc approximative une seule fois, puis exacte.
+  const cached = !ratio && src ? cachedPhotoDims(src) : undefined;
+  const effectiveRatio = ratio ?? (cached ? cached.width / cached.height : undefined) ?? (measured && measured.src === src ? measured.ratio : undefined) ?? DEFAULT_PHOTO_RATIO;
   return (
-    <div className={clsx("relative overflow-hidden bg-sand", className)}>
+    <div className={clsx("relative overflow-hidden bg-sand", className)} style={{ aspectRatio: effectiveRatio }}>
+      {ambient && fit === "contain" && src && state !== "error" && (
+        // Fond ambiant : la meme photo floue en plein cadre derriere la photo
+        // entiere et nette — remplit l'ecran sans zoomer ni couper le plat.
+        <img
+          src={src} alt="" aria-hidden="true" loading="lazy" decoding="async"
+          className="absolute inset-0 size-full object-cover"
+          style={{ filter: "blur(24px) brightness(0.55) saturate(1.15)", transform: "scale(1.25)" }}
+        />
+      )}
       {src && state !== "error" && (
         <img
           src={src} alt={alt} loading="lazy" decoding="async"
-          onLoad={() => { setLoadedSrc(src); setFailedSrc(undefined); }}
+          // Style direct (pas seulement la classe) : la regle CSS generee ne doit
+          // jamais manquer, sinon le navigateur etire la photo pour remplir le cadre.
+          style={{ objectFit: fit, objectPosition: focal ? `${focal.x}% ${focal.y}%` : undefined, aspectRatio: effectiveRatio }}
+          onLoad={(e) => {
+            setLoadedSrc(src); setFailedSrc(undefined);
+            const nw = e.currentTarget.naturalWidth, nh = e.currentTarget.naturalHeight;
+            if (nw > 0 && nh > 0) {
+              rememberPhotoDims(src, nw, nh);
+              if (!ratio) setMeasured({ src, ratio: nw / nh });
+            }
+          }}
           onError={() => { setFailedSrc(src); setLoadedSrc(undefined); }}
           className={clsx(
-            "absolute inset-0 size-full object-cover",
+            "absolute inset-0 size-full",
+            fit === "cover" ? "object-cover" : "object-contain",
             feed ? "opacity-100" : clsx("transition-opacity duration-300", state === "ok" ? "opacity-100" : "opacity-0")
           )}
         />

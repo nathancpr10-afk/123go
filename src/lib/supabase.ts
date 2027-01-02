@@ -349,21 +349,50 @@ function newPhotoId(): string {
 }
 
 /** Envoie une photo (data URL redimensionnée par l'interface) dans le bucket `photos`. */
+export function dataUrlToBlob(dataUrl: string): Blob {
+  // Décodage manuel : fetch(data:) est refusé par notre CSP (connect-src sans data:)
+  // et capricieux selon les navigateurs — c'est lui qui bloquait l'envoi des photos.
+  const comma = dataUrl.indexOf(",");
+  const header = dataUrl.slice(0, comma);
+  const mime = /data:([^;]+)/.exec(header)?.[1] ?? "image/jpeg";
+  const binary = header.includes(";base64")
+    ? atob(dataUrl.slice(comma + 1))
+    : decodeURIComponent(dataUrl.slice(comma + 1));
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
 export async function uploadPhoto(dataUrl: string, userId: string, token: string): Promise<string> {
-  const blob = await (await fetch(dataUrl)).blob();
-  const path = `${userId}/${newPhotoId()}.jpg`;
-  let res: Response;
+  let blob: Blob;
   try {
-    res = await fetch(`${SUPABASE_URL}/storage/v1/object/photos/${path}`, {
+    blob = dataUrlToBlob(dataUrl);
+  } catch {
+    throw new SbError("Photo illisible : réimporte-la.", 0);
+  }
+  // L'extension et le Content-Type suivent le format encodé par l'import
+  // (WebP ~82 quand le navigateur sait l'écrire, sinon JPEG).
+  const ext = blob.type.includes("webp") ? "webp" : "jpg";
+  const path = `${userId}/${newPhotoId()}.${ext}`;
+  const send = (jwt: string) =>
+    fetch(`${SUPABASE_URL}/storage/v1/object/photos/${path}`, {
       method: "POST",
       headers: {
         apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "image/jpeg",
+        Authorization: `Bearer ${jwt}`,
+        "Content-Type": blob.type || "image/jpeg",
         "x-upsert": "false",
       },
       body: blob,
     });
+  let res: Response;
+  try {
+    res = await send(token);
+    if (res.status === 401) {
+      // Jeton expiré entre-temps : on le rafraîchit une fois et on réessaie.
+      const fresh = await refreshSession(getStoredSession()?.refresh_token ?? "");
+      if (fresh && fresh.access_token !== token) res = await send(fresh.access_token);
+    }
   } catch {
     throw new SbError("Envoi de la photo impossible (réseau).", 0);
   }

@@ -10,6 +10,7 @@ import { Button, Img, Sheet, StarInput, Tag, useToast } from "./ui";
 import { shareOrCopy, vibrate } from "../lib/ux";
 import { FavButton, StatusDot, VendorAvatar } from "./shared";
 import { PhotoCarousel } from "./PhotoCarousel";
+import { dishPhotoRatio } from "../lib/photoRatio";
 import { sortDishesForVendor } from "../lib/vendorPrefs";
 
 /** Fiche plat : s'ouvre via ?plat=ID, donc le bouton retour du téléphone la ferme. */
@@ -85,12 +86,12 @@ export function DishSheet() {
   const othersBlock = menuDishes.length > 0 && (
     <section className="mt-4" aria-label={`Menu de ${item?.vendor.name}`}>
       <h3 className="font-display text-[15px] font-bold text-ink">Menu de {item?.vendor.name}</h3>
-      <ul className="mt-2.5 grid grid-cols-2 gap-3">
+      <ul className="mt-2.5 grid grid-cols-2 items-start gap-3">
         {menuDishes.map((d) => (
           <li key={d.id} className="min-w-0">
             <button type="button" onClick={() => setQuery("plat", d.id, { replace: true })} className="group block w-full text-left transition-transform duration-200 active:scale-[0.98]">
-              <span className="relative block aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-sand">
-                <Img src={d.photo} alt="" fallbackLabel="" className={`size-full [&_img]:transition-transform [&_img]:duration-300 group-hover:[&_img]:scale-[1.03] ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
+              <span className="relative block w-full overflow-hidden rounded-[14px] bg-sand">
+                <Img src={d.photo} alt="" fallbackLabel="" ratio={dishPhotoRatio(d)} focal={d.photoFocal} className={`size-full ${d.available ? "" : "[&_img]:grayscale-[0.7]"}`} />
                 {!d.available && (
                   <span className="absolute left-2 top-2 rounded-[6px] bg-closed-bg px-1.5 py-0.5 text-[11px] font-semibold text-closed-ink">Épuisé</span>
                 )}
@@ -222,9 +223,9 @@ export function DishSheet() {
           </div>
 
           {/* Photo large et nette (swipe si plusieurs photos, points sans chiffres) */}
-          <div className="relative h-[68dvh] shrink-0 md:h-auto">
+          <div className="relative aspect-[4/3] w-full shrink-0 md:aspect-auto md:h-auto">
             <div className="relative h-full w-full overflow-hidden bg-sand">
-              <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" onTap={onPhotoTap} />
+              <PhotoCarousel photos={photoList} alt={item.dish.name} className="touch-manipulation" imgClassName="md:min-h-[460px]" focal={item.dish.photoFocal} onTap={onPhotoTap} />
               {burst > 0 && (
                 <span key={burst} aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
                   <Heart size={96} className="anim-burst fill-mango text-mango drop-shadow-lg" />

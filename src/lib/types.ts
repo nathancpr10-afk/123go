@@ -55,6 +55,13 @@ export interface Dish {
   photo?: string;
   /** Photos additionnelles du plat (max 5 au total avec `photo`). */
   photos?: string[];
+  /** Dimensions mesurees a l'import, alignees sur `photos` (null si inconnue).
+   *  Permettent le Masonry : vraie hauteur reservee avant chargement, sans saut. */
+  photoSizes?: ({ width: number; height: number } | null)[];
+  /** Point focal de la premiere photo, en pourcents (0-100) : la zone du plat
+   *  a privilegier quand un cadre doit recadrer. Detecte a l'import, ajustable
+   *  par le vendeur au moment de publier. */
+  photoFocal?: { x: number; y: number };
   available: boolean;
   /** Masqué des clients sans être supprimé ; restaurable depuis « Mes plats ». */
   archived?: boolean;

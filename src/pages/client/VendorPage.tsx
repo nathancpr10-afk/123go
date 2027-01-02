@@ -11,6 +11,8 @@ import { categoryLabel } from "../../data/categories";
 import { Button, EmptyState, SectionTitle, StarInput, Stars, Tag, TextArea, useToast } from "../../components/ui";
 import { FavButton, Img, StatusDot, VendorAvatar } from "../../components/shared";
 import { getSignatureDishId, sortDishesForVendor } from "../../lib/vendorPrefs";
+import { Masonry } from "../../components/Masonry";
+import { dishPhotoRatio } from "../../lib/photoRatio";
 
 export default function VendorPage({ id }: { id: string }) {
   const { db, track, toggleFavDish, favorites, account, myVendor } = useStore();
@@ -78,9 +80,9 @@ export default function VendorPage({ id }: { id: string }) {
   if (!vendor || !visible) {
     return (
       <EmptyState
-        icon={<StoreIcon size={26} />} title="Boutique introuvable"
-        text="Ce vendeur n'existe pas ou sa boutique n'est pas visible pour le moment."
-        action={<Button variant="dark" onClick={() => navigate("/")}>Retour aux plats</Button>}
+        icon={<StoreIcon size={26} />} title="Cette boutique n'est plus là"
+        text="Elle est peut-être fermée ou retirée pour le moment. Pas de panique : plein d'autres bonnes adresses t'attendent."
+        action={<Button variant="dark" onClick={() => navigate("/")}>Voir les autres bonnes adresses</Button>}
       />
     );
   }
@@ -102,10 +104,10 @@ export default function VendorPage({ id }: { id: string }) {
   };
 
   const renderDish = (d: (typeof dishes)[number]) => (
-    <li key={d.id} className="relative">
+    <div className="relative">
       <button type="button" onClick={() => setQuery("plat", d.id)} className="group block w-full text-left">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[16px] bg-sand">
-          <Img src={d.photo} alt={d.name} className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.02] ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
+        <div className="relative w-full overflow-hidden rounded-[12px] bg-sand md:rounded-[16px]">
+          <Img src={d.photo} alt={d.name} ratio={dishPhotoRatio(d)} focal={d.photoFocal} className={`h-full w-full ${d.available ? "" : "[&_img]:grayscale"}`} fallbackLabel="" />
           {d.id === sigId && <Tag tone="orange" className="absolute left-2 top-2">Signature</Tag>}
         </div>
         <h3 className="font-display mt-2.5 truncate text-[15px] font-bold leading-snug">{d.name}</h3>
@@ -116,14 +118,14 @@ export default function VendorPage({ id }: { id: string }) {
         </p>
       </button>
       <FavButton active={favorites.dishes.includes(d.id)} label={d.name} onClick={() => toggleFavDish(d.id)} className="absolute right-2 top-2" />
-    </li>
+    </div>
   );
 
   return (
     <div className="anim-rise pb-10">
       {/* Couverture */}
       <div className="relative mx-auto max-w-5xl md:px-4 md:pt-4">
-        <Img src={cover} alt="" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
+        <Img src={cover} alt="" fit="cover" className="h-56 w-full md:h-72 md:rounded-[8px]" fallbackLabel="" />
         <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 md:px-8 md:pt-7">
           <button onClick={() => (history.length > 1 ? history.back() : navigate("/"))} aria-label="Retour" className="goutte flex size-11 items-center justify-center glass-photo"><ArrowLeft size={19} /></button>
         </div>
@@ -162,7 +164,7 @@ export default function VendorPage({ id }: { id: string }) {
               className="jeton jeton-doux cta-route flex h-14 flex-1 items-center justify-center gap-3 rounded-full border border-brand/45 bg-brand/10 px-5 text-[15px] font-extrabold text-ink active:scale-[0.98]"
             ><Navigation size={18} />Itinéraire</a>
             <a
-              href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name}, je vous contacte depuis Où Manger.`)}`}
+              href={`https://wa.me/226${vendor.phone.replace(/\D/g, "")}?text=${encodeURIComponent(`Bonjour ${vendor.name} ! Je vous écris depuis Où Manger : votre plat est-il encore disponible aujourd'hui ? Je passerais le chercher avec plaisir.`)}`}
               target="_blank" rel="noopener noreferrer" aria-label="Contacter sur WhatsApp" onClick={() => track(vendor.id, "whatsapp")}
               className="jeton cta-wa flex h-14 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-4 text-[15px] font-extrabold text-white active:scale-[0.98]"
             ><MessageCircle size={18} />WhatsApp</a>
@@ -192,16 +194,20 @@ export default function VendorPage({ id }: { id: string }) {
               ) : (
                 <>
                   <div className={signatureDish ? "signature-dish" : "menu-all-dishes"}>
-                    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                      {(signatureDish ? [signatureDish] : dishes).map(renderDish)}
-                    </ul>
+                    <Masonry
+                      items={signatureDish ? [signatureDish] : dishes}
+                      heights={(signatureDish ? [signatureDish] : dishes).map((d) => 1 / dishPhotoRatio(d) + 0.3)}
+                      renderItem={(d) => renderDish(d)}
+                    />
                   </div>
                   {signatureDish && otherDishes.length > 0 && (
                     <div className="other-dishes">
                       <SectionTitle>Autres plats</SectionTitle>
-                      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                        {otherDishes.map(renderDish)}
-                      </ul>
+                      <Masonry
+                        items={otherDishes}
+                        heights={otherDishes.map((d) => 1 / dishPhotoRatio(d) + 0.3)}
+                        renderItem={(d) => renderDish(d)}
+                      />
                     </div>
                   )}
                 </>
@@ -215,15 +221,15 @@ export default function VendorPage({ id }: { id: string }) {
                 <div className="mb-4 rounded-[24px_24px_24px_8px] border border-line bg-surface p-4">
                   <p className="text-sm font-semibold">Votre note</p>
                   <StarInput value={mine?.rating ?? 0} onChange={rate} />
-                  <label htmlFor="avis-texte" className="mt-2 block text-sm font-semibold">Racontez votre expérience</label>
-                  <p className="mb-2 text-xs text-muted">Propreté du lieu, qualité, accueil. Texte seulement.</p>
+                  <label htmlFor="avis-texte" className="mt-2 block text-sm font-semibold">Dis-nous ce que tu en as pensé</label>
+                  <p className="mb-2 text-xs text-muted">Le goût, la propreté, l'accueil… Raconte en quelques mots : ton expérience aidera les autres à bien choisir.</p>
                   <TextArea id="avis-texte" value={text} maxLength={500} onChange={(e) => { setText(e.target.value); setError(""); }} placeholder="Ex. L'endroit est propre et les assiettes sont bien lavées." />
                   {error && <p role="alert" className="mt-1.5 text-sm font-medium text-closed-ink">{error}</p>}
-                  <Button full className="mt-3" onClick={publish}>Publier mon avis</Button>
+                  <Button full className="mt-3" onClick={publish}>Partager mon expérience</Button>
                 </div>
               )}
               {opinions.length === 0 ? (
-                <p className="rounded-[16px] bg-sand/60 p-4 text-sm text-muted">Aucun avis pour le moment.</p>
+                <p className="rounded-[16px] bg-sand/60 p-4 text-sm text-muted">Pas encore d'avis. Sois le premier à raconter : ton expérience aidera les autres à bien manger.</p>
               ) : (
                 <ul className="space-y-2.5">
                   {opinions.map((r) => (

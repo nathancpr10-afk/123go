@@ -50,7 +50,7 @@ export function Login() {
     const r = await signIn(identifier, password);
     setBusy(false);
     if (!r.ok) return setError(r.error);
-    toast("Content de vous revoir");
+    toast("Ça fait plaisir de te revoir");
     sessionStorage.removeItem("ou-manger:clientMode");
     const next = query.get("next");
     navigate(r.data.role === "vendor" ? "/pro" : next || "/", { replace: true });
@@ -58,8 +58,8 @@ export function Login() {
 
   return (
     <Shell back={() => navigate("/")}>
-      <h1 className="font-display text-4xl font-extrabold leading-tight">Content de vous revoir</h1>
-      <p className="mt-2 text-muted">Connectez-vous avec votre numéro de téléphone ou votre e-mail.</p>
+      <h1 className="font-display text-4xl font-extrabold leading-tight">Ça fait plaisir de te revoir</h1>
+      <p className="mt-2 text-muted">Retrouve tes favoris et tes adresses préférées en quelques secondes.</p>
       <form className="mt-7 space-y-4" onSubmit={(e) => { e.preventDefault(); go(id, pw); }} noValidate>
         <Field label="Téléphone ou e-mail" htmlFor="l-id"><TextInput id="l-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" htmlFor="l-pw"><PasswordInput id="l-pw" value={pw} onChange={setPw} autoComplete="current-password" /></Field>
@@ -69,9 +69,9 @@ export function Login() {
       <p className="mt-6 text-center text-[15px]">Pas encore de compte ? <Link to={`/inscription${query.get("next") ? `?next=${encodeURIComponent(query.get("next")!)}` : ""}`} className="inline-flex min-h-11 items-center font-bold text-brand-ink underline underline-offset-2">Créer un compte</Link></p>
 
       <div className="mt-10 rounded-[24px] border border-dashed border-ink/30 p-4">
-        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Espace vendeur</p>
-        <p className="mt-1 text-[13px] text-muted">Boutique de démonstration « Chez Mariam » à Bobo-Dioulasso — numéro {DEMO_ACCOUNT.label}, mot de passe {DEMO_ACCOUNT.password}.</p>
-        <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Ouvrir le compte démo vendeur</Button>
+        <p className="flex items-center gap-1.5 text-sm font-bold"><Store size={15} className="text-brand-ink" />Tu vends tes plats ?</p>
+        <p className="mt-1 text-[13px] text-muted">Teste l'espace vendeur démo « Chez Mariam » — numéro {DEMO_ACCOUNT.label}, mot de passe {DEMO_ACCOUNT.password}.</p>
+        <Button className="mt-3" variant="outline" size="sm" onClick={() => go(DEMO_ACCOUNT.identifier, DEMO_ACCOUNT.password)} loading={busy}>Essayer la démo vendeur</Button>
       </div>
     </Shell>
   );
@@ -103,12 +103,12 @@ export function Signup() {
   if (!role) {
     return (
       <Shell back={() => navigate("/")}>
-        <h1 className="verre-texte font-display text-4xl font-extrabold leading-tight">Bienvenue sur Où Manger</h1>
-        <p className="mt-2 text-muted">Vous êtes là pour…</p>
+        <h1 className="verre-texte font-display text-4xl font-extrabold leading-tight">Content de te voir ici</h1>
+        <p className="mt-2 text-muted">Tu es là pour…</p>
         <div className="mt-6 space-y-3">
           {[
-            { r: "client" as const, icon: UtensilsCrossed, title: "Trouver à manger", text: "Découvrir des plats, enregistrer mes favoris, noter les plats." },
-            { r: "vendor" as const, icon: Store, title: "Vendre mes plats", text: "Présenter mon commerce, gérer mon menu et suivre ma visibilité." },
+            { r: "client" as const, icon: UtensilsCrossed, title: "Bien manger, près de chez moi", text: "Le bon plat du quartier, les avis des clients, et tu retires sur place. Simple et rapide." },
+            { r: "vendor" as const, icon: Store, title: "Faire découvrir mes plats", text: "Ta boutique en ligne en quelques minutes : les clients du quartier te trouvent et te contactent directement." },
           ].map(({ r, icon: Icon, title, text }) => (
             <button key={r} onClick={() => setRole(r)} className="flex w-full items-center gap-4 rounded-[28px_28px_28px_8px] border border-line bg-surface p-4 text-left transition-colors hover:border-brand">
               <span className="flex goutte size-12 shrink-0 items-center justify-center bg-brand-soft text-brand-ink"><Icon size={24} /></span>
@@ -153,13 +153,13 @@ export function CommerceSetup() {
       <p className="text-[13px] font-semibold text-brand-ink">Compte vendeur · votre boutique</p>
       <h1 className="verre-texte font-display mt-1 text-4xl font-extrabold leading-tight">Votre commerce</h1>
       <p role="note" className="mt-3 rounded-[14px] bg-brand-soft px-3.5 py-3 text-[14px] font-medium text-ink">{VENDOR_WELCOME}</p>
-      <p className="mb-6 mt-3 text-muted">Quelques étapes rapides : le nom, le contact, le lieu — le reste plus tard. Votre premier plat suivra aussitôt.</p>
+      <p className="mb-6 mt-3 text-muted">Encore un petit effort : dis-nous où tu es et comment te joindre. Ajoute ensuite ton premier plat, et les clients du quartier pourront passer le chercher.</p>
       <CommerceForm
         stepped
         submitLabel="Créer ma boutique"
         onSubmit={async (v) => {
           const r = await createVendor(v);
-          if (r.ok) { toast("Votre boutique est créée"); navigate("/pro/plats?ajouter=1", { replace: true }); }
+          if (r.ok) { toast("Ta boutique est en ligne — félicitations !"); navigate("/pro/plats?ajouter=1", { replace: true }); }
           return r;
         }}
       />

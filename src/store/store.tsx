@@ -43,7 +43,7 @@ export interface VendorProfileInput {
   name: string; category: CategoryId; description: string; quartier: string; landmark: string; phone: string;
   hours: Hours; lat?: number; lng?: number; preciseLocation?: boolean; avatar?: string; announcement?: string;
 }
-export interface DishInput { name: string; description: string; price: number; category: CategoryId; customCategory?: string; photo?: string; photos?: string[]; available: boolean }
+export interface DishInput { name: string; description: string; price: number; category: CategoryId; customCategory?: string; photo?: string; photos?: string[]; photoSizes?: ({ width: number; height: number } | null)[]; photoFocal?: { x: number; y: number }; available: boolean }
 export interface ReviewInput { vendorId: string; dishId?: string; rating: number; comment: string; quartier: string; photo?: string }
 
 interface Store {
@@ -88,6 +88,7 @@ interface VendorRow {
 interface DishRow {
   id: string; vendor_id: string; name: string; description: string | null; price: number;
   category: CategoryId; custom_category: string | null; photo_paths: string[];
+  photo_sizes?: unknown; photo_focal?: unknown;
   available: boolean; archived: boolean; created_at: string;
 }
 interface ReviewRow {
@@ -115,12 +116,32 @@ function mapVendor(r: VendorRow): Vendor {
   };
 }
 
+function parsePhotoSizes(raw: unknown): Dish["photoSizes"] {
+  if (!Array.isArray(raw)) return undefined;
+  const sizes = raw.map((s) => {
+    const o = s as { width?: unknown; height?: unknown } | null;
+    const w = Number(o?.width), h = Number(o?.height);
+    return o && w > 0 && h > 0 ? { width: w, height: h } : null;
+  });
+  return sizes.some(Boolean) ? sizes : undefined;
+}
+
+function parsePhotoFocal(raw: unknown): Dish["photoFocal"] {
+  const o = raw as { x?: unknown; y?: unknown } | null;
+  if (!o) return undefined;
+  const x = Number(o.x), y = Number(o.y);
+  if (!(x >= 0 && x <= 100 && y >= 0 && y <= 100)) return undefined;
+  return { x, y };
+}
+
 function mapDish(r: DishRow): Dish {
   const photos = (r.photo_paths ?? []).map((p) => photoPublicUrl(p)).filter((p): p is string => !!p);
   return {
     id: r.id, vendorId: r.vendor_id, name: r.name, description: r.description ?? "",
     price: r.price, category: r.category, customCategory: r.custom_category ?? undefined,
-    photo: photos[0], photos, available: r.available, archived: r.archived, createdAt: r.created_at,
+    photo: photos[0], photos,
+    photoSizes: parsePhotoSizes(r.photo_sizes), photoFocal: parsePhotoFocal(r.photo_focal),
+    available: r.available, archived: r.archived, createdAt: r.created_at,
   };
 }
 
@@ -476,7 +497,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             announcement: i.announcement?.trim() ? i.announcement.trim() : null,
             category: i.category,
             quartier: i.quartier.trim(),
-            city: "Bobo-Dioulasso",
+            city: "Burkina Faso",
             landmark: i.landmark.trim(),
             lat: i.lat ?? base.lat,
             lng: i.lng ?? base.lng,
@@ -557,25 +578,28 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (!sess || !mineId) return { ok: false, error: "Accès refusé." };
       if (i.name.trim().length < 2) return { ok: false, error: "Donnez un nom au plat." };
       if (!Number.isFinite(i.price) || i.price < 50) return { ok: false, error: "Indique un prix (minimum 50 F)." };
+      const sourcesAll = i.photos?.length ? i.photos : i.photo ? [i.photo] : [];
+      if (!sourcesAll.length) return { ok: false, error: "Ajoute au moins une photo de ton plat — les clients mangent d'abord avec les yeux." };
       const existing = id ? dishesRef.current.find((d) => d.id === id) ?? null : null;
       if (id && (!existing || existing.vendorId !== mineId)) return { ok: false, error: "Ce plat ne vous appartient pas." };
       const token = await getToken();
       if (!token) return { ok: false, error: "Votre session a expiré. Reconnectez-vous." };
       // Photos : les data URLs partent dans le Storage ; les chemins déjà en ligne sont conservés.
-      const sources = i.photos?.length ? i.photos : i.photo ? [i.photo] : [];
+      const sources = sourcesAll;
       const paths: string[] = [];
       for (const src of sources.slice(0, 5)) {
         if (src.startsWith("data:")) {
           try {
             paths.push(await uploadPhoto(src, sess.user.id, token));
-          } catch {
-            return { ok: false, error: "Une photo n'a pas pu être envoyée. Réessayez ou retirez-la." };
+          } catch (e) {
+            return { ok: false, error: authErrorMessage(e, "La photo n'a pas pu être envoyée. Vérifie ta connexion, puis réessaie — ou retire-la et choisis-en une autre.") };
           }
         } else {
           const p = toPhotoPath(src);
           if (p) paths.push(p);
         }
       }
+      if (!paths.length) return { ok: false, error: "Ajoute au moins une photo de ton plat — les clients mangent d'abord avec les yeux." };
       const body = {
         name: i.name.trim(),
         description: i.description.trim(),
@@ -583,6 +607,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         category: i.category,
         custom_category: i.customCategory?.trim() ? i.customCategory.trim() : null,
         photo_paths: paths,
+        // Dimensions alignees sur les photos conservees ; jamais d'ecrasement
+        // par du vide quand le formulaire n'en fournit pas (edition ancienne).
+        photo_sizes: (i.photoSizes ?? existing?.photoSizes ?? []).slice(0, paths.length).map((s) => (s && s.width > 0 && s.height > 0 ? s : null)),
+        photo_focal: parsePhotoFocal(i.photoFocal) ?? parsePhotoFocal(existing?.photoFocal) ?? null,
         available: i.available,
       };
       try {
@@ -706,6 +734,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               category: dish.category,
               custom_category: dish.customCategory ?? null,
               photo_paths: paths,
+              photo_sizes: dish.photoSizes ?? null,
+              photo_focal: dish.photoFocal ?? null,
               available: dish.available,
               archived: dish.archived ?? false,
             },

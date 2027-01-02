@@ -97,12 +97,12 @@ function Routes() {
   const shop = path.startsWith("/vendeur/") ? db.vendors.find((v) => v.id === path.split("/")[2])?.name : undefined;
   useEffect(() => {
     const name = shop ?? PAGE_TITLES[path] ?? (path === "/" ? undefined : "Page introuvable");
-    document.title = name ? `${name} · Où Manger` : "Où Manger — Plats & Maquis près de chez vous";
+    document.title = name ? `${name} · Où Manger` : "Où Manger — Bien manger, près de chez toi";
     const description = shop
-      ? `Découvrez ${shop}, ses plats, son quartier et ses avis sur Où Manger.`
+      ? `Envie de bien manger chez ${shop} ? Découvre ses plats, son quartier et les avis des clients sur Où Manger.`
       : name
         ? `${name} sur Où Manger.`
-        : "Découvre les bons plats locaux et maquis près de chez toi. Click & Collect sur place.";
+        : "Faim ? Trouve un bon plat près de chez toi, lis les avis des clients, puis passe le chercher. Bien manger, sans se compliquer la vie.";
     document.querySelector('meta[name="description"]')?.setAttribute("content", description);
   }, [path, shop]);
 

@@ -289,3 +289,538 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   prefers-reduced-motion conserve (ouverture masquee).
 - Verifie : typecheck, lint, unitaires 9/9, build ; logo-ouverture.webp present dans
   dist. Non verifie : capture navigateur (aucun navigateur dans l'environnement).
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur sur la nouvelle ouverture : le carre/anneau autour du logo
+  ne plait pas -> supprime (regle CSS, keyframes et div retires). Animation
+  rallongee a ~3,6 s au total : logo pose en 2,1 s, halo 2,4 s, lettres a partir
+  de 0,95 s (65 ms/lettre), slogan a 1,75 s, sortie a 3,1 s. Cle de session
+  ou-manger:ouverture-v3, service worker v11.
+- Verifie : page servie par le port 5173 sans l'anneau, typecheck, lint,
+  unitaires 9/9, build (anneau absent de dist).
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- « Bobo-Dioulasso » retire de toute l'app utilisee : titre, meta description,
+  og:title et JSON-LD (« partout au Burkina Faso » / « pres de chez vous »),
+  slogan de l'ouverture (« Plats & maquis pres de chez vous »), ville par defaut
+  des nouvelles boutiques (« Burkina Faso »), exemples de demonstration
+  (seed + base en ligne : 7 boutiques mises a jour), encadre demo de la
+  connexion, constante CITY inutilisee retiree, centre de carte renomme
+  DEFAULT_CENTER. Seul reste l'ancien app-bundle.js, non importe.
+- Ouverture : fond plein des l'affichage du HTML (l'animation demarre des
+  l'ouverture de l'app, sans attendre le JS ni les donnees) puis vraie
+  transition de sortie « rideau » a partir de 3,05 s : le panneau monte en
+  0,8 s, le logo decale en parallaxe vers le bas, le nom et le slogan
+  s'effacent, l'ombre suit le logo puis disparait. Retrait du DOM a 3,95 s,
+  cle de session v4, service worker v12.
+- Verifie : port 5173 (0 « bobo » dans la page servie, titre neutre,
+  transition presente), typecheck, lint, unitaires 9/9, build
+  (0 « bobo » dans dist), base en ligne (7 boutiques « Burkina Faso »).
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Copie marketing humanisee, angle « c'est toi qui gagnes » : fini les phrases
+  toutes faites qui parlent de l'app, chaque texte dit ce que le visiteur gagne.
+  Client : « Faim ? Trouve un bon plat pres de chez toi, lis les avis, puis
+  passe le chercher » ; slogan d'ouverture « Bien manger, tout pres de chez
+  toi » ; recherche « Une envie ? » ; resultats vides « ton prochain plat est
+  surement la » ; favoris « Trouver mon prochain plat » ; avis « ton experience
+  aidera les autres a bien manger » ; message WhatsApp demande la disponibilite
+  et annonce le retrait sur place.
+  Vendeur : boutique gratuite au lancement presentee en benefice (« commence
+  par gagner — pas par payer », « 0 F, sans frais caches »), premier plat qui
+  « donne faim aux clients du quartier », photo qui rapporte un client de plus.
+- Aide reecrite dans le meme ton, et reponse « donnees disparues » corrigee
+  (comptes/plats/favoris en ligne, reconnexion = tout retrouver).
+- Verifie : port 5173 (nouveaux textes servis), typecheck, lint, unitaires
+  9/9, build (ancien slogan absent de dist).
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Bugs signales par l'utilisateur, corriges :
+  1. Photos qui ne partent jamais : l'envoi utilisait fetch(dataURL), refuse par
+     la CSP (connect-src sans data:) — le seau photos etait resté vide.
+     Décodage base64 manuel vers Blob (dataUrlToBlob, teste), réessai unique
+     après rafraîchissement du jeton sur 401, message d'erreur explicite.
+     Compression adaptée sous la limite du seau (~512 Ko) et photos HEIC/AVIF
+     d'iPhone acceptées à l'import (le canvas ré-encode en JPEG).
+  2. Doublons : appuyer plusieurs fois sur « Ajouter » créait le plat autant de
+     fois (4 exemplaires identiques retrouvés en base, supprimés). Verrou
+     synchrone (ref) + bouton désactivé avec libellé « Enregistrement… ».
+  3. Plat sans photo : refusé dans le formulaire ET côté store (« les clients
+     mangent d'abord avec les yeux »), zone photo annotée « au moins une photo ».
+  4. Flash « aucun plat » à l'ouverture : l'accueil affiche un squelette
+     (FeedSkeleton) tant que les données en ligne chargent ; le message vide
+     ne s'affiche que si la recherche est vraiment sans résultat.
+- Vérifié : typecheck, lint, unitaires 10/10 (dont décodage data URL),
+  build, port 5173 sert le squelette et le bouton protégé, base nettoyée
+  (24 plats de démo). En attente du réessai photo de l'utilisateur.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : la duplication de plat ne sert a rien (« (copie » dans
+  le nom) -> fonction Dupliquer entierement retiree (bouton du menu, fonction,
+  icone Copy, destructure saveDish devenu inutile). La copie creee pendant le
+  test (« Alloco (copie) ») a ete supprimee de la base ; reste le plat d'origine
+  de l'utilisateur, dont les 5 photos sont bien en ligne (l'envoi fonctionne).
+- Bandes/coins noirs sur le plat ajoute : ce sont les barres noires de capture
+  d'ecran cuites dans la photo source (l'affichage remplit les cadres en
+  object-cover). L'import retire maintenant automatiquement les bandes
+  uniformes toutes noires ou toutes blanches sur les 4 bords (max 40 % par
+  cote) avant encodage. Les photos deja importees gardent leurs bandes :
+  il suffit de les retirer et les réimporter.
+- Verifie : typecheck, lint, unitaires 10/10, build, apercu sans « Dupliquer »,
+  base nettoyee (25 plats dont celui de l'utilisateur, 5 objets photos).
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : photo de plat floue, etiree ou cachee par le cadre.
+- Recherche compression (fe faite avant code) : le sans-perte mathematique
+  ne gagne que 10-40 % sur une photo ; le « visuellement sans perte »
+  (redimensionnement a la taille d'affichage x2 Retina + WebP qualite ~82)
+  retire 60-90 % du poids d'une photo de telephone sans difference visible,
+  WebP 25-35 % plus leger que JPEG a qualite egale.
+- Import photo reecrit (src/lib/image.ts) : decode via createImageBitmap
+  avec orientation EXIF « from-image » (une portrait dessinee dans un cadre
+  paysage = etirement supprime a la source), descente par paliers de moitie
+  (net), plus grand cote 1600 px au lieu de 720 (fini le flou plein ecran),
+  encodage WebP qualite 82 adaptatif (JPEG si le navigateur ne sait pas
+  ecrire le WebP), plafond 480 Ko sous la limite du seau (on baisse d'abord
+  la qualite, puis la taille en dernier recours), ratio d'origine toujours
+  conserve, metadonnees supprimees par le re-encodage. L'envoi precise le
+  Content-Type et l'extension reels (.webp/.jpg) au stockage.
+- Affichage : Img passe en object-contain par defaut — la photo entiere
+  s'affiche, jamais etiree ni coupee par le cadre (fond sable autour si les
+  proportions different). Seule la couverture de boutique garde cover.
+  Cadres alignes en 4/3 (accueil mobile, fiche plat, retour vendeur, mes
+  plats, apercu du formulaire) ; les zooms au survol qui coupaient les bords
+  sont retires ; apercu et miniatures du formulaire en contain aussi.
+- Verifie : typecheck, lint, unitaires 12/12 (dont ratio conserve et plafond
+  d'encodage), build, apercu 5173 sert bien contain/1600/WebP.
+- Les photos deja en ligne gardent leur ancien encodage (720 px JPEG) :
+  les reimporter pour profiter du nouveau traitement.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : plats etires verticalement ; les points du carrousel
+  (plusieurs photos) sont caches par la barre de navigation ; demande que la
+  barre soit plus petite et transparente.
+- CAUSE RACINE de l'etirement : les utilitaires Tailwind sont PRECOMPILES
+  dans src/braise-safran.css (src/index.css n'est plus importe par main.js).
+  La classe object-contain, jamais utilisee avant, n'existe pas dans ce
+  fichier : sans elle, le navigateur applique object-fit:fill et ETIRE la
+  photo dans son cadre. Verifie dans dist : aucune regle .object-contain.
+  Correctif double : style objectFit direct dans le composant Img (impossible
+  a perdre) + regles explicites dans palette-braise-safran.css pour les
+  utilities absentes (object-contain, bg-black/35, bg-white/55, min-w-5, w-4,
+  w-[5px], h-[5px], opacity-85, md:aspect-auto), selon la convention deja
+  utilisee pour text-7xl. Les memes regles sont notees dans index.css pour
+  une future regeneration du bundle.
+- Points caches : l'ancien CSS du fil mobile plein ecran (glass.css)
+  forcais le cadre photo a height:100dvh !important, ecrasant le cadre 4/3,
+  et les points se retrouvaient sous le quai de navigation. Bloc supprime
+  (cartes 4/3 empilees, texte sous la photo en couleurs normales), regles
+  peripheriques nettoyees (texte vendeur blanc supprime, fond sombre .fil,
+  bouton decale). Les points vivent maintenant dans une petite barre
+  sombre translucide toujours visible, plus petite, qui ne capte le toucher
+  que sur les boutons.
+- Barre de navigation plus petite et transparente : quai 336 px max,
+  padding 5 px, fond verre alLEGE (alpha .54 -> .42), onglets 50 px au lieu
+  de 56 px (cibles tactiles toujours >= 44 px ; l'indicateur se mesure tout
+  seul dans motion.js). La hauteur 50 px est aussi forcee dans
+  palette-braise-safran.css car la copie precompilee de braise-safran.css
+  gardait 56 px.
+- Verifie : typecheck, lint, unitaires 12/12, build, et presence REELLE dans
+  dist/index.html des regles object-contain, points, quai 50 px/336 px,
+  absence des anciennes regles .fil 100dvh ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur : (1) permettre de rechercher le nom des boutiques,
+  (2) supprimer la fleche a cote de la carte qui ne sert a rien,
+  (3) « tu massacre le feed ».
+- Recherche boutiques : les resultats filtraient deja sur le nom du vendeur,
+  mais les suggestions melangeaient plats et boutiques. Maintenant une
+  boutique dont le nom/quartier/repere correspond ramene TOUS ses plats ;
+  les suggestions mettent les boutiques en premier (icone boutique dediee,
+  correlation /vendeur/<id>) ; libelles mis a jour (« plat, boutique ou
+  quartier » sur bureau et plein ecran mobile).
+- Fleche supprimee : le bouton fleche verte a cote de l'icone carte dans
+  l'en-tete de la recherche plein ecran est retire (entree clavier toujours
+  fonctionnelle via le formulaire), import ArrowRight nettoye.
+- Feed massacré — restes de l'ancien mode plein ecran trouves et retires :
+  la pastille de note flottait a 96 px au-dessus du bas de la photo mobile
+  (regle .dish-rating du fil 100dvh) au lieu d'etre collee en bas a droite ;
+  la capsule flottante loupe/filtre/carte recouvrait la premiere carte
+  (aucun padding haut mobile) -> padding-top 72 px sur mobile via .feed-head,
+  et marge mt-12 des puces retiree ; classes snap-y/snap-start retirees du
+  fil et des cartes (defilement magnetique de l'ancien plein ecran).
+- Verifie : typecheck, lint, unitaires 12/12, build, regles .feed-head et
+  retrait du decalage 96 px presents/absents dans dist, apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture : le fil en cartes empilees est « un
+  massacre » (photo en petit timbre au milieu de grands vides, capsule qui
+  mange les titres, points en barre noire illisible) ; il veut le plein
+  ecran. Le fil plein ecran mobile est RESTAURE (un plat par ecran,
+  defilement magnetique, texte en superposition en bas au-dessus du quai),
+  mais avec les correctifs des plaintes precedentes :
+  - plus d'etirement : object-fit est desormais reellement applique
+    (style direct + regle palette) ; en mobile plein ecran, cover force
+    par CSS scope .fil (remplit l'ecran, jamais etire) ; sur ordinateur,
+    les cartes 4/3 gardent contain ;
+  - points du carrousel deplies en haut au centre (top:76px) : plus jamais
+    caches sous la barre de navigation ;
+  - pastille de note recollee en bas a droite au-dessus du quai (96px) ;
+  - titres en bas a gauche en blanc au-dessus du quai : la capsule flottante
+    ne les recouvre plus ; squelette de chargement revenu en plein ecran.
+- La photo « Alloco » de la capture est une capture d'ecran (bandes noires
+  et logo cuits dans l'image) : en plein ecran elle remplit l'ecran ;
+  le recadrage automatique des bandes s'appliquera si elle est reimportee.
+- Verifie : typecheck, lint, unitaires 12/12, build, presence dans dist des
+  regles plein ecran (article/frame 100dvh, cover mobile, points top:76px,
+  note 96px) et absence de l'ancien .feed-head ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture du fil plein ecran : « ca zoom sur
+  l'image et on ne voit presque rien » + demande de rendre la barre de
+  navigation transparente « liquid glass ».
+- Photo zoomee corrigee : le cover du plein ecran coupait les bords
+  (photo serree au centre, presque rien visible). Le fil mobile devient
+  une page par plat : la photo s'affiche ENTIERE (contain) dans l'espace
+  au-dessus du texte, avec un fond ambiant (la meme photo floue plein
+  cadre derriere, objet « ambient » du composant Img) pour remplir
+  l'ecran sans zoom ni coupe ; le texte repasse sous la photo sur fond
+  clair, au-dessus du quai ; les points reviennent en bas de la photo,
+  visibles ; la pastille de note est recollee en bas a droite de la photo.
+  Sur ordinateur, les cartes 4/3 gagnent aussi le fond ambiant derriere
+  les photos portrait.
+- Quai liquid glass vraiment transparent : le fond blanc a 68 % du quai
+  venait d'une regle !important de palette-braise-safran.css qui ecrasait
+  glass.css. Alpha descendu a 26 % (degrade .34/.12/.24, bordure .60),
+  flou depoli 24 px conserve : la photo se voit derriere la barre.
+  Le mode economie de donnees garde son fond plein (volontaire).
+- Verifie : typecheck, lint, unitaires 12/12, build ; regle finale du quai
+  en dist = #f4f4f242 (26 %) avec blur 24px ; apercu 5173 a jour.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture annotee en rouge (relais des remarques
+  d'un autre assistant) sur le fil plein ecran corrige : la zone rouge
+  (organisation de la page) est validee ; l'image du plat doit etre
+  entiere dedans ; « le noir au dehors » (bandes ambiantes floutees
+  sombres au-dessus/en-dessous de la photo) n'a rien a faire la ; le
+  trait rouge en bas marque la fin du plat et le debut du suivant.
+- Applique : fond ambiant floute retire du fil (les bandes noires/ombres
+  autour de la photo disparaissent) ; la photo entiere s'affiche sur fond
+  uni clair sable ; marge basse de la page passee de 78 a 88 px pour que
+  la ligne de localisation ne touche pas le quai. Le defilement page par
+  plat (fin d'un plat / debut du suivant) est conserve tel quel.
+- Verifie : typecheck, lint, unitaires 12/12, build, apercu 5173 a jour
+  (plus aucun « ambient » dans Home.tsx).
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — MISSION MASONRY (EN TEST port 5173, non publie sur main)
+- Mission prioritaire utilisateur : systeme intelligent de scrolling et
+  d'affichage des photos facon Pinterest/Instagram/TikTok, apres audit.
+- Migration 008 (distante appliquee et verifiee + fichier local) :
+  dishes.photo_sizes jsonb (dimensions mesurees a l'import, alignees sur
+  photo_paths) et dishes.photo_focal jsonb (point focal premiere photo).
+  Mapping store (parsePhotoSizes/parsePhotoFocal), Dish/DishInput etendus,
+  saveDish ecrit les deux champs sans ecraser par du vide, restauration
+  depuis la corbeille conservee.
+- Import (image.ts) : nouvelle API fileToPhoto {dataUrl,width,height,focal}
+  (fileToDataUrl conservee en compat pour l'avatar). Point focal estime
+  automatiquement : grille 8x8 de detail (ecart-type de luminance),
+  centroide pondere (weightedCentroid teste). WebP adaptatif conserve :
+  le seau n'autorise que WebP/JPEG (politique + contrainte verifiees en
+  base), l'AVIF y serait rejete et son encodage est trop lent sur telephone.
+- Ratios (lib/photoRatio.ts) : dimensions base > photos locales de demo
+  (les 9 images semences 720x475 mesurees) > cache local de mesure
+  (localStorage ou-manger:photo-dims:v1, memorise au chargement).
+  Le composant Img reserve la vraie hauteur via aspect-ratio avant le
+  chargement de la photo (plus de saut), applique le point focal en
+  object-position, et mesure+memorise les dimensions inconnues.
+- Masonry (components/Masonry.tsx + lib/masonry.ts) : distribution gloutonne
+  dans la colonne la plus courte, hauteurs estimees par ratio naturel,
+  2 colonnes mobile / 3 (>=768px) / 4 (>=1024px), reconnecte au redimensionnement.
+  Applique a : la decouverte et les resultats de recherche (Home, remplace
+  le plein ecran et la grille 4/3), les menus des fiches vendeurs
+  (signature + autres plats), les favoris et recents (DishCard), le menu
+  de la fiche plat (proportions naturelles), la grille « Mes plats ».
+  Aucune fonctionnalite retiree : carrousel multi-photos (points), note,
+  favori, prix, vendeur, filtres et recherche boutiques inchanges.
+- Formulaire vendeur : dimensions et point focal de chaque photo importee
+  sont conserves ; toucher la photo principale place le point important
+  (marqueur visible, aide en dessous, Entree/couronne au clavier = centre).
+- Divers : cache media du service worker porte a 160 images (coquille v14) ;
+  lazy loading deja actif sur toutes les images ; classes absentes du bundle
+  precompile (gap-5, md:gap-5, md:rounded-[16px]) ajoutees explicitement
+  dans palette-braise-safran.css.
+- Verifie : typecheck, lint, unitaires 16/16 (colonnes, distribution,
+  centroide, ratios), build, regles et absence de l'ancien plein ecran
+  dans dist, apercu 5173 a jour. Pas de navigateur dans le sandbox :
+  controle visuel final sur le telephone de l'utilisateur.
+- En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — Feed decouverte facon TikTok : un plat a la fois
+- Correction utilisateur apres la mission Masonry : « je veux le style feed
+  un plat a la fois comme avec TikTok ». La decouverte (accueil) redevient
+  le fil plein ecran valide en 20d65a3, remplace par la grille Masonry :
+  sur mobile, un plat par ecran (100dvh), defilement vertical avec
+  accrochage (scroll-snap mandatory, snap-stop), photo ENTIERE en contain
+  sur fond sable (aucun zoom, aucune bande noire), texte du plat sous la
+  photo, marge basse 88 px au-dessus du quai, points du carrousel en bas
+  de la photo et pastille de note en bas a droite de la photo.
+- Sur ordinateur, la grille 2/3 colonnes est conservee, avec les vraies
+  proportions de chaque photo (ratio memorise) au lieu du 4/3 uniforme.
+- Le Masonry reste applique la ou il n'a jamais ete rejete : favoris et
+  recents, fiches vendeurs, menu de la fiche plat, grille Mes plats.
+  Dimensions photo_sizes et point focal de la migration 008 sont toujours
+  transmis (Img ratio/focal) et utilises sur ordinateur et les autres pages.
+- Squelette de chargement restaure en pleine hauteur (un grand bloc par
+  ecran), coquille du service worker v15 pour forcer le rechargement.
+- Verifie : typecheck, lint, unitaires 16/16, build, regles snap/100dvh
+  et absence de zoom dans dist, apercu 5173 a jour (HTTP 200).
+  Controle visuel final sur le telephone de l'utilisateur.
+- Toujours en test sur la branche arena/673e407f-123go : pas de publication
+  sur main sans « publie » explicite.
+
+### 02/01/2027 — Arena — Feed : retour exact a la version du debut (squelette compris)
+- Demande utilisateur : supprimer les modifications faites sur le squelette
+  du feed, revenir a la version montree depuis le debut, sans supprimer les
+  autres modifications.
+- Etat verifie par comparaison de fichiers : le squelette de chargement
+  FeedSkeleton est deja identique octet pour octet a sa version
+  d'introduction (346b408 : grands blocs pleine hauteur), et glass.css est
+  identique a la version validee 20d65a3 (feed TikTok un plat par ecran,
+  photo entiere contain fond sable, texte sous la photo).
+- Reste reel de modification Masonry dans le feed : le cadre photo en
+  proportions naturelles (style aspectRatio inline, coins 12/16, fond sable,
+  sans ombre). Il est remplace par le cadre d'origine 20d65a3 :
+  aspect-[4/3], rounded-[16px], bg-surface, ombre 0 14px 34px — invisible
+  sur mobile (les regles du feed plein ecran prennent le relais comme avant).
+- Autres modifications conservees intactes : transmission ratio/point focal
+  des photos du feed, migration 008 (photo_sizes/photo_focal), Masonry des
+  favoris, des fiches vendeurs, du menu de fiche et de Mes plats, formulaire
+  vendeur avec point focal tactile, quai liquid glass, recherche boutiques.
+- Coquille du service worker v16 pour que le telephone rechargeassemble la
+  version restauree. Verifie : typecheck, lint, unitaires 16/16, build,
+  regles d'origine presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed photo entiere en grand sur tous les ecrans
+- Clarification utilisateur (choix explicite) : « photo entiere, texte
+  dessous » — un plat par ecran, la photo entierement visible sans zoom ni
+  coupe, le texte juste en dessous. Il rappelle que dans la version du
+  premier message, le plat etait gros et prenait tout l'ecran.
+- Cause trouvee : le feed plein ecran n'existait qu'en dessous de 768 px ;
+  au-dessus, l'accueil retombait en petite grille de cartes, donc pas « gros
+  plein ecran » dans l'apercu large. Mobile inchange (version validee
+  20d65a3, glass.css identique sur ce perimetre).
+- glass.css : bloc desktop (>=768 px) — fil en colonne centree de 560 px,
+  chaque plat fait 100dvh moins l'en-tete fixe (56 px), photo entiere
+  (contain) en grand dans l'espace au-dessus du texte, snap en proximite
+  pour garder la recherche accessible en haut de page.
+- Squelette de chargement : il suit maintenant exactement la forme du feed
+  (articles pleine hauteur, grand bloc photo pulses dedans) sur mobile
+  comme sur ordinateur, au lieu de la grille desktop de l'ancienne version.
+- Autres modifications toujours conservees : ratio/point focal transmis
+  aux photos, Masonry favoris/fiches vendeurs/Mes plats, migration 008,
+  quai liquid glass, recherche boutiques. SW v17 (rechargement force).
+- Verifie : typecheck, lint, unitaires 16/16, build, regles mobile et
+  desktop presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed comme la capture du 30/12 : grande carte, etoiles a la place du coeur
+- L'utilisateur montre sa capture du 30/12 (notre premier message) : grande
+  photo en carte arrondie avec marges prenant presque tout l'ecran, texte
+  juste en dessous (nom, prix, boutique), capsule loupe/filtre/carte en haut
+  a droite, et il precise : sans le coeur en bas, a sa place les etoiles.
+- Conforme aux regles du projet : coeur retire du fil uniquement (favoris
+  sur la fiche plat), note du vendeur /5 a droite de la photo.
+- Mise en place : sur mobile, l'article du feed passe en padding 12px/16px
+  autour d'une grande carte arrondie (20 px, ombre douce) qui occupe toute
+  la hauteur au-dessus du texte ; la photo remplit la carte en « cover »
+  centree sur le plat grace au point focal memorise (jamais etiree, pas de
+  bandes vides). Le texte est aligne sur le bord gauche de la carte.
+  La pastille de note (etoile + x/5) reste en bas a droite de la photo, a
+  la place de l'ancien coeur ; aucun bouton coeur dans le feed (verifie).
+- Sur ordinateur, la colonne centree de 560 px garde la meme presentation
+  en carte (elle l'avait deja). Le squelette de chargement suit la carte.
+- Le fond clair actuel de l'application est conserve (la capture du 30/12
+  etait l'ancien theme sombre) ; le point focal evite de couper le plat.
+- PhotoCarousel recoit une prop fit transmise a Img (contain par defaut
+  ailleurs, cover dans le feed uniquement). SW v18.
+- Verifie : typecheck, lint, unitaires 16/16, build, regles carte dans
+  dist, aucun FavButton dans Home, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed mobile restaure sur le squelette TikTokFeed/TikTokCard fourni
+- L'utilisateur fournit le squelette exact d'origine (TikTokFeed.tsx +
+  TikTokCard.tsx, code complet et dimensions) a restaurer.
+- Nouveaux composants recrees depuis ce code fourni :
+  TikTokFeed (conteneur mobile seul : barre compteur 1/N en haut,
+  zone de scroll interne snap-y obligatoire de hauteur 100dvh moins
+  ~116 px de barres et de zone du quai, une carte h-full par ecran,
+  pagination par points cliquables en bas, IntersectionObserver pour la
+  carte active) et TikTokCard (section plein ecran, image de fond cover,
+  degrade noir de lecture, categorie en haut a gauche, bloc infos colle
+  en bas : nom 22 px + prix en pastille blanche, vendeur/quartier,
+  statut Ouvert/Ferme/Epuise, note a droite, bouton Voir la fiche).
+- Adaptations demandees par l'utilisateur par ailleurs, appliquees au code
+  fourni : aucun coeur dans le feed (ni bouton flottant haut-droit ni bouton
+  Favori — les favoris restent sur la fiche plat, regle du projet), la note
+  en etoiles (pastille etoile + moyenne + nombre d'avis) est placee a
+  droite, le point focal memorise centre la photo sur le plat, et les plats
+  a plusieurs photos gardent leur carrousel avec ses points.
+- Integration Home : sur mobile, le TikTokFeed remplace l'ancien fil a
+  defilement de page ; sur ordinateur, la colonne centree plein ecran
+  precedente est conservee (masquee sur mobile). Le squelette de
+  chargement de l'accueil reste celui du feed en colonnes.
+- SW v19. Verifie : typecheck, lint (49 fichiers), unitaires 16/16, build,
+  regles et composants dans dist, aucun Heart/FavButton dans TikTokCard,
+  apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed : retour a la grande carte encadree (capture du 30/12), TikTokFeed retire de l'affichage
+- Retour utilisateur sur capture : le plein ecran TikTokFeed/TikTokCard
+  (photo edge a edge, texte par-dessus avec degrade, compteur, points de
+  pagination, categorie, boutons) n'est pas le rendu voulu.
+- Le feed de la decouverte revient a la version « grande carte » de la
+  capture du 30/12 (commit e3bee4c) : sur mobile, une grande carte photo
+  arrondie (20 px) avec marges laterales et ombre douce qui prend presque
+  tout l'ecran, photo remplissant la carte centree sur le plat (point
+  focal, jamais etiree), puis en dessous le nom du plat, le prix et la
+  boutique/quartier alignes sur la carte. La pastille de note (etoile +
+  x/5) est en bas a droite de la photo, a la place de l'ancien coeur :
+  aucun coeur dans le feed. Sur ordinateur, la colonne centree de 560 px
+  garde la meme presentation en carte.
+- Les composants TikTokFeed/TikTokCard restent dans le depot mais ne sont
+  plus affiches dans l'accueil (ils ne sont plus importes par Home.tsx) ;
+  leur CSS .tiktok-* reste inerte dans glass.css. Rien d'autre n'est touche.
+- SW v20 (rechargement force). Verifie : typecheck, lint, unitaires 16/16,
+  build, TikTokFeed absent du JS genere, regles de la carte presentes
+  dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed mobile comme le site en ligne (plein ecran, texte par-dessus)
+- L'utilisateur montre le site publie (github.io/123go) comme reference a
+  suivre : photo plein ecran bord a bord, texte par-dessus en bas a gauche
+  (nom blanc, prix dore, boutique et quartier avec repere), voile sombre
+  en bas de la photo pour la lecture, pastille de note en etoiles en bas a
+  droite au-dessus du quai, capsule loupe/filtre/carte en haut a droite.
+- glass.css (mobile uniquement) : la carte encadree est remplacee par ce
+  rendu — article 100dvh sans padding, photo cover a ras des bords
+  centree sur le plat (point focal conserve), fond sombre derriere,
+  voile en ::after de la photo (degrade noir en bas), bloc texte en
+  absolute bottom 88px+safe laisse 104px a droite pour la note, couleurs
+  forcees : titre blanc avec ombre, prix #F2C879, vendeur blanc, quartier
+  blanc/92. La pastille etoiles passe a bottom 104px+safe a droite (au-dessus
+  du quai, jamais derriere), et les points du carrousel recoivent la classe
+  carousel-points, places juste au-dessus du texte (bottom 214px+safe).
+- Aucun coeur dans le feed (favoris sur la fiche plat). Sur ordinateur,
+  la colonne centree precedente est conservee inchangee (photo en carte,
+  texte dessous) — seul le mobile suit le site en ligne.
+- Le squelette de chargement mobile suit automatiquement (articles .fil :
+  grande photo pulse plein ecran, barres de texte en bas a gauche).
+- TikTokFeed/TikTokCard restent dans le depot sans etre affiches.
+  SW v21. Verifie : typecheck, lint, unitaires 16/16, build, regles du
+  voile/texte/prix/etoiles/points presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Contraste du feed plein ecran renforce (prix et textes sur photo)
+- Retour utilisateur : le prix n'est pas assez voyant et les textes sur les
+  photos manquent de contraste.
+- Voile bas de la photo renforce (noir .78 en bas, .42 a 42%, transparent
+  a 68%), ombres de texte en deux couches (0 1px 3px rgba(0,0,0,.9) +
+  halo 0 2px 14px) sur le nom, le prix, la boutique et le quartier.
+- Prix plus voyant : dore vif #FFC93C, 30 px sur mobile, ombre renforcee.
+  Boutique en blanc plein (700), quartier en blanc plein, meme ombrage.
+- Mobile uniquement (l'ordinateur garde le texte sous la photo sur fond
+  clair, contraste deja bon). SW v22. Verifie : build, regles dans dist
+  et apercu 5173 ; unitaires 16/16.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed plein ecran : plus d'assombrissement en bas, textes blancs, prix terre cuite
+- Retour utilisateur apres le renforcement du contraste : ne pas assombrir
+  le bas de la photo, textes en blanc, prix en terre cuite.
+- Le voile ::after du feed mobile passe de .78/.42 a un degrade quasi nul
+  (.16 en bas, transparent a 42 %) : la photo n'est plus darken en bas.
+  La lisibilite repose uniquement sur les ombres portees derriere les
+  lettres (couche 0 1px 3px noir .85-.9 + halo), qui ne touchent que les
+  glyphes.
+- Textes inchanges en blanc plein (nom 22px/800, boutique 700, quartier),
+  prix en terre cuite #C96442 a 30 px gras avec ombre renforcee (halo clair
+  leger en plus pour les zones sombres), FCFA en teinte claire #E8A183.
+- SW v23. Verifie : build, regles dans dist, unitaires 16/16, apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Logo d'ouverture anime a chaque ouverture complete
+- Retour utilisateur : « le logo ne s'anime plus ».
+- Cause : le script d'ouverture dans index.html gardait une marque en
+  sessionStorage (ou-manger:ouverture-v5) : apres le premier affichage de
+  l'onglet, tout rechargement sautait l'animation. Le fichier du logo et
+  les keyframes etaient intacts (verifies en local et dans dist).
+- Correction : la garde de session est retiree ; l'animation du logo
+  (pose en argile, halo, ombre, nom en lettres, rideau de sortie a 3,05 s,
+  retrait a 3,95 s) rejoue a chaque ouverture complete de l'app, comme
+  demande au depart. Les navigations internes (sans rechargement) ne sont
+  pas concernees. Le respect de prefers-reduced-motion est conserve :
+  sur un appareil en « reduire les animations », l'ecran d'ouverture reste
+  masque par choix d'accessibilite du systeme.
+- SW v24 (nouvelle coquille forcee sur l'appareil). Verifie : build,
+  cle de session absente de dist et de l'apercu 5173, logo servi (200),
+  unitaires 16/16.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Promotions, nouveautes et preferences d'e-mails supprimees
+- Demande utilisateur : supprimer « promotion et nouveautes » ainsi que les
+  preferences d'e-mail.
+- Page d'aide (src/pages/client/Help.tsx) : toute la section « Preferences
+  d'e-mails » est retiree, avec son interrupteur « Promotions et
+  nouveautes », son etat promoOptIn et son enregistrement localStorage
+  ou-manger:email:promo. L'import Switch devenu inutile est retire.
+- Nettoyage sur l'appareil : a l'ouverture de la page d'aide, l'ancienne
+  cle ou-manger:email:promo est effacee du stockage local.
+- Aucune autre page n'affichait ces preferences (verifie : Account.tsx ne
+  mentionne deja plus que l'aide elle-meme). L'ancien app-bundle.js non
+  importe par main.js contient encore l'ancien texte mais n'est plus servi.
+- SW v25. Verifie : typecheck, lint, unitaires 16/16, build, mentions
+  absentes de dist et de l'apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Mes plats et Abonnement dans le profil client des vendeurs
+- Demande utilisateur : « Mes plats » et l'abonnement doivent etre presents
+  dans le profil de l'espace client pour les vendeurs, pour faciliter
+  l'acces.
+- Avant : les lignes Mes plats / Abonnement du profil ne s'affichaient que
+  dans l'espace vendeur (path /pro). En espace client, un vendeur ne les
+  voyait pas (et le bouton « Passer en espace vendeur » est masque sur
+  mobile).
+- Account.tsx : les deux lignes passent de la condition inVendor a
+  role === "vendor". Elles apparaitent donc dans le profil client comme
+  dans le profil vendeur, des l'ouverture du profil. Au tap, le mode
+  client de session est efface (meme geste que le bouton d'espace vendeur)
+  puis navigation vers /pro/plats ou /pro/abonnement ; les gardes
+  existantes de VendorRoutes (compte vendeur, boutique creee) restent en
+  place derriere.
+- SW v26. Verifie : typecheck, lint, unitaires 16/16, build, apercu 5173.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Publication GitHub Pages demandee par l'utilisateur
+- L'utilisateur demande explicitement : « publier sur GitHub Pages cette
+  version ». Publication via pull request de arena/673e407f-123go vers main
+  (le workflow pages.yml deploye dist/ a chaque push sur main, avec les
+  variables Supabase du projet ou-manger).
+- Contenu publie : toute la chaine de test depuis c798df7 (ouverture sans
+  carre rejouee a chaque ouverture, textes humanises, bugs photo corriges,
+  WebP adaptatif 1600px, recherche par boutique, feed mobile plein ecran
+  comme le site en ligne avec prix terre cuite et etoiles a droite,
+  migration 008 photo_sizes/photo_focal et Masonry favoris/fiches vendeurs,
+  suppression promotions/nouveautes/preferences e-mail, Mes plats et
+  Abonnement dans le profil client des vendeurs).
+- Avant fusion : typecheck, lint, unitaires 16/16, build local et apercu
+  5173 verifies. Apres fusion : surveiller le run pages.yml sur main.

@@ -3,7 +3,7 @@ import { ArrowLeft, LocateFixed, Navigation, Store } from "../../components/icon
 import { useStore } from "../../store/store";
 import { useGeo } from "../../store/geo";
 import { navigate } from "../../lib/router";
-import { OUAGA_CENTER, directionsUrl, haversineKm, type LatLng } from "../../lib/geo";
+import { DEFAULT_CENTER, directionsUrl, haversineKm, type LatLng } from "../../lib/geo";
 import { openStatus } from "../../lib/hours";
 import { isPublic } from "../../lib/selectors";
 import { CATEGORIES, categoryLabel } from "../../data/categories";
@@ -30,7 +30,7 @@ function latLngFromWorld(x: number, y: number, z: number): LatLng {
 }
 
 /**
- * Carte de Bobo-Dioulasso : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
+ * Carte : la carte s'ouvre depuis l'accueil et la recherche, sans onglet en plus.
  * Tuiles OpenStreetMap interactives dès l'ouverture : un repère par vendeur filtré, déplacement au
  * doigt et zoom pour voir les autres zones, liste synchronisée (triée par distance quand la position
  * est connue), fiche de la boutique sélectionnée épinglée en bas.
@@ -43,7 +43,7 @@ export default function MapPage() {
   const [openOnly, setOpenOnly] = useState(false);
   const [nearOnly, setNearOnly] = useState(false);
   const [cat, setCat] = useState<CategoryId | "all">("all");
-  const [center, setCenter] = useState<LatLng>(OUAGA_CENTER);
+  const [center, setCenter] = useState<LatLng>(DEFAULT_CENTER);
   const [zoom, setZoom] = useState(12);
   const [size, setSize] = useState({ w: 390, h: 440 });
   const mapRef = useRef<HTMLDivElement>(null);
@@ -60,7 +60,7 @@ export default function MapPage() {
     return () => ro.disconnect();
   }, []);
 
-  const ref = geo.pos ?? OUAGA_CENTER;
+  const ref = geo.pos ?? DEFAULT_CENTER;
   const filtered = useMemo(() => {
     const list = db.vendors.filter((v) => {
       if (!isPublic(v)) return false;
@@ -79,7 +79,7 @@ export default function MapPage() {
   const fitOverview = () => {
     const pts: LatLng[] = [...filtered];
     if (geo.pos) pts.push(geo.pos);
-    if (!pts.length) { setCenter(OUAGA_CENTER); setZoom(12); return; }
+    if (!pts.length) { setCenter(DEFAULT_CENTER); setZoom(12); return; }
     let chosen = 11;
     for (let z = 16; z >= 10; z--) {
       const ws = pts.map((p) => worldPt(p, z));

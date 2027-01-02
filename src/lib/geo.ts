@@ -1,9 +1,7 @@
 export interface LatLng { lat: number; lng: number }
 
-export const BOBO_CENTER: LatLng = { lat: 11.17615, lng: -4.29626 };
-/** Ancien nom d'export conservé pour ne pas modifier les imports internes. */
-export const OUAGA_CENTER = BOBO_CENTER;
-export const CITY = "Bobo-Dioulasso";
+/** Centre par défaut de la carte (zone des exemples de démonstration) tant que la position de l'utilisateur n'est pas connue. */
+export const DEFAULT_CENTER: LatLng = { lat: 11.17615, lng: -4.29626 };
 
 export function haversineKm(a: LatLng, b: LatLng): number {
   const R = 6371;
@@ -22,7 +20,7 @@ export const osmEmbedUrl = (p: LatLng) => {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${p.lng - d},${p.lat - d},${p.lng + d},${p.lat + d}&layer=mapnik&marker=${p.lat},${p.lng}`;
 };
 
-/** Centres approximatifs de Bobo-Dioulasso ; le vendeur peut préciser son secteur. */
+/** Centres approximatifs des quartiers de démonstration ; le vendeur peut préciser son secteur. */
 export const QUARTIERS: Record<string, LatLng> = {
   "Centre-ville": { lat: 11.17615, lng: -4.29626 },
   Bindougousso: { lat: 11.19388, lng: -4.29653 },
