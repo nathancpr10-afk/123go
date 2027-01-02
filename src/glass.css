@@ -464,3 +464,8 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
 }
 @media (forced-colors:active) { .verre-texte { background:none; color:CanvasText; -webkit-text-fill-color:currentColor; filter:none; } }
 html[data-lite] .verre-texte { filter:none; }
+
+/* Perf : les cartes loin de l'ecran ne sont ni peintes ni decodees tant que
+   le scroll ne s'en approche pas (taille intrinsèque memorable). */
+.fil > article { content-visibility:auto; contain-intrinsic-size:auto 100dvh; }
+.masonry-cell { content-visibility:auto; contain-intrinsic-size:auto 360px; }

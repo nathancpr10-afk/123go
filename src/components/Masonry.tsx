@@ -29,7 +29,7 @@ export function Masonry<T>({ items, heights, renderItem, gapClassName = "gap-3 m
       {distribution.map((col, c) => (
         <div key={c} className={`flex min-w-0 flex-1 flex-col ${columnGapClassName}`}>
           {col.map((i) => (
-            <div key={i} className="min-w-0">{renderItem(items[i], i)}</div>
+            <div key={i} className="masonry-cell min-w-0">{renderItem(items[i], i)}</div>
           ))}
         </div>
       ))}

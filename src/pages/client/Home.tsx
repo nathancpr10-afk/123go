@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, LocateFixed, Map as MapIcon, MapPin, Search, SearchX, SlidersHorizontal, Store, Tag as TagIcon, X, Clock, Loader2, Check, Star } from "../../components/icons";
-import { useCatalog } from "../../lib/catalog";
+import { useCatalog, type CatalogDish } from "../../lib/catalog";
 import { useGeo } from "../../store/geo";
 import { useStore } from "../../store/store";
 import { fcfa, norm, num } from "../../lib/format";
@@ -127,6 +127,65 @@ const FILTERS: { id: FilterId; label: string; icon: typeof Clock }[] = [
   { id: "near", label: "Près de moi", icon: LocateFixed },
   { id: "cheap", label: "Moins de 1 000 F", icon: TagIcon },
 ];
+
+/** Carte du fil (memoisee : taper dans la recherche ne re-rend pas les plats affiches). */
+const FeedArticle = memo(function FeedArticle({ item, priority }: { item: CatalogDish; priority: boolean }) {
+  return (
+  <article
+    key={item.dish.id}
+    onClick={() => navigate(`/?plat=${item.dish.id}`)}
+    className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
+  >
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
+      {(() => {
+        const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
+        if (list.length > 1) {
+          return (
+            <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
+              <PhotoCarousel priority={priority} photos={list} alt={item.dish.name} feed fit="cover" focal={item.dish.photoFocal} onTap={() => navigate(`/?plat=${item.dish.id}`)} />
+            </div>
+          );
+        }
+        return (
+          <Img
+            src={item.dish.photo}
+            alt={item.dish.name}
+            fallbackLabel={item.dish.name}
+            feed
+            fit="cover"
+            ratio={dishPhotoRatio(item.dish)}
+            focal={item.dish.photoFocal}
+            className="h-full w-full"
+          />
+        );
+      })()}
+      <span className="dish-rating" role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
+        <span className="flex items-center gap-1">
+          <Star size={17} className="fill-star text-star" aria-hidden />
+          <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
+        </span>
+      </span>
+    </div>
+
+    <div className="px-1 pb-1 pt-2.5">
+      <h2 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
+        <button type="button" className="block w-full truncate text-left" onClick={() => navigate(`/?plat=${item.dish.id}`)}>{item.dish.name}</button>
+      </h2>
+      <p className="dish-price mt-1 text-[24px] font-extrabold text-price tabular">
+        <span className="price-amount">{num(item.dish.price)}</span>{" "}
+        <span className="price-unit">FCFA</span>
+      </p>
+      <div className="feed-location">
+        <p className="feed-vendor-name">{item.vendor.name}</p>
+        <p className="feed-location-detail">
+          <MapPin size={14} aria-hidden />
+          <span>{item.vendor.quartier}{item.vendor.landmark ? ` · ${item.vendor.landmark}` : ""}</span>
+        </p>
+      </div>
+    </div>
+  </article>
+  );
+});
 
 export default function Home() {
   const catalog = useCatalog();
@@ -404,60 +463,8 @@ export default function Home() {
             />
           ) : (
             <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3">
-              {feedList.map((item) => (
-                <article
-                  key={item.dish.id}
-                  onClick={() => navigate(`/?plat=${item.dish.id}`)}
-                  className="group block min-w-0 snap-start cursor-pointer transition-transform duration-200 active:scale-[0.985]"
-                >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-surface shadow-[0_14px_34px_rgba(0,0,0,0.35)]">
-                    {(() => {
-                      const list = item.dish.photos?.length ? item.dish.photos : item.dish.photo ? [item.dish.photo] : [];
-                      if (list.length > 1) {
-                        return (
-                          <div onClick={(e) => e.stopPropagation()} className="h-full w-full">
-                            <PhotoCarousel photos={list} alt={item.dish.name} feed fit="cover" focal={item.dish.photoFocal} onTap={() => navigate(`/?plat=${item.dish.id}`)} />
-                          </div>
-                        );
-                      }
-                      return (
-                        <Img
-                          src={item.dish.photo}
-                          alt={item.dish.name}
-                          fallbackLabel={item.dish.name}
-                          feed
-                          fit="cover"
-                          ratio={dishPhotoRatio(item.dish)}
-                          focal={item.dish.photoFocal}
-                          className="h-full w-full"
-                        />
-                      );
-                    })()}
-                    <span className="dish-rating" role="img" aria-label={`Note du vendeur : ${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")} sur 5`}>
-                      <span className="flex items-center gap-1">
-                        <Star size={17} className="fill-star text-star" aria-hidden />
-                        <span className="text-[13px] font-extrabold tabular">{`${item.rating.avg.toFixed(1).replace(".0", "").replace(".", ",")}/5`}</span>
-                      </span>
-                    </span>
-                  </div>
-
-                  <div className="px-1 pb-1 pt-2.5">
-                    <h2 className="truncate font-display text-[17px] font-bold tracking-[-0.02em] text-ink">
-                      <button type="button" className="block w-full truncate text-left" onClick={() => navigate(`/?plat=${item.dish.id}`)}>{item.dish.name}</button>
-                    </h2>
-                    <p className="dish-price mt-1 text-[24px] font-extrabold text-price tabular">
-                      <span className="price-amount">{num(item.dish.price)}</span>{" "}
-                      <span className="price-unit">FCFA</span>
-                    </p>
-                    <div className="feed-location">
-                      <p className="feed-vendor-name">{item.vendor.name}</p>
-                      <p className="feed-location-detail">
-                        <MapPin size={14} aria-hidden />
-                        <span>{item.vendor.quartier}{item.vendor.landmark ? ` · ${item.vendor.landmark}` : ""}</span>
-                      </p>
-                    </div>
-                  </div>
-                </article>
+              {feedList.map((item, i) => (
+                <FeedArticle key={item.dish.id} item={item} priority={i === 0} />
               ))}
             </div>
           )}

@@ -386,7 +386,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [session, profile, myVendor, role],
   );
 
-  const favorites: Favorites = account ? { dishes: favIds, vendors: [] } : { dishes: guestFavs, vendors: [] };
+  const favorites: Favorites = useMemo(() => (account ? { dishes: favIds, vendors: [] } : { dishes: guestFavs, vendors: [] }), [account, favIds, guestFavs]);
 
   const db = useMemo<DB>(
     () => ({
@@ -866,7 +866,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     void loadPublic();
   }, [loadPublic]);
 
-  const value: Store = {
+  const value: Store = useMemo(() => ({
     db,
     account,
     role,
@@ -891,7 +891,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     addReview,
     track,
     resetDemo,
-  };
+  }), [db, account, role, myVendor, loading, settings, favorites, storageError, refresh, signUp, signIn, signOut, createVendor, updateVendor, saveDish, toggleDish, archiveDish, deleteDish, restoreDish, toggleFavDish, addReview, track, resetDemo]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

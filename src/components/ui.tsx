@@ -142,7 +142,7 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
 /** Par défaut « contain » : la photo entière s'affiche, jamais étirée ni coupée
  *  par le cadre (les cadres restent en fond sable). « cover » seulement pour
  *  les couvertures de boutique, où le remplissage est voulu. */
-export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "contain", ambient = false, ratio, focal }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean; fit?: "contain" | "cover"; ambient?: boolean; /** Ratio naturel (largeur/hauteur) connu d'avance : reserve la vraie hauteur, aucun saut au chargement. */ ratio?: number; /** Point focal en % : privilegie cette zone quand le cadre recadre. */ focal?: { x: number; y: number } }) {
+export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "contain", ambient = false, ratio, focal, priority = false }: { src?: string; alt: string; className?: string; fallbackLabel?: string; feed?: boolean; fit?: "contain" | "cover"; ambient?: boolean; /** Ratio naturel (largeur/hauteur) connu d'avance : reserve la vraie hauteur, aucun saut au chargement. */ ratio?: number; /** Point focal en % : privilegie cette zone quand le cadre recadre. */ focal?: { x: number; y: number }; priority?: boolean }) {
   // L'état est lié à l'URL : changer de plat ne doit pas repeindre l'ancienne
   // image puis repasser par le squelette après le rendu.
   const [loadedSrc, setLoadedSrc] = useState<string | undefined>(undefined);
@@ -167,7 +167,7 @@ export function Img({ src, alt, className, fallbackLabel, feed = false, fit = "c
       )}
       {src && state !== "error" && (
         <img
-          src={src} alt={alt} loading="lazy" decoding="async"
+          src={src} alt={alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} decoding="async"
           // Style direct (pas seulement la classe) : la regle CSS generee ne doit
           // jamais manquer, sinon le navigateur etire la photo pour remplir le cadre.
           style={{ objectFit: fit, objectPosition: focal ? `${focal.x}% ${focal.y}%` : undefined, aspectRatio: effectiveRatio }}

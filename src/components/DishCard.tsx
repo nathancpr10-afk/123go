@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { Star } from "./icons";
 import clsx from "clsx";
 import type { CatalogDish } from "../lib/catalog";
@@ -32,7 +33,7 @@ function StatusLabel({ item }: { item: CatalogDish }) {
 }
 
 /** Carte plat unique, la même partout (favoris, récents, découvertes). */
-export function DishCard({ item }: { item: CatalogDish }) {
+export const DishCard = memo(function DishCard({ item }: { item: CatalogDish }) {
   const { toggleFavDish, favorites } = useStore();
   const { dish, vendor, rating } = item;
   const fav = favorites.dishes.includes(dish.id);
@@ -83,4 +84,4 @@ export function DishCard({ item }: { item: CatalogDish }) {
       </div>
     </article>
   );
-}
+});

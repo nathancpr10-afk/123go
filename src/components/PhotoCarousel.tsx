@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
 import { Img } from "./ui";
 
@@ -9,7 +9,7 @@ import { Img } from "./ui";
  * - Toucher un point amène directement à la photo correspondante.
  */
 export function PhotoCarousel({
-  photos, alt, className, imgClassName, onTap, feed = false, ambient = false, focal, fit = "contain",
+  photos, alt, className, imgClassName, onTap, feed = false, ambient = false, focal, fit = "contain", priority = false,
 }: {
   photos: string[];
   alt: string;
@@ -20,9 +20,11 @@ export function PhotoCarousel({
   ambient?: boolean;
   focal?: { x: number; y: number };
   fit?: "contain" | "cover";
+  priority?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [slide, setSlide] = useState(0);
+  const rafRef = useRef(0);
   const photoKey = `${alt}\u0000${photos.join("\u0000")}`;
 
   // Un nouveau plat repart toujours de sa première photo, sans conserver
@@ -37,10 +39,12 @@ export function PhotoCarousel({
     el.style.scrollBehavior = previous;
   }, [photoKey]);
 
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
   if (photos.length <= 1) {
     return (
       <div className={clsx("h-full w-full", className)} onClick={onTap}>
-        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} />
+        <Img src={photos[0]} alt={alt} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} priority={priority} />
       </div>
     );
   }
@@ -58,14 +62,19 @@ export function PhotoCarousel({
         ref={ref}
         className="flex h-full w-full snap-x snap-mandatory overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         onScroll={(e) => {
+          // Au plus un recalcul par image (requestAnimationFrame) pendant le glisser.
+          if (rafRef.current) return;
           const el = e.currentTarget;
-          const idx = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
-          if (idx !== slide) setSlide(idx);
+          rafRef.current = requestAnimationFrame(() => {
+            rafRef.current = 0;
+            const idx = Math.round(el.scrollLeft / Math.max(el.clientWidth, 1));
+            setSlide((prev) => (prev === idx ? prev : idx));
+          });
         }}
       >
         {photos.map((src, i) => (
           <div key={i} className="h-full w-full shrink-0 snap-center" onClick={onTap}>
-            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} />
+            <Img src={src} alt={`${alt} ${i + 1}`} className={clsx("h-full w-full", imgClassName)} feed={feed} ambient={ambient} focal={focal} fit={fit} priority={priority && i === 0} />
           </div>
         ))}
       </div>

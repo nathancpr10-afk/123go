@@ -824,3 +824,36 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   Abonnement dans le profil client des vendeurs).
 - Avant fusion : typecheck, lint, unitaires 16/16, build local et apercu
   5173 verifies. Apres fusion : surveiller le run pages.yml sur main.
+
+### 02/01/2027 — Arena — Audit perf : plus rapide, sans lag (branche de test, non publie)
+- Demande utilisateur : analyser chaque ligne et ameliorer avec les nouvelles
+  technologies pour rendre l'app plus rapide et sans lag. Audit des chemins
+  chauds (feed, carrousels, store, flous, images) puis optimisations ciblees,
+  sans changer le design ni les fonctionnalites.
+- Store (src/store/store.tsx) : favorites et la valeur du contexte passent
+  en useMemo (toutes les actions etaient deja en useCallback) — les
+  consommateurs ne se re-rendent plus a chaque rendu du provider.
+- Feed (Home.tsx) : la carte du plat est extraite en composant memoise
+  FeedArticle — taper dans la recherche ne re-rend plus les plats affiches.
+- PhotoCarousel : le suivi du point actif pendant le glisser est limite a
+  un calcul par image via requestAnimationFrame (au lieu d'un setState par
+  evenement de scroll), avec annulation au demontage.
+- Images : prop priority sur Img (fetchpriority="high" + chargement eager)
+  reservee a la premiere photo du feed et a la premiere du carrousel ;
+  le reste garde le lazy loading + decoding async existants.
+- Rendu hors ecran differe (content-visibility: auto) sur les cartes du
+  feed (taille intrinseque 100dvh) et les cellules Masonry (360px,
+  memorable) : les cartes lointaines ne sont ni peintes ni decodees tant
+  que le scroll ne s'en approche pas.
+- DishCard memoisee (favoris, recents, decouverte en grille).
+- Flou du quai allege (blur 24px/saturate 1.25 -> 14px/1.15, toujours
+  !important dans palette-braise-safran.css) : le verre reste visible mais
+  le repaint sous le scroll coute beaucoup moins cher sur telephone.
+- Deja en place et verifies : listeners scroll passifs (router), scans
+  du quai en requestAnimationFrame (motion.js), lazy loading partout,
+  WebP adaptatif a l'import, cache media SW (160 images), polices en
+  swap + preload. SW v27.
+- Verifie apres npm ci : typecheck, lint, unitaires 16/16, build
+  (519,33 kB, gzip 148,29 kB), regles presentes dans dist, apercu 5173
+  relance sur 0.0.0.0 et a jour.
+- Non publie sur main : en test sur arena/40bfb391-123go.
