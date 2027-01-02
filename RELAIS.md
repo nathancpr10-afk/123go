@@ -505,3 +505,19 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
 - Verifie : typecheck, lint, unitaires 12/12, build ; regle finale du quai
   en dist = #f4f4f242 (26 %) avec blur 24px ; apercu 5173 a jour.
 - En attente du retour de l'utilisateur avant publication sur main.
+
+### 02/01/2027 — Arena — EN TEST (port 5173, non publie sur main)
+- Retour utilisateur avec capture annotee en rouge (relais des remarques
+  d'un autre assistant) sur le fil plein ecran corrige : la zone rouge
+  (organisation de la page) est validee ; l'image du plat doit etre
+  entiere dedans ; « le noir au dehors » (bandes ambiantes floutees
+  sombres au-dessus/en-dessous de la photo) n'a rien a faire la ; le
+  trait rouge en bas marque la fin du plat et le debut du suivant.
+- Applique : fond ambiant floute retire du fil (les bandes noires/ombres
+  autour de la photo disparaissent) ; la photo entiere s'affiche sur fond
+  uni clair sable ; marge basse de la page passee de 78 a 88 px pour que
+  la ligne de localisation ne touche pas le quai. Le defilement page par
+  plat (fin d'un plat / debut du suivant) est conserve tel quel.
+- Verifie : typecheck, lint, unitaires 12/12, build, apercu 5173 a jour
+  (plus aucun « ambient » dans Home.tsx).
+- En attente du retour de l'utilisateur avant publication sur main.
