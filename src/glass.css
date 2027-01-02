@@ -91,6 +91,18 @@ input[class*="border-line"], textarea[class*="border-line"], select[class*="bord
   main:has(.fil) [aria-label="Filtres actifs"] > span { padding-right:8px; }
 }
 @media (max-width:767px) { div:has(.fil).mx-auto { padding:0 !important; max-width:none !important; } }
+/* Feed TikTok aussi sur ordinateur : un plat par ecran, en colonne centree,
+   photo ENTIERE en grand (contain) au-dessus du texte, comme sur mobile.
+   La hauteur retire l'en-tete fixe (56 px) pour que le plat tienne sous
+   l'en-tete. Snap en proximite : la recherche reste accessible en haut. */
+@media (min-width:768px) {
+  html:has(.fil) { scroll-snap-type:y proximity; }
+  .fil { display:flex !important; flex-direction:column !important; align-items:center; gap:0 !important; }
+  .fil > article { display:flex; flex-direction:column; height:calc(100dvh - 56px); width:min(560px,100%); padding:12px 16px 20px; scroll-snap-align:start; scroll-snap-stop:always; }
+  .fil > article:active { transform:none; }
+  .fil > article > div:first-child { flex:1 1 0%; min-height:0 !important; height:auto !important; aspect-ratio:auto !important; background:var(--color-sand); }
+  .fil > article > div:last-child { flex:0 0 auto; padding:12px 4px 0; }
+}
 .flex-wrap > .cta-route { flex:1 1 100% !important; }
 
 /* ===== Liquid Glass — navigation basse existante ===== */

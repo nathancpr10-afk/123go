@@ -610,3 +610,26 @@ Les règles métier d'`AGENTS.md` (pas de panier, ni commande, ni livraison, ni 
   version restauree. Verifie : typecheck, lint, unitaires 16/16, build,
   regles d'origine presentes dans dist, apercu 5173 a jour.
 - Toujours en test sur arena/673e407f-123go, non publie sur main.
+
+### 02/01/2027 — Arena — Feed photo entiere en grand sur tous les ecrans
+- Clarification utilisateur (choix explicite) : « photo entiere, texte
+  dessous » — un plat par ecran, la photo entierement visible sans zoom ni
+  coupe, le texte juste en dessous. Il rappelle que dans la version du
+  premier message, le plat etait gros et prenait tout l'ecran.
+- Cause trouvee : le feed plein ecran n'existait qu'en dessous de 768 px ;
+  au-dessus, l'accueil retombait en petite grille de cartes, donc pas « gros
+  plein ecran » dans l'apercu large. Mobile inchange (version validee
+  20d65a3, glass.css identique sur ce perimetre).
+- glass.css : bloc desktop (>=768 px) — fil en colonne centree de 560 px,
+  chaque plat fait 100dvh moins l'en-tete fixe (56 px), photo entiere
+  (contain) en grand dans l'espace au-dessus du texte, snap en proximite
+  pour garder la recherche accessible en haut de page.
+- Squelette de chargement : il suit maintenant exactement la forme du feed
+  (articles pleine hauteur, grand bloc photo pulses dedans) sur mobile
+  comme sur ordinateur, au lieu de la grille desktop de l'ancienne version.
+- Autres modifications toujours conservees : ratio/point focal transmis
+  aux photos, Masonry favoris/fiches vendeurs/Mes plats, migration 008,
+  quai liquid glass, recherche boutiques. SW v17 (rechargement force).
+- Verifie : typecheck, lint, unitaires 16/16, build, regles mobile et
+  desktop presentes dans dist, apercu 5173 a jour.
+- Toujours en test sur arena/673e407f-123go, non publie sur main.

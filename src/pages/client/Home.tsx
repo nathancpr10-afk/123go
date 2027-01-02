@@ -18,13 +18,17 @@ import { useBackClose, useFocusTrap } from "../../lib/ux";
  *  jamais un faux « aucun plat » pendant que les données arrivent. */
 function FeedSkeleton() {
   return (
-    <div className="fil flex min-w-0 flex-col gap-6 md:grid md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
+    <div className="fil flex min-w-0 snap-y snap-mandatory flex-col gap-6 md:grid md:snap-none md:grid-cols-2 md:gap-7 lg:grid-cols-3" aria-hidden="true">
       {[0, 1, 2, 3].map((i) => (
-        <div key={i}>
-          <div className="h-[calc(100dvh-176px)] min-h-[340px] animate-pulse rounded-[16px] bg-sand md:h-auto md:min-h-0 md:aspect-[4/3]" />
-          <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
-          <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
-        </div>
+        <article key={i}>
+          <div className="relative w-full overflow-hidden rounded-[16px] bg-sand">
+            <div className="h-full w-full animate-pulse bg-sand" />
+          </div>
+          <div className="px-1 pb-1 pt-2.5">
+            <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-sand" />
+            <div className="mt-2 h-3 w-1/3 animate-pulse rounded bg-sand" />
+          </div>
+        </article>
       ))}
     </div>
   );
