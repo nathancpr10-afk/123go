@@ -8,6 +8,7 @@ import { CommerceForm } from "../../components/CommerceForm";
 import { DEMO_ACCOUNT } from "../../data/seed";
 import type { Role } from "../../lib/types";
 import { useToast } from "../../components/ui";
+import { Turnstile } from "../../components/Turnstile";
 
 function Shell({ children, back }: { children: React.ReactNode; back?: () => void }) {
   return (
@@ -44,11 +45,14 @@ export function Login() {
   const [pw, setPw] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const go = async (identifier: string, password: string) => {
     setBusy(true); setError("");
-    const r = await signIn(identifier, password);
+    const r = await signIn(identifier, password, captcha);
     setBusy(false);
+    setAttempt((n) => n + 1);
     if (!r.ok) return setError(r.error);
     toast("Ça fait plaisir de te revoir");
     sessionStorage.removeItem("ou-manger:clientMode");
@@ -63,6 +67,7 @@ export function Login() {
       <form className="mt-7 space-y-4" onSubmit={(e) => { e.preventDefault(); go(id, pw); }} noValidate>
         <Field label="Téléphone ou e-mail" htmlFor="l-id"><TextInput id="l-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" htmlFor="l-pw"><PasswordInput id="l-pw" value={pw} onChange={setPw} autoComplete="current-password" /></Field>
+        <Turnstile onToken={setCaptcha} attempt={attempt} />
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error}</p>}
         <Button type="submit" full loading={busy}>Se connecter</Button>
       </form>
@@ -87,13 +92,16 @@ export function Signup() {
   const [pw, setPw] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captcha, setCaptcha] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!role) return;
     setBusy(true); setError("");
-    const r = await signUp({ role, name, identifier: id, password: pw });
+    const r = await signUp({ role, name, identifier: id, password: pw, captchaToken: captcha });
     setBusy(false);
+    setAttempt((n) => n + 1);
     if (!r.ok) return setError(r.error);
     sessionStorage.removeItem("ou-manger:clientMode");
     if (role === "vendor") navigate("/inscription/commerce", { replace: true });
@@ -130,6 +138,7 @@ export function Signup() {
         <Field label="Votre nom" htmlFor="s-name"><TextInput id="s-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="Prénom Nom" /></Field>
         <Field label="Téléphone ou e-mail" hint="Numéro burkinabè à 8 chiffres ou adresse e-mail." htmlFor="s-id"><TextInput id="s-id" value={id} onChange={(e) => setId(e.target.value)} inputMode="email" autoComplete="username" placeholder="70 12 34 56" /></Field>
         <Field label="Mot de passe" hint="6 caractères minimum." htmlFor="s-pw"><PasswordInput id="s-pw" value={pw} onChange={setPw} autoComplete="new-password" /></Field>
+        <Turnstile onToken={setCaptcha} attempt={attempt} />
         {error && <p role="alert" className="text-sm font-medium text-closed-ink">{error} {error.includes("Connectez") && <Link to="/connexion" className="underline">Connexion</Link>}</p>}
         <Button type="submit" full loading={busy}>{role === "vendor" ? "Continuer" : "Créer mon compte"}</Button>
       </form>

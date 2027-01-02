@@ -171,11 +171,12 @@ export async function signUpWithEmail(
   email: string,
   password: string,
   metadata: Record<string, string>,
+  captchaToken?: string,
 ): Promise<{ user: AuthUser | null; session: StoredSession | null }> {
   const { res, data } = await request("/auth/v1/signup", {
     method: "POST",
     headers: buildHeaders(),
-    body: JSON.stringify({ email, password, data: metadata, email_redirect_to: siteOrigin() }),
+    body: JSON.stringify({ email, password, data: metadata, email_redirect_to: siteOrigin(), gotrue_meta_security: { captcha_token: captchaToken } }),
   });
   if (!res.ok) throw new SbError(errorMessage(data, "Création de compte impossible."), res.status);
   const session = toSession(data);
@@ -184,11 +185,11 @@ export async function signUpWithEmail(
   return { user: (d.user as AuthUser | undefined) ?? session?.user ?? null, session };
 }
 
-export async function signInWithEmail(email: string, password: string): Promise<StoredSession> {
+export async function signInWithEmail(email: string, password: string, captchaToken?: string): Promise<StoredSession> {
   const { res, data } = await request("/auth/v1/token?grant_type=password", {
     method: "POST",
     headers: buildHeaders(),
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, gotrue_meta_security: { captcha_token: captchaToken } }),
   });
   if (!res.ok) {
     throw new SbError(errorMessage(data, "Identifiant ou mot de passe incorrect."), res.status);
@@ -426,6 +427,7 @@ export function authErrorMessage(
 ): string {
   const raw = error instanceof Error ? error.message : String(error ?? "");
   const m = raw.toLowerCase();
+  if (/captcha/.test(m)) return "Vérification anti-robots non validée. Attendez la coche puis réessayez.";
   if (/invalid login credentials|invalid_grant/.test(m)) return "Identifiant ou mot de passe incorrect.";
   if (/already.*registered|already exists|user.*exists/.test(m)) {
     return "Un compte existe déjà avec cet identifiant. Connectez-vous.";
