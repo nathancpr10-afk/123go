@@ -18,7 +18,7 @@ export function CommerceForm({
 }: {
   initial?: Partial<VendorProfileInput> & { preciseLocation?: boolean };
   submitLabel: string;
-  onSubmit: (v: VendorProfileInput) => Result<unknown>;
+  onSubmit: (v: VendorProfileInput) => Result<unknown> | Promise<Result<unknown>>;
   contactFirst?: boolean;
   /** Création de boutique : nom + contact, lieu, puis le reste (photo, présentation, horaires). */
   stepped?: boolean;
@@ -52,7 +52,7 @@ export function CommerceForm({
   const inv = (k: string) => (errors[k] ? { borderColor: "#B42318", boxShadow: "0 0 0 3px rgba(180,35,24,.22)" } : undefined);
   const focusFirstInvalid = () => setTimeout(() => (document.querySelector('[aria-invalid="true"]') as HTMLElement | null)?.focus(), 0);
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const er: Record<string, string> = {};
     if (name.trim().length < 2) er.name = "Indiquez le nom de votre commerce.";
@@ -64,7 +64,7 @@ export function CommerceForm({
     setErrors(er);
     if (Object.keys(er).length) { setFormError("Complétez les champs marqués en rouge pour enregistrer."); focusFirstInvalid(); return; }
     setFormError("");
-    const r = onSubmit({
+    const r = await onSubmit({
       name, category, description, announcement: announcement.trim(), quartier, landmark, phone: digits, hours, avatar,
       ...(gps ? { lat: gps.lat, lng: gps.lng, preciseLocation: true } : { preciseLocation: false }),
     });
